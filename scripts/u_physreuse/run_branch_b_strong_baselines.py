@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""Branch B (node_022): Anti-Strawman Strong Baselines Refactor on 200 Hz MuJoCo + Chrono SCM.
+"""Branch B (node_022): Simplified Proxy Baselines & Modality-Matched Controls on 200 Hz MuJoCo + Chrono SCM.
+
+IMPORTANT IMPLEMENTATION FIDELITY NOTE:
+  - `jpeg_wvn_*` uses SLIC-like color/gradient superpixels + fixed random filter projection + online ridge
+    (simplified proxy; does NOT run official WVN pretrained DINOv2 features — see `run_factorial_8cell_ablation.py`
+    and `run_node033_webp_avif_baselines.py` for 1-MTU WebP + real frozen CLIP/DINOv2 encoders).
+  - `pme_ppo_rma` fits an asymmetric actor-critic on 512 offline synthetic samples via BC + value + single-batch
+    PPO surrogate loss (simplified proxy; does NOT execute online PPO/RMA environment rollouts, and uses local RGB only).
+  - `where2comm_*` quantizes spatial grid patch means + geometry for risk regression (simplified proxy; original
+    Where2comm targets multi-agent 3D object detection).
+  - `vlm_pivot_*` evaluates a zero-shot Qwen3-VL-2B prompt lane/speed selector rather than full iterative PIVOT.
+   Do NOT claim superiority over the official published SOTA implementations from these simplified proxies alone.
 
 Evaluates 5 genuinely strong, fairly tuned, zero-leakage competitive baseline families
 (8 sub-variants) inside the IDENTICAL 200 Hz CrossUmweltMuJoCoEnv + Chrono 10.0.0 SCM
@@ -2263,6 +2274,25 @@ def _build_report_from_episodes(
         "corridor_goal_m": round(float(corridor_goal_m), 2),
         "drift_enabled": bool(drift_enabled),
         "baselines_evaluated": list(baselines),
+        "evidence_tier": "sim_closed_loop_control",
+        "sensor_domain": "sim_rendered_sensor",
+        "is_real_world_field_data": False,
+        "implementation_fidelity_disclosure": {
+            "jpeg_wvn_rgb": "simplified_superpixel_random_filter_proxy_local_rgb_only",
+            "jpeg_wvn_50kb_uav_lwir": "simplified_superpixel_random_filter_proxy_multi_mtu_lwir",
+            "pme_ppo_rma": "offline_512_sample_bc_ppo_surrogate_proxy_local_rgb_only",
+            "step_cvar_wayfast": "bootstrap_5member_local_rgb_slope_cvar_proxy",
+            "where2comm_60kbps": "spatial_grid_mean_2bit_quantized_regressor_proxy",
+            "where2comm_404kbps": "spatial_grid_mean_8bit_quantized_regressor_proxy",
+            "vlm_pivot_ugv_rgb": "zero_shot_qwen_vl_prompt_lane_selector_ugv_rgb",
+            "vlm_pivot_dual_uav_lwir_rgb": "zero_shot_qwen_vl_prompt_lane_selector_uav_rgb_lwir",
+            "official_sota_claim_valid": False,
+            "recommended_primary_comparisons": [
+                "small_packet_webp_1500b_plus_pretrained_encoder",
+                "matched_input_risk_mpc_planner",
+                "cross_embodiment_action_conditioned_memory_ablation",
+            ],
+        },
         "vlm_model_id": vlm_model_id,
         "vlm_gpu": vlm_gpu,
         "vlm_cache_path": str(vlm_cache_path or DEFAULT_VLM_CACHE_PATH),
