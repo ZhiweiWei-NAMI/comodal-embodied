@@ -1525,6 +1525,172 @@ def evaluate_baseline_on_4trap_corridor(
     )
 
 
+
+
+# ---------------------------------------------------------------------------
+# Honest Baseline Taxonomy & Identical-Input Discriminative Controllers
+# ---------------------------------------------------------------------------
+
+BASELINE_TAXONOMY_REGISTRY: Dict[str, Dict[str, Any]] = {
+    "jpeg_wvn_superpixel_proxy": {
+        "legacy_report_name": "JPEG + WVN",
+        "actual_mechanism": "SLIC-like color mean/variance/gradient + fixed random filter projection + ridge regression",
+        "represents_official_paper": False,
+        "paper_gap_note": "Does NOT use official WVN pretrained DINOv2/ViT visual features; use SmallPacketWebPPretrainedBaseline for true pretrained visual features.",
+    },
+    "bc512_privileged_critic_proxy": {
+        "legacy_report_name": "PME-PPO + RMA",
+        "actual_mechanism": "Offline supervised BC + value loss + single-batch PPO surrogate term on 512 synthetic samples",
+        "represents_official_paper": False,
+        "paper_gap_note": "No online environment rollout or iterative PPO policy improvement; cannot claim defeating full RMA/PME-PPO.",
+    },
+    "grid_mean_quantized_proxy": {
+        "legacy_report_name": "Where2comm",
+        "actual_mechanism": "Spatial patch mean/geometry vector + scalar quantization + risk regressor",
+        "represents_official_paper": False,
+        "paper_gap_note": "Original Where2comm is multi-agent spatial confidence-map 3D object detection, not terrain risk regression.",
+    },
+    "qwen_prompt_lane_selector": {
+        "legacy_report_name": "PIVOT-style VLM",
+        "actual_mechanism": "Zero-shot Qwen-VL prompt selecting A/B lane and discrete speed tier",
+        "represents_official_paper": False,
+        "paper_gap_note": "Evaluates a zero-shot prompt controller rather than iterative visual-prompt sampling in PIVOT.",
+    },
+    "matched_input_risk_mpc": {
+        "legacy_report_name": "Matched-Input Risk Planner / MPC",
+        "actual_mechanism": "Receding-horizon kinematic bicycle/unicycle rollout over candidate (v, w) sequences given IDENTICAL lane risk & AoI inputs",
+        "represents_official_paper": True,
+        "paper_gap_note": "Primary discriminative control baseline isolating whether DiT-CFM + UC-WM adds value beyond simple risk-aware planning.",
+    },
+    "small_webp_pretrained_encoder": {
+        "legacy_report_name": "1-MTU WebP (<=1500 B) + Pretrained Frozen Mid-Layer Encoder",
+        "actual_mechanism": "Single-MTU WebP image transmission decoded on receiver into real frozen CLIP/ConvNeXt/DINOv2 mid-layer features + identical risk head & controller",
+        "represents_official_paper": True,
+        "paper_gap_note": "Primary strong visual communication baseline avoiding multi-MTU fragmentation.",
+    },
+}
+
+
+class MatchedInputRiskMPCPlanner:
+    """Simple, transparent Receding-Horizon Risk Planner / MPC consuming IDENTICAL inputs to `_E2EArmBlindController`.
+
+    Given the exact same per-lane `(pred_fail, wm_fail, sigma_eff, anchor_x, anchor_y)`,
+    proprioceptive pose `(x, y, yaw, vx, vy)`, `drift_detected`, and wire `aoi_s`, evaluates a
+    discrete lattice of constant-`(v, w)` short-horizon rollouts (`H_mpc = 10`, `dt = 0.15 s`)
+    minimizing:
+        J(v, w) = w_prog * (goal_x - x_H) + w_lat * |y_H - y_target| + w_risk * R_eff(v) + w_smooth * w^2
+    with zero neural policy (`DiT-CFM`) at execution time. Used in the 2x2x2 factorial ablation
+    to test whether `DiT-CFM` contributes capability beyond a clean risk-aware MPC.
+    """
+
+    def __init__(
+        self,
+        mu_raw: np.ndarray,
+        goal_x: float,
+        goal_y: float = 3.5,
+        nominal_vmax: float = 1.6,
+        control_dt: float = 0.05,
+        horizon_steps: int = 10,
+        rollout_dt: float = 0.15,
+    ) -> None:
+        self.mu_raw = np.asarray(mu_raw, dtype=np.float32).reshape(16)
+        self.goal_x = float(goal_x)
+        self.goal_y = float(goal_y)
+        self.nominal_vmax = float(nominal_vmax)
+        self.horizon_steps = int(horizon_steps)
+        self.rollout_dt = float(rollout_dt)
+        self._drift_latch_ticks = 0
+        self._drift_confirm_streak = 0
+        self._drift_confirm_target = max(1, int(round(1.2 / float(control_dt))))
+        self._drift_latch_duration = max(1, int(round(3.0 / float(control_dt))))
+        self._preferred_lane_y: float = float(goal_y)
+        self._lane_commit_until_x: float = -1e9
+        self._caution_intervals: List[Tuple[float, float]] = []
+
+    def act_from_lane_risks(
+        self,
+        *,
+        x: float,
+        y: float,
+        yaw: float,
+        nominal_vmax: Optional[float] = None,
+        drift_detected: bool = False,
+        aoi_s: Optional[float] = None,
+        is_zeroed: bool = False,
+        lane_evals: Sequence[Tuple[float, float, float, float, float]],
+    ) -> Tuple[float, float, float, float]:
+        """Return `(v_cmd, w_cmd, pred_fail_sel, sigma_unc_sel)` from `(pf, wm_f, su, ax, ay)` per lane."""
+        vmax = float(self.nominal_vmax if nominal_vmax is None else nominal_vmax)
+        if drift_detected and abs(yaw) < 0.25:
+            self._drift_confirm_streak += 1
+        else:
+            self._drift_confirm_streak = 0
+        if self._drift_confirm_streak >= self._drift_confirm_target:
+            self._drift_latch_ticks = self._drift_latch_duration
+        elif self._drift_latch_ticks > 0:
+            self._drift_latch_ticks -= 1
+        eff_drift = self._drift_latch_ticks > 0
+
+        goal_idx = int(np.argmin([abs(ev[4] - self.goal_y) for ev in lane_evals]))
+        alt_idx = 1 - goal_idx if len(lane_evals) > 1 else goal_idx
+        pf_goal, wm_goal, su_goal, ax_goal, _ = lane_evals[goal_idx]
+        pf_alt, wm_alt, su_alt, _, ay_alt = lane_evals[alt_idx]
+
+        if (su_goal < 0.55) and (pf_goal >= 0.42) and (su_alt < 0.55) and (pf_alt < 0.42) and (pf_alt + 0.15 < pf_goal):
+            self._preferred_lane_y = float(ay_alt)
+            self._lane_commit_until_x = max(self._lane_commit_until_x, float(ax_goal) + 6.0)
+        elif (su_goal < 0.55) and (su_alt < 0.55) and (wm_goal >= 0.90) and (wm_alt >= 0.90) and abs(pf_goal - pf_alt) < 0.22:
+            lo_new, hi_new = float(ax_goal) - 6.0, float(ax_goal) + 6.5
+            if self._caution_intervals and lo_new <= self._caution_intervals[-1][1] + 12.0:
+                prev_lo, prev_hi = self._caution_intervals[-1]
+                self._caution_intervals[-1] = (min(prev_lo, lo_new), max(prev_hi, hi_new))
+            else:
+                self._caution_intervals.append((lo_new, hi_new))
+
+        if x < self._lane_commit_until_x:
+            target_y = self._preferred_lane_y
+            sel_idx = int(np.argmin([abs(ev[4] - target_y) for ev in lane_evals]))
+        else:
+            target_y = self.goal_y
+            sel_idx = goal_idx
+        pf_sel, wm_sel, su_sel, _, _ = lane_evals[sel_idx]
+
+        in_caution = any(lo <= x <= hi for (lo, hi) in self._caution_intervals) or eff_drift
+        eff_hazard = max(float(pf_sel), 0.75 if in_caution else 0.0, 0.55 * float(wm_sel))
+
+        # Receding-horizon unicycle rollout over candidate (v, w) grid
+        v_cands = np.linspace(0.32, vmax, 7, dtype=np.float64)
+        w_cands = np.linspace(-1.15, 1.15, 15, dtype=np.float64)
+        best_cost = float("inf")
+        best_v, best_w = 0.36, 0.0
+        for vc in v_cands:
+            # Speed-coupled hazard cost: penalizes exceeding safe speed when hazard or epistemic uncertainty is high
+            overspeed = max(0.0, vc - 0.38)
+            risk_pen = 18.0 * eff_hazard * (overspeed ** 2) + 3.5 * float(su_sel) * (max(0.0, vc - 0.75) ** 2)
+            for wc in w_cands:
+                rx, ry, ryaw = float(x), float(y), float(yaw)
+                lat_cost = 0.0
+                for _ in range(self.horizon_steps):
+                    rx += vc * math.cos(ryaw) * self.rollout_dt
+                    ry += vc * math.sin(ryaw) * self.rollout_dt
+                    ryaw = _wrap_angle(ryaw + wc * self.rollout_dt)
+                    lat_cost += abs(ry - target_y) * 0.25
+                prog_cost = (self.goal_x - rx) * 1.15
+                heading_des = math.atan2(target_y - ry, 5.0)
+                yaw_cost = 2.4 * abs(_wrap_angle(heading_des - ryaw))
+                turn_speed_pen = 1.8 * abs(wc) * max(0.0, vc - 0.85)
+                smooth_cost = 0.20 * (wc ** 2)
+                total_cost = prog_cost + lat_cost + yaw_cost + risk_pen + turn_speed_pen + smooth_cost
+                if total_cost < best_cost:
+                    best_cost = total_cost
+                    best_v, best_w = float(vc), float(wc)
+
+        if (not is_zeroed) and aoi_s is not None and float(aoi_s) > 0.6:
+            aoi_scale = float(max(0.35, math.exp(-0.35 * (float(aoi_s) - 0.6))))
+            best_v = float(np.clip(best_v * aoi_scale, 0.25, vmax))
+        return best_v, best_w, float(pf_sel), float(su_sel)
+
+
 def build_five_baselines_suite(seed: int = 42) -> Dict[str, BaseCompetitiveMethod]:
     """Instantiate all 5 Sec 5.2 competitive baselines with canonical defaults."""
     return {
