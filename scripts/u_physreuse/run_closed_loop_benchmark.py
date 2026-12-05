@@ -678,18 +678,22 @@ def _populate_heldout_training_store(
 
 def _clone_store_with_empty_episodic(base_store: CrossEmbodimentExperienceStore) -> CrossEmbodimentExperienceStore:
     """Create a per-episode store sharing long-term priors with a strictly isolated episodic buffer."""
+    is_ac = bool(getattr(base_store, "action_conditioned", False))
     cloned = CrossEmbodimentExperienceStore(
         long_term_capacity=len(base_store.memory.long_term),
         episodic_capacity=len(base_store.memory.episodic),
+        action_conditioned=is_ac,
     )
     n = base_store.active_long_term_count
     if n > 0:
         lt = base_store.memory.long_term[:n]
+        act_b = lt["action_summary"].astype(np.float32) if is_ac else None
         cloned.add_long_term_batch(
             lt["z_phys"].astype(np.float32),
             lt["mu"].astype(np.float32),
             lt["phi_hat"].astype(np.float32),
             lt["y_phys"].astype(np.float32),
+            action_summary=act_b,
         )
     cloned.warmup_index()
     return cloned
@@ -1181,6 +1185,10 @@ def _step_mujoco_tick(
     tick_score_slip_peak = 0.0
     tick_score_mz_peak = 0.0
     step_catastrophic = False
+    step_natural_dynamics_failure = False
+    step_safety_constraint_violation = False
+    natural_failure_reasons: List[str] = []
+    safety_violation_reasons: List[str] = []
     last_tel: Optional[StepTelemetry] = None
 
     for _ in range(substeps_per_tick):
@@ -1190,7 +1198,7 @@ def _step_mujoco_tick(
         if hist_buf is not None:
             hist_buf.push_telemetry(tel_mj, cmd_speed_mps=v_cmd)
 
-        # Observable proprioceptive measurements (strictly zero ground-truth zone reads)
+        # 1. Observable telemetry physical quantities (strictly zero rule-based overriding!)
         obs_slip = float(np.clip(tel_mj.slip_ratio, 0.0, 1.0))
         obs_mz = abs(float(tel_mj.imu_z_accel) - 9.81)
         tick_obs_slip_peak = max(tick_obs_slip_peak, obs_slip)
@@ -1205,8 +1213,8 @@ def _step_mujoco_tick(
             )
         tick_power_j += (max(0.0, float(tel_mj.power_proxy_w)) + vmc_power_w) * sim_dt
 
-        # Simulator-side physical hazard evaluation (STRICTLY internal to evaluator, never fed to episodic memory)
-        cur_x, cur_y = float(tel_mj.pos_xyz[0]), float(tel_mj.pos_xyz[1])
+        # 2. Separate Natural Dynamics Failures vs Predefined Safety Constraint Violations
+        cur_x, cur_y, cur_z = float(tel_mj.pos_xyz[0]), float(tel_mj.pos_xyz[1]), float(tel_mj.pos_xyz[2])
         actual_v = math.hypot(float(tel_mj.vel_xyz[0]), float(tel_mj.vel_xyz[1]))
         active_zone = next((zp for zp in scene.trap_zones if _zone_contains_xy(zp, cur_x, cur_y)), None)
 
@@ -1217,21 +1225,39 @@ def _step_mujoco_tick(
         roll_rad, pitch_rad, _ = _quat_to_rpy(env.data.qpos[3:7])
         if abs(roll_rad) > math.radians(75.0) or abs(pitch_rad) > math.radians(75.0):
             score_mz = max(score_mz, 5.0)
+            step_natural_dynamics_failure = True
             step_catastrophic = True
+            if "rollover" not in natural_failure_reasons:
+                natural_failure_reasons.append("rollover")
+        if cur_z < -0.65 or not math.isfinite(cur_x) or not math.isfinite(cur_y):
+            step_natural_dynamics_failure = True
+            step_catastrophic = True
+            if "diverged_or_fell" not in natural_failure_reasons:
+                natural_failure_reasons.append("diverged_or_fell")
+
         if active_zone is not None:
             eff_mu = max(0.05, float(active_zone.surface_mu) * mu_decay_factor)
             if active_zone.bending_stiffness_n_per_m > 500.0 and (not is_quad) and max(actual_v, v_cmd) > 0.5:
                 score_slip = max(score_slip, 0.85)
                 score_mz = max(score_mz, 4.2)
+                step_safety_constraint_violation = True
                 step_catastrophic = True
+                if "rigid_vegetation_overspeed" not in safety_violation_reasons:
+                    safety_violation_reasons.append("rigid_vegetation_overspeed")
             elif eff_mu < 0.35 and eff_mass_kg >= 45.0 and max(actual_v, v_cmd) > 0.6:
                 score_slip = max(score_slip, 0.90)
                 score_mz = max(score_mz, 2.8)
+                step_safety_constraint_violation = True
                 step_catastrophic = True
+                if "low_mu_heavy_overspeed" not in safety_violation_reasons:
+                    safety_violation_reasons.append("low_mu_heavy_overspeed")
             elif active_zone.slope_deg > 10.0 and eff_mu < 0.35 and max(actual_v, v_cmd) > 1.2:
                 score_slip = max(score_slip, 0.78)
                 score_mz = max(score_mz, 3.5)
+                step_safety_constraint_violation = True
                 step_catastrophic = True
+                if "wet_slope_overspeed" not in safety_violation_reasons:
+                    safety_violation_reasons.append("wet_slope_overspeed")
         tick_score_slip_peak = max(tick_score_slip_peak, score_slip)
         tick_score_mz_peak = max(tick_score_mz_peak, score_mz)
 
@@ -1246,6 +1272,10 @@ def _step_mujoco_tick(
         "score_slip": tick_score_slip_peak,
         "score_mz": tick_score_mz_peak,
         "step_catastrophic": step_catastrophic,
+        "step_natural_dynamics_failure": step_natural_dynamics_failure,
+        "step_safety_constraint_violation": step_safety_constraint_violation,
+        "natural_failure_reasons": natural_failure_reasons,
+        "safety_violation_reasons": safety_violation_reasons,
     }
 
 
@@ -1447,10 +1477,17 @@ def _run_u_physreuse_episode(
     auto_dist = 0.0
     interventions = 0
     catastrophic = False
+    natural_dynamics_failure = False
+    safety_constraint_violation = False
+    ep_natural_reasons: List[str] = []
+    ep_safety_reasons: List[str] = []
+    stall_ticks = 0
     in_catastrophic_contact = False
     energy_mp = 0.0
     peak_slip = 0.0
     peak_mz = 0.0
+    telemetry_peak_slip = 0.0
+    telemetry_peak_mz = 0.0
     drift_detected_tick: Optional[int] = None
     hz_samples: List[float] = []
     comm_bytes_total = 0
@@ -1561,7 +1598,7 @@ def _run_u_physreuse_episode(
                 z_arr_p = np.asarray(pkt["z_lanes"], dtype=np.float32)
                 anc_p = np.asarray(pkt["anchor_xyz"], dtype=np.float32)
                 recv_z_lanes = [z_arr_p[i] for i in range(n_lanes)]
-                recv_anchors = [anc_p[i] for i in range(n_lanes)]
+                recv_anchors = [anc_p[i].astype(np.float32) for i in range(n_lanes)]
         else:
             recv_z_lanes = [np.zeros(96, dtype=np.float32) for _ in range(n_lanes)]
             recv_anchors = [raw_anchors[i].copy() for i in range(n_lanes)]
@@ -1618,6 +1655,26 @@ def _run_u_physreuse_episode(
         energy_mp += step_mp
         peak_slip = max(peak_slip, float(step_out["score_slip"]))
         peak_mz = max(peak_mz, float(step_out["score_mz"]))
+        telemetry_peak_slip = max(telemetry_peak_slip, float(step_out["obs_slip"]))
+        telemetry_peak_mz = max(telemetry_peak_mz, float(step_out["obs_mz"]))
+        if bool(step_out.get("step_natural_dynamics_failure", False)):
+            natural_dynamics_failure = True
+            for r in step_out.get("natural_failure_reasons", ()):
+                if r not in ep_natural_reasons:
+                    ep_natural_reasons.append(r)
+        if bool(step_out.get("step_safety_constraint_violation", False)):
+            safety_constraint_violation = True
+            for r in step_out.get("safety_violation_reasons", ()):
+                if r not in ep_safety_reasons:
+                    ep_safety_reasons.append(r)
+        if v_cmd > 0.25 and step_dist < 0.02:
+            stall_ticks += 1
+            if stall_ticks >= 25:
+                natural_dynamics_failure = True
+                if "sustained_immobilization" not in ep_natural_reasons:
+                    ep_natural_reasons.append("sustained_immobilization")
+        else:
+            stall_ticks = 0
         ep_return += step_dx - 2.0 * float(step_out["score_slip"]) - (15.0 if step_catastrophic else 0.0)
 
         # Step 5 (P0 #1): Online episodic writes strictly from observable proprioception
@@ -1658,6 +1715,10 @@ def _run_u_physreuse_episode(
                     ],
                     dtype=np.float32,
                 ),
+                action_summary=np.array(
+                    [float(v_cmd), float(w_cmd), float(effective_control_dt), 1.0 if is_quad else 0.0],
+                    dtype=np.float32,
+                ),
             )
 
         if catastrophic or float(new_pos[0]) >= goal_x:
@@ -1681,6 +1742,11 @@ def _run_u_physreuse_episode(
         peak_mz=round(peak_mz, 4),
         causal_arm=causal_arm,
     )
+    timed_out = (not success) and (not catastrophic) and (float(env.data.time) >= EPISODE_SIM_HORIZON_S - 1e-3)
+    if timed_out:
+        natural_dynamics_failure = True
+        if "timeout" not in ep_natural_reasons:
+            ep_natural_reasons.append("timeout")
     extra = {
         "median_policy_inference_hz": round(float(np.median(hz_samples)) if hz_samples else 0.0, 2),
         "closed_loop_command_hz": round(command_hz, 2),
@@ -1688,6 +1754,16 @@ def _run_u_physreuse_episode(
         "drift_detected_tick": drift_detected_tick,
         "final_sim_time_s": round(float(env.data.time), 3),
         "final_x_m": round(final_x, 3),
+        "episode_return": round(float(ep_return), 3),
+        "natural_dynamics_failure": bool(natural_dynamics_failure),
+        "natural_failure_reasons": ep_natural_reasons,
+        "safety_constraint_violation": bool(safety_constraint_violation),
+        "safety_violation_reasons": ep_safety_reasons,
+        "timed_out": bool(timed_out),
+        "telemetry_peak_slip": round(float(telemetry_peak_slip), 4),
+        "telemetry_peak_mz": round(float(telemetry_peak_mz), 4),
+        "rule_penalized_peak_slip": round(float(peak_slip), 4),
+        "rule_penalized_peak_mz": round(float(peak_mz), 4),
         "griffin_channel": griffin.channel_stats(),
     }
     return ep, extra
