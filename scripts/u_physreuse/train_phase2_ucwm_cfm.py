@@ -77,7 +77,11 @@ for root_cand in (PROJECT_ROOT, NAS_PROJECT_ROOT):
         sys.path.insert(0, str(root_cand))
 
 # Tensor-only & inference imports (ZERO mujoco or envs.physics_regimes at module import time)
-from u_physreuse.memory import EXPERIENCE_DTYPE
+from u_physreuse.memory import (
+    ACTION_CONDITIONED_EXPERIENCE_DTYPE,
+    ACTION_SUMMARY_DIM,
+    EXPERIENCE_DTYPE,
+)
 from u_physreuse.memory.experience_retriever import (
     CrossEmbodimentExperienceRetriever,
     CrossEmbodimentExperienceStore,
@@ -334,23 +338,36 @@ def load_experience_store_npz(
     long_term_capacity: int = 50_000,
     episodic_capacity: int = 5_000,
 ) -> CrossEmbodimentExperienceStore:
-    """Load saved 296-byte FP16 `experience_store.npz` into a warmed-up `CrossEmbodimentExperienceStore`."""
+    """Load saved 296-byte (legacy) or 304-byte (action-conditioned) FP16 `experience_store.npz`."""
     npz = np.load(str(store_path), allow_pickle=False)
     rec_bytes = int(npz["record_bytes"][0])
-    if rec_bytes != EXPERIENCE_DTYPE.itemsize:
-        raise ValueError(f"Experience store record_bytes={rec_bytes} != {EXPERIENCE_DTYPE.itemsize}")
-    records = np.asarray(npz["long_term_records"], dtype=EXPERIENCE_DTYPE)
+    if rec_bytes == EXPERIENCE_DTYPE.itemsize:
+        is_ac = False
+        records = np.asarray(npz["long_term_records"], dtype=EXPERIENCE_DTYPE)
+    elif rec_bytes == ACTION_CONDITIONED_EXPERIENCE_DTYPE.itemsize:
+        is_ac = True
+        records = np.asarray(npz["long_term_records"], dtype=ACTION_CONDITIONED_EXPERIENCE_DTYPE)
+    else:
+        raise ValueError(
+            f"Experience store record_bytes={rec_bytes} not in ({EXPERIENCE_DTYPE.itemsize}, {ACTION_CONDITIONED_EXPERIENCE_DTYPE.itemsize})"
+        )
     n_lt = int(npz["long_term_count"][0])
     if n_lt != len(records):
         raise ValueError(f"Experience store count mismatch: long_term_count={n_lt} vs len={len(records)}")
     cap = max(int(long_term_capacity), max(1, n_lt))
-    store = CrossEmbodimentExperienceStore(long_term_capacity=cap, episodic_capacity=int(episodic_capacity))
+    store = CrossEmbodimentExperienceStore(
+        long_term_capacity=cap,
+        episodic_capacity=int(episodic_capacity),
+        action_conditioned=is_ac,
+    )
     if n_lt > 0:
+        act_b = records["action_summary"].astype(np.float32) if is_ac else None
         store.add_long_term_batch(
             records["z_phys"].astype(np.float32),
             records["mu"].astype(np.float32),
             records["phi_hat"].astype(np.float32),
             records["y_phys"].astype(np.float32),
+            action_summary=act_b,
         )
     store.warmup_index()
     return store
@@ -1170,6 +1187,7 @@ def collect_mujoco_training_dataset(
     action_horizon: int = 16,
     seed: int = 42,
     scratch_tmp_dir: Path = DEFAULT_SCRATCH_TMP,
+    action_conditioned_memory: bool = True,
 ) -> Tuple[Dict[str, np.ndarray], CrossEmbodimentExperienceStore, AerialLatentAdapter, Dict[str, Any]]:
     """Collect real 200 Hz MuJoCo trajectories strictly across `TRAIN_EMBODIMENTS`."""
     _apply_cpu_nice(min_nice=10)
@@ -1269,6 +1287,7 @@ def collect_mujoco_training_dataset(
             ep_lt_mu: List[np.ndarray] = []
             ep_lt_phi: List[np.ndarray] = []
             ep_lt_proprio: List[np.ndarray] = []
+            ep_lt_act: List[np.ndarray] = []
             ep_lt_y: List[np.ndarray] = []
 
             sim_dt = float(env.model.opt.timestep)
@@ -1445,8 +1464,18 @@ def collect_mujoco_training_dataset(
                 )
                 ep_lt_z.append(z_contact)
                 ep_lt_mu.append(mu_raw)
+                act_summary_4 = np.array(
+                    [
+                        float(v_cmd),
+                        float(w_cmd),
+                        float(ctrl_dt),
+                        1.0 if is_quad else 0.0,
+                    ],
+                    dtype=np.float32,
+                )
                 ep_lt_phi.append(phi_hat_post)
                 ep_lt_proprio.append(win_post)
+                ep_lt_act.append(act_summary_4)
                 ep_lt_y.append(y_rec)
 
             raw_episodes.append(
@@ -1480,6 +1509,7 @@ def collect_mujoco_training_dataset(
                     "lt_mu": np.stack(ep_lt_mu, axis=0),
                     "lt_phi": np.stack(ep_lt_phi, axis=0),
                     "lt_proprio": np.stack(ep_lt_proprio, axis=0),
+                    "lt_act": np.stack(ep_lt_act, axis=0),
                     "lt_y": np.stack(ep_lt_y, axis=0),
                 }
             )
@@ -1489,13 +1519,21 @@ def collect_mujoco_training_dataset(
     all_lt_mu = np.concatenate([ep["lt_mu"] for ep in raw_episodes], axis=0)
     all_lt_phi = np.concatenate([ep["lt_phi"] for ep in raw_episodes], axis=0)
     all_lt_proprio = np.concatenate([ep["lt_proprio"] for ep in raw_episodes], axis=0)
+    all_lt_act = np.concatenate([ep["lt_act"] for ep in raw_episodes], axis=0)
     all_lt_y = np.concatenate([ep["lt_y"] for ep in raw_episodes], axis=0)
 
     store = CrossEmbodimentExperienceStore(
         long_term_capacity=max(50_000, int(len(all_lt_z))),
         episodic_capacity=5_000,
+        action_conditioned=bool(action_conditioned_memory),
     )
-    store.add_long_term_batch(all_lt_z, all_lt_mu, all_lt_phi, all_lt_y)
+    store.add_long_term_batch(
+        all_lt_z,
+        all_lt_mu,
+        all_lt_phi,
+        all_lt_y,
+        action_summary=all_lt_act if bool(action_conditioned_memory) else None,
+    )
     store.warmup_index()
 
     # Pass 2: Build strictly non-privileged `obs_64` via leave-one-episode-out retrieval + OnlineDriftDetector
@@ -1524,12 +1562,17 @@ def collect_mujoco_training_dataset(
             loo_z = np.concatenate([o["lt_z"] for o in other_eps], axis=0)
             loo_mu = np.concatenate([o["lt_mu"] for o in other_eps], axis=0)
             loo_phi = np.concatenate([o["lt_phi"] for o in other_eps], axis=0)
+            loo_act = np.concatenate([o["lt_act"] for o in other_eps], axis=0)
             loo_y = np.concatenate([o["lt_y"] for o in other_eps], axis=0)
             loo_store = CrossEmbodimentExperienceStore(
                 long_term_capacity=max(1024, int(len(loo_z))),
                 episodic_capacity=256,
+                action_conditioned=bool(action_conditioned_memory),
             )
-            loo_store.add_long_term_batch(loo_z, loo_mu, loo_phi, loo_y)
+            loo_store.add_long_term_batch(
+                loo_z, loo_mu, loo_phi, loo_y,
+                action_summary=loo_act if bool(action_conditioned_memory) else None,
+            )
             loo_store.warmup_index()
             retriever_loo: Optional[CrossEmbodimentExperienceRetriever] = CrossEmbodimentExperienceRetriever(
                 store=loo_store, k_long_term=8, k_episodic=4
@@ -1674,16 +1717,20 @@ def reencode_experience_store_phi(
     for start in range(0, n_lt, batch_size):
         phi_chunks.append(proprio_encoder.encode_numpy(seq_in[start : start + batch_size]))
     new_phi = np.concatenate(phi_chunks, axis=0).astype(np.float32) if phi_chunks else np.zeros((0, 32), dtype=np.float32)
+    is_ac_store = bool(getattr(store, "action_conditioned", False))
     rebuilt = CrossEmbodimentExperienceStore(
         long_term_capacity=len(store.memory.long_term),
         episodic_capacity=len(store.memory.episodic),
+        action_conditioned=is_ac_store,
     )
     if n_lt > 0:
+        act_lt = lt["action_summary"].astype(np.float32) if is_ac_store else None
         rebuilt.add_long_term_batch(
             lt["z_phys"].astype(np.float32),
             mu_raw_lt,
             new_phi,
             lt["y_phys"].astype(np.float32),
+            action_summary=act_lt,
         )
     rebuilt.warmup_index()
     return rebuilt
@@ -2276,7 +2323,7 @@ def _write_artifacts_to_dir(
         str(store_path),
         long_term_records=store.memory.long_term[:n_lt],
         long_term_count=np.array([n_lt], dtype=np.int64),
-        record_bytes=np.array([EXPERIENCE_DTYPE.itemsize], dtype=np.int64),
+        record_bytes=np.array([int(store.record_dtype.itemsize)], dtype=np.int64),
     )
 
     curves = {
@@ -2902,7 +2949,12 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p.add_argument("--dataset-npz", type=Path, default=None, help="Optional cached leak-free training dataset .npz under NAS to reuse across ablation seeds")
     p.add_argument("--store-npz", type=Path, default=None, help="Optional cached 296-B FP16 experience_store.npz under NAS (paired with --dataset-npz)")
     p.add_argument("--save-dataset-npz", type=Path, default=None, help="Optional path under NAS to cache collected dataset .npz (including proprio_seq & drift_flag)")
-    p.add_argument("--save-store-npz", type=Path, default=None, help="Optional path under NAS to cache collected 296-B FP16 experience_store.npz")
+    p.add_argument("--save-store-npz", type=Path, default=None, help="Optional path under NAS to cache collected FP16 experience_store.npz")
+    p.add_argument(
+        "--legacy-296b-memory",
+        action="store_true",
+        help="Use legacy outcome-only 296-B memory schema instead of default 304-B action-conditioned schema.",
+    )
     p.add_argument("--proprio-ckpt", type=Path, default=None, help="Optional checkpoint .pt under NAS providing matched ProprioDynamicsEncoder weights")
     p.add_argument("--cpu-only", action="store_true", help="Force CPU locally")
     p.add_argument("--output-dir", type=Path, default=None, help="Checkpoint & curve directory under NAS (isolated scratch dir for --smoke)")
@@ -3000,6 +3052,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
             control_steps_per_episode=ctrl_steps,
             action_horizon=16,
             seed=args.seed,
+            action_conditioned_memory=not bool(args.legacy_296b_memory),
         )
         if args.save_dataset_npz is not None:
             s_ds = _require_under_root(args.save_dataset_npz, NAS_ROOT, label="save_dataset_npz")
@@ -3013,7 +3066,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
                 str(s_st),
                 long_term_records=store.memory.long_term[:n_lt],
                 long_term_count=np.array([n_lt], dtype=np.int64),
-                record_bytes=np.array([EXPERIENCE_DTYPE.itemsize], dtype=np.int64),
+                record_bytes=np.array([int(store.record_dtype.itemsize)], dtype=np.int64),
             )
 
     if args.colab_session and not args.smoke:
