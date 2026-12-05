@@ -1153,6 +1153,8 @@ def _write_lean_metadata_cache(
         "data_provenance": bundle.get("data_provenance", ""),
         "independent_sensor_observations": bundle.get("independent_sensor_observations", False),
         "is_synthetic": bundle.get("is_synthetic", True),
+        "sensor_domain": bundle.get("sensor_domain", "sim_rendered_sensor"),
+        "is_real_world_field_data": bool(bundle.get("is_real_world_field_data", False)),
     }
     for idx, split_name in enumerate(p1_runner.REQUIRED_CACHE_SPLITS):
         d = bundle[split_name].to_dict()
