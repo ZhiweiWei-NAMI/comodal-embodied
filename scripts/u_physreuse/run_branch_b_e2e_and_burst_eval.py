@@ -395,6 +395,7 @@ def fit_and_save_disjoint_vision_adapters(
                 or fm.get("eval_site_excluded") != EVAL_ISAAC_SITE
                 or fm.get("backbone_name") != backbone_name
                 or fm.get("codec_mode") != codec_mode
+                or int(fm.get("seed", 0)) != int(seed)
                 or EVAL_ISAAC_SITE in (fm.get("train_sites") or [])
                 or not isinstance(tpts, dict)
                 or set(tpts.keys()) != set(TRAIN_ISAAC_SITES)
@@ -617,7 +618,7 @@ def load_or_finetune_prod_policy(
 
     if (not force_refit) and pol_path.is_file():
         saved = torch.load(pol_path, map_location="cpu", weights_only=False)
-        if saved.get("base_prod_ckpt_sha256") == prod_sha:
+        if saved.get("base_prod_ckpt_sha256") == prod_sha and int(saved.get("seed", 0)) == int(seed):
             pol.load_state_dict(saved["policy_state_dict"])
             pol.eval()
             for p in pol.parameters():
@@ -832,7 +833,13 @@ class _E2EArmBlindController:
                 sus.append(0.75)
                 valid_mask.append(False)
             else:
-                risk_pred, _ = self.retriever.query_and_predict(z_l, self.mu_raw, phi_hat)
+                cand_act = np.array(
+                    [self.nominal_vmax, 0.0, 0.20, 1.0 if float(self.mu_raw[12]) > 0.5 else 0.0],
+                    dtype=np.float32,
+                )
+                risk_pred, _ = self.retriever.query_and_predict(
+                    z_l, self.mu_raw, phi_hat, action_query=cand_act
+                )
                 pfs.append(float(np.clip(risk_pred.y_hat_phys[3], 0.0, 1.0)))
                 su = float(compute_aoi_effective_sigma(float(risk_pred.sigma_unc), aoi_s=aoi_s, tau_grace=0.6, beta_aoi=0.22))
                 sus.append(su)
@@ -1036,6 +1043,8 @@ def run_e2e_episode(
     vision_hz: float = 12.0,
     tx_hz: float = 5.0,
     control_dt: float = 0.05,
+    custom_store: Optional[Any] = None,
+    allow_episodic_writes: bool = True,
 ) -> Dict[str, Any]:
     """Run one complete 88 m 200 Hz MuJoCo + Chrono 10.0.0 SCM episode through real CLIP + PQ wire + Phase 2 stack."""
     if causal_arm not in FIVE_ARM_CAUSAL_PROTOCOL:
@@ -1056,8 +1065,12 @@ def run_e2e_episode(
     env.data.qpos[1] = 3.5
     mujoco.mj_forward(env.model, env.data)
 
-    assert stack.experience_store is not None
-    ep_store = base_bench._clone_store_with_empty_episodic(stack.experience_store)
+    assert stack.experience_store is not None or custom_store is not None
+    ep_store = (
+        custom_store
+        if custom_store is not None
+        else base_bench._clone_store_with_empty_episodic(stack.experience_store)
+    )
     hist_buf = ProprioHistoryBuffer(window_steps=200, sample_hz=100.0)
     conditioner = DualScaleEmbodimentConditioner(mu_raw, encoder=stack.proprio_encoder, normalize_mu=True)
     drift_detector = OnlineDriftDetector(latent_dim=32, warmup_steps=20, z_threshold=6.0, ema_alpha=0.05)
@@ -1099,10 +1112,17 @@ def run_e2e_episode(
     auto_dist = 0.0
     interventions = 0
     catastrophic = False
+    natural_dynamics_failure = False
+    safety_constraint_violation = False
+    ep_natural_reasons: List[str] = []
+    ep_safety_reasons: List[str] = []
+    stall_ticks = 0
     in_catastrophic_contact = False
     energy_mp = 0.0
     peak_slip = 0.0
     peak_mz = 0.0
+    telemetry_peak_slip = 0.0
+    telemetry_peak_mz = 0.0
     drift_detected_tick: Optional[int] = None
     ugv_hz_samples: List[float] = []
     lambda_samples: List[float] = []
@@ -1217,6 +1237,26 @@ def run_e2e_episode(
         energy_mp += float(step_res["tick_power_j"]) / max(1.0, base_mass_kg)
         peak_slip = max(peak_slip, float(step_res["score_slip"]))
         peak_mz = max(peak_mz, float(step_res["score_mz"]))
+        telemetry_peak_slip = max(telemetry_peak_slip, float(step_res["obs_slip"]))
+        telemetry_peak_mz = max(telemetry_peak_mz, float(step_res["obs_mz"]))
+        if bool(step_res.get("step_natural_dynamics_failure", False)):
+            natural_dynamics_failure = True
+            for r in step_res.get("natural_failure_reasons", ()):
+                if r not in ep_natural_reasons:
+                    ep_natural_reasons.append(r)
+        if bool(step_res.get("step_safety_constraint_violation", False)):
+            safety_constraint_violation = True
+            for r in step_res.get("safety_violation_reasons", ()):
+                if r not in ep_safety_reasons:
+                    ep_safety_reasons.append(r)
+        if v_cmd > 0.25 and step_dist < 0.02:
+            stall_ticks += 1
+            if stall_ticks >= 25:
+                natural_dynamics_failure = True
+                if "sustained_immobilization" not in ep_natural_reasons:
+                    ep_natural_reasons.append("sustained_immobilization")
+        else:
+            stall_ticks = 0
 
         step_cat = bool(step_res["step_catastrophic"])
         if step_cat:
@@ -1268,7 +1308,7 @@ def run_e2e_episode(
                     # Require true bog-down/traction loss (not ramp-exit suspension bounce) before writing fail=1.0
                     obs_fail_proxy = 1.0 if (obs_slip_eff > 0.85 and stall_r > 0.65 and v_cmd > 0.50) else 0.0
                 # Write only genuine physical failure/stall contact events so benign traction jitter never dilutes priors
-                if obs_fail_proxy > 0.5:
+                if allow_episodic_writes and obs_fail_proxy > 0.5:
                     y_obs = np.array(
                         [
                             obs_slip_eff,
@@ -1278,7 +1318,16 @@ def run_e2e_episode(
                         ],
                         dtype=np.float32,
                     )
-                    ep_store.add_episodic(z_contact, mu_raw, phi_hat, y_obs)
+                    ep_store.add_episodic(
+                        z_contact,
+                        mu_raw,
+                        phi_hat,
+                        y_obs,
+                        action_summary=np.array(
+                            [float(v_cmd), float(w_cmd), float(effective_control_dt), 1.0 if is_quad else 0.0],
+                            dtype=np.float32,
+                        ),
+                    )
 
         sim_t = float(env.data.time)
         if catastrophic or float(new_pos[0]) >= goal_x:
@@ -1303,8 +1352,18 @@ def run_e2e_episode(
         "codec_mode": bridge.codec.codec_mode,
         "success": bool(success),
         "catastrophic": bool(catastrophic),
+        "natural_dynamics_failure": bool(
+            natural_dynamics_failure
+            or ((not success) and (not catastrophic) and sim_elapsed >= base_bench.EPISODE_SIM_HORIZON_S - 1e-3)
+        ),
+        "natural_failure_reasons": (
+            ep_natural_reasons + (["timeout"] if ((not success) and (not catastrophic) and sim_elapsed >= base_bench.EPISODE_SIM_HORIZON_S - 1e-3 and "timeout" not in ep_natural_reasons) else [])
+        ),
+        "safety_constraint_violation": bool(safety_constraint_violation),
+        "safety_violation_reasons": ep_safety_reasons,
         "progress_pct": round(progress_pct, 2),
         "final_x_m": round(final_x, 3),
+        "total_distance_m": round(total_dist, 3),
         "control_ticks": control_ticks,
         "vision_captures": vision_captures,
         "tx_slots": tx_slots,
@@ -1317,6 +1376,8 @@ def run_e2e_episode(
         "energy_mp": round(energy_mp, 3),
         "peak_slip": round(peak_slip, 4),
         "peak_mz": round(peak_mz, 4),
+        "telemetry_peak_slip": round(telemetry_peak_slip, 4),
+        "telemetry_peak_mz": round(telemetry_peak_mz, 4),
         "episode_return": round(ep_return, 3),
         "drift_detected": drift_detected_tick is not None,
         "median_ugv_control_hz": round(float(statistics.median(ugv_hz_samples)) if ugv_hz_samples else 0.0, 2),
@@ -1480,6 +1541,54 @@ def _bootstrap_ci_95(
     }
 
 
+def _wilson_ci_95_pct(k: int, n: int, z: float = 1.959963984540054) -> Dict[str, float]:
+    """Wilson score 95% confidence interval (in %) for binomial k/n (avoids degenerate 0-width at 100%)."""
+    if n <= 0:
+        return {"k": 0, "n": 0, "rate_pct": 0.0, "ci95_lo": 0.0, "ci95_hi": 0.0, "ci95_width": 0.0}
+    kk = max(0, min(int(k), int(n)))
+    nn = float(n)
+    p = kk / nn
+    z2 = z * z
+    denom = 1.0 + z2 / nn
+    center = (p + z2 / (2.0 * nn)) / denom
+    half = (z / denom) * math.sqrt(max(0.0, p * (1.0 - p) / nn + z2 / (4.0 * nn * nn)))
+    lo = max(0.0, 100.0 * (center - half))
+    hi = min(100.0, 100.0 * (center + half))
+    return {
+        "k": kk,
+        "n": int(n),
+        "rate_pct": round(100.0 * p, 4),
+        "ci95_lo": round(lo, 4),
+        "ci95_hi": round(hi, 4),
+        "ci95_width": round(hi - lo, 4),
+    }
+
+
+def _clopper_pearson_ci_95_pct(k: int, n: int, alpha: float = 0.05) -> Dict[str, float]:
+    """Exact Clopper-Pearson binomial 95% confidence interval (in %) for k/n."""
+    if n <= 0:
+        return {"k": 0, "n": 0, "rate_pct": 0.0, "ci95_lo": 0.0, "ci95_hi": 0.0, "ci95_width": 0.0}
+    from scipy.stats import beta as scipy_beta
+
+    kk = max(0, min(int(k), int(n)))
+    if kk == 0:
+        lo = 0.0
+    else:
+        lo = 100.0 * float(scipy_beta.ppf(alpha / 2.0, kk, n - kk + 1))
+    if kk == n:
+        hi = 100.0
+    else:
+        hi = 100.0 * float(scipy_beta.ppf(1.0 - alpha / 2.0, kk + 1, n - kk))
+    return {
+        "k": kk,
+        "n": int(n),
+        "rate_pct": round(100.0 * kk / float(n), 4),
+        "ci95_lo": round(lo, 4),
+        "ci95_hi": round(hi, 4),
+        "ci95_width": round(hi - lo, 4),
+    }
+
+
 def _exact_paired_sign_flip_pvalue(diffs: Sequence[float]) -> float:
     """Exact two-sided paired sign-flip permutation p-value across `n` seeds (or 10,000 MC if n > 16)."""
     arr = np.asarray(diffs, dtype=np.float64)
@@ -1622,15 +1731,31 @@ def aggregate_seed_reports(
             seed_rx_kbps.append(float(np.mean([e["rx_fresh_kbps"] for e in s_eps])))
         arm_seed_srs[arm] = seed_srs_by_id
         seed_srs = list(seed_srs_by_id.values())
+        n_succ_arm = sum(1 for e in arm_eps if e["success"])
+        n_nat_fail = sum(1 for e in arm_eps if e.get("natural_dynamics_failure", False))
+        n_safe_viol = sum(1 for e in arm_eps if e.get("safety_constraint_violation", False))
         per_arm_summary[arm] = {
             "num_episodes": len(arm_eps),
+            "num_successes": int(n_succ_arm),
             "per_seed_sr_pct": [round(v, 2) for v in seed_srs],
             "sr_pct": _mean_std_ddof1(seed_srs),
+            "sr_wilson_ci95_pct": _wilson_ci_95_pct(n_succ_arm, len(arm_eps)),
+            "sr_clopper_pearson_ci95_pct": _clopper_pearson_ci_95_pct(n_succ_arm, len(arm_eps)),
             "sr_bootstrap_ci95_pct": _bootstrap_ci_95(seed_srs, n_resamples=10_000, seed=2025),
             "episode_level_sr_bootstrap_ci95_pct": _bootstrap_ci_95(
                 [100.0 if e["success"] else 0.0 for e in arm_eps], n_resamples=10_000, seed=2026
             ),
             "catastrophic_pct": _mean_std_ddof1(seed_cats),
+            "natural_dynamics_failure_pct": round(100.0 * n_nat_fail / max(1, len(arm_eps)), 2),
+            "safety_constraint_violation_pct": round(100.0 * n_safe_viol / max(1, len(arm_eps)), 2),
+            "telemetry_peak_slip_mean": round(
+                float(np.mean([e.get("telemetry_peak_slip", e["peak_slip"]) for e in arm_eps])), 4
+            ),
+            "telemetry_peak_mz_mean": round(
+                float(np.mean([e.get("telemetry_peak_mz", e["peak_mz"]) for e in arm_eps])), 4
+            ),
+            "final_x_m_mean": round(float(np.mean([e["final_x_m"] for e in arm_eps])), 3),
+            "episode_return_mean": round(float(np.mean([e["episode_return"] for e in arm_eps])), 3),
             "mdbi_m": _mean_std_ddof1(seed_mdbis),
             "energy_mp": _mean_std_ddof1(seed_engs),
             "median_ugv_control_hz": _mean_std_ddof1(seed_hzs),
@@ -1665,10 +1790,14 @@ def aggregate_seed_reports(
                     p16_seed_srs.append(100.0 * sum(1 for e in se if e["success"]) / len(se))
                     p16_tx_kbps.append(float(np.mean([e["tx_kbps"] for e in se])))
                     p16_hz.append(float(statistics.median([e["median_ugv_control_hz"] for e in se])))
+            n_p16_succ = sum(1 for e in p16_arm2 if e["success"])
             pq16_arm2_summary = {
                 "num_episodes": len(p16_arm2),
+                "num_successes": int(n_p16_succ),
                 "per_seed_sr_pct": [round(v, 2) for v in p16_seed_srs],
                 "sr_pct": _mean_std_ddof1(p16_seed_srs),
+                "sr_wilson_ci95_pct": _wilson_ci_95_pct(n_p16_succ, len(p16_arm2)),
+                "sr_clopper_pearson_ci95_pct": _clopper_pearson_ci_95_pct(n_p16_succ, len(p16_arm2)),
                 "sr_bootstrap_ci95_pct": _bootstrap_ci_95(p16_seed_srs, n_resamples=10_000, seed=2029),
                 "tx_kbps": _mean_std_ddof1(p16_tx_kbps),
                 "median_ugv_control_hz": _mean_std_ddof1(p16_hz),
@@ -1739,15 +1868,22 @@ def aggregate_seed_reports(
             "threshold_pp": 75.0,
             "passed": bool(delta_causal_mean >= 75.0),
         },
-        "node_025_5seed_bootstrap_ci_width_lt_10pp": {
-            "num_seeds": len(seeds),
-            "seed_level_delta_ci95_width_pp": seed_ci_width,
-            "episode_level_delta_ci95_width_pp": ep_ci_width,
-            "arm2_seed_ci95_width_pp": per_arm_summary[arm2_key]["sr_bootstrap_ci95_pct"]["ci95_width"],
-            "threshold_pp": 10.0,
+        "node_025_5seed_statistical_evidence": {
+            "num_eval_seeds": len(seeds),
+            "arm2_wilson_ci95_lo_pct": per_arm_summary[arm2_key]["sr_wilson_ci95_pct"]["ci95_lo"],
+            "arm2_clopper_pearson_ci95_lo_pct": per_arm_summary[arm2_key]["sr_clopper_pearson_ci95_pct"]["ci95_lo"],
+            "paired_sign_flip_pvalue": delta_causal_pval,
+            "note": (
+                "Percentile bootstrap on all-100% samples degenerates to [100, 100] (0 width) and is NOT used as "
+                "a sample-sufficiency gate; binomial uncertainty is reported via Wilson and Clopper-Pearson CIs "
+                "(e.g., 30/30 -> Wilson [88.65%, 100%], Clopper-Pearson [88.43%, 100%])."
+            ),
+            "wilson_lo_threshold_pct": 80.0,
             "passed": bool(
-                len(seeds) >= 5 and len(pq8_eps) == 150 and len(pq16_eps) == 30
-                and seed_ci_width < 10.0 and ep_ci_width < 10.0
+                len(seeds) >= 5
+                and len(pq8_eps) == 150
+                and len(pq16_eps) == 30
+                and per_arm_summary[arm2_key]["sr_wilson_ci95_pct"]["ci95_lo"] >= 80.0
             ),
         },
     }
@@ -1757,6 +1893,15 @@ def aggregate_seed_reports(
         "schema_version": "u_physreuse_node023_node025_e2e_5seed_v1",
         "experiment": "Stage 2 Branch B: End-to-End Full-Pipeline Merge (node_023) + 5-Seed 5-Arm Causal Lock (node_025)",
         "seeds": seeds,
+        "eval_seeds": seeds,
+        "train_seeds": sorted({int(s.get("train_seed", 0)) for s in loaded_shards}),
+        "seed_protocol_note": (
+            "Independent training stability requires distinct train_seeds; varying eval_seeds under a single "
+            "train_seed=0 measures perturbation stability of a frozen trained system."
+        ),
+        "sensor_domain": "sim_rendered_sensor",
+        "is_real_world_field_data": False,
+        "evidence_tier": "sim_closed_loop_control",
         "embodiments": embodiments,
         "conditions": conditions,
         "total_episodes": len(all_episodes),
@@ -1803,10 +1948,13 @@ def _render_markdown_report(report: Dict[str, Any]) -> str:
     g = report["gates"]
     dc = report["causal_contrast_arm2_minus_arm3_pq8"]
     control_gate = g["node_023_control_hz_ge_20"]
+    stat_gate = g["node_025_5seed_statistical_evidence"]
     lines = [
-        "# Stage 2 Branch B (`node_023` + `node_025`): End-to-End Full-Pipeline Merge & 5-Seed 5-Arm Causal Lock",
+        "# Stage 2 Branch B (`node_023` + `node_025`): Simulation End-to-End Pipeline & 5-Arm Causal Evaluation",
         "",
-        f"- **Seeds**: `{seeds}` (`N={len(seeds)}` seeds, `{report['total_episodes']}` real 200 Hz MuJoCo + Chrono 10.0.0 SCM episodes: `{report['pq8_episodes']}` PQ-8 + `{report['pq16_episodes']}` PQ-16)",
+        f"- **Evidence Tier**: `{report.get('evidence_tier', 'sim_closed_loop_control')}` (`sensor_domain={report.get('sensor_domain', 'sim_rendered_sensor')}`, `is_real_world_field_data={report.get('is_real_world_field_data', False)}`)",
+        f"- **Eval Perturbation Seeds**: `{seeds}` | **Train Seeds**: `{report.get('train_seeds', [0])}` (`{report['total_episodes']}` 200 Hz MuJoCo + Chrono 10.0.0 SCM episodes: `{report['pq8_episodes']}` PQ-8 across 5 arms [`30` eps/arm] + `{report['pq16_episodes']}` PQ-16)",
+        f"- **Seed Note**: {report.get('seed_protocol_note', '')}",
         f"- **Embodiments**: `{report['embodiments']}`",
         f"- **Conditions**: `{report['conditions']}` (`vision_hz = 12.0`, common `tx_hz = 5.0` Markov clock)",
         f"- **All Gates Passed**: **`{report['all_gates_passed']}`**",
@@ -1815,24 +1963,25 @@ def _render_markdown_report(report: Dict[str, Any]) -> str:
         "",
         "| Gate | Observed | Threshold | Status |",
         "| :--- | ---: | ---: | :---: |",
-        f"| Full-loop UGV control rate | Arm 2 PQ-8 `{control_gate['arm2_pq8_median_control_hz']:.2f} Hz`, "
+        f"| UGV control sub-loop rate | Arm 2 PQ-8 `{control_gate['arm2_pq8_median_control_hz']:.2f} Hz`, "
         f"Arm 2 PQ-16 `{control_gate['arm2_pq16_median_control_hz']:.2f} Hz`, "
         f"async `{control_gate['observed_async_worker_hz']} Hz` | `>= 20.0 Hz` | "
         f"`{'PASS' if control_gate['passed'] else 'FAIL'}` |",
         f"| Arm 2 (`PQ-8` 20 B/reg) SR | `{g['node_023_arm2_sr_ge_90pct']['observed_pct']:.2f}%` | `>= 90.0%` | `{'PASS' if g['node_023_arm2_sr_ge_90pct']['passed'] else 'FAIL'}` |",
         f"| `Delta_causal (Arm 2 - Arm 3)` | `+{g['node_023_delta_causal_ge_75pp']['observed_pp']:.2f} pp` (`p = {dc['exact_paired_sign_flip_pvalue']}`) | `>= +75.0 pp` | `{'PASS' if g['node_023_delta_causal_ge_75pp']['passed'] else 'FAIL'}` |",
-        f"| 5-Seed 95% Bootstrap CI width | seed `{g['node_025_5seed_bootstrap_ci_width_lt_10pp']['seed_level_delta_ci95_width_pp']:.2f} pp` / ep `{g['node_025_5seed_bootstrap_ci_width_lt_10pp']['episode_level_delta_ci95_width_pp']:.2f} pp` | `< 10.0 pp` | `{'PASS' if g['node_025_5seed_bootstrap_ci_width_lt_10pp']['passed'] else 'FAIL'}` |",
+        f"| Binomial Wilson 95% CI Lower Bound (`n=30`) | Wilson lo `{stat_gate['arm2_wilson_ci95_lo_pct']:.2f}%` (Clopper-Pearson lo `{stat_gate['arm2_clopper_pearson_ci95_lo_pct']:.2f}%`) | `>= 80.0%` | `{'PASS' if stat_gate['passed'] else 'FAIL'}` |",
         "",
-        "## 5-Arm Causal Protocol (`PQ-8`, `20 B/reg`, Real `site_004` LWIR -> OpenCLIP ViT-B/32 -> Phase 2 UC-WM + Store)",
+        "## 5-Arm Causal Protocol (`PQ-8`, `20 B/reg`, Isaac RTX `site_004` Rendered LWIR -> OpenCLIP ViT-B/32 -> Phase 2 UC-WM + Store)",
         "",
-        "| Causal Arm | SR (% mean ± std) | 95% Boot CI (%) | Catastrophic (%) | MDBI (m) | Energy `M_p` | Control Hz | Tx kbps |",
-        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Causal Arm | SR (% ± std) | Wilson 95% CI (%) | Natural Fail (%) | Safety Viol (%) | Telemetry Slip | Return | Control Sub-Loop Hz | Tx kbps |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for arm, st in report["per_arm_pq8_summary"].items():
-        ci = st["sr_bootstrap_ci95_pct"]
+        wci = st["sr_wilson_ci95_pct"]
         lines.append(
-            f"| `{arm}` | `{st['sr_pct']['mean']:.2f} ± {st['sr_pct']['std']:.2f}` | `[{ci['ci95_lo']:.2f}, {ci['ci95_hi']:.2f}]` | "
-            f"`{st['catastrophic_pct']['mean']:.2f}` | `{st['mdbi_m']['mean']:.1f}` | `{st['energy_mp']['mean']:.1f}` | "
+            f"| `{arm}` | `{st['sr_pct']['mean']:.2f} ± {st['sr_pct']['std']:.2f}` | `[{wci['ci95_lo']:.2f}, {wci['ci95_hi']:.2f}]` | "
+            f"`{st.get('natural_dynamics_failure_pct', 0.0):.2f}` | `{st.get('safety_constraint_violation_pct', 0.0):.2f}` | "
+            f"`{st.get('telemetry_peak_slip_mean', 0.0):.3f}` | `{st.get('episode_return_mean', 0.0):.2f}` | "
             f"`{st['median_ugv_control_hz']['mean']:.1f}` | `{st['tx_kbps']['mean']:.2f}` |"
         )
     if report.get("arm2_pq16_summary"):
@@ -1875,7 +2024,13 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p.add_argument("--fit-adapters-only", action="store_true", help="Fit disjoint train-site PQ-8/PQ-16 adapters & warm-started policy only.")
     p.add_argument("--force-refit", action="store_true", help="Force refitting adapters and policy even if cached.")
     p.add_argument("--smoke", action="store_true", help="Fast 1-seed smoke check on sc2i_agv_4wd4ws + nominal_35m.")
-    p.add_argument("--seeds", type=int, nargs="+", default=[0], help="Seed list to run (e.g. 0 1 2 3 4).")
+    p.add_argument("--seeds", type=int, nargs="+", default=[0], help="Evaluation perturbation seed list (e.g. 0 1 2 3 4).")
+    p.add_argument(
+        "--train-seed",
+        type=int,
+        default=0,
+        help="Independent training seed for adapter fitting & DiT-CFM corridor fine-tuning (default: 0; vary across runs for multi-train-seed stability).",
+    )
     p.add_argument("--conditions", type=str, nargs="+", default=list(CANONICAL_GRIFFIN_CONDITIONS), help="Griffin conditions.")
     p.add_argument("--embodiments", type=str, nargs="+", default=list(EVAL_EMBODIMENTS), help="Embodiments to evaluate.")
     p.add_argument("--include-pq16-arm2", action="store_true", default=True, help="Also run Arm 2 with PQ-16 (30 B/reg).")
@@ -1939,15 +2094,32 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     prod_store_sha = _sha256_file(DEFAULT_PROD_STORE)
     stack = load_phase2_stack_from_checkpoint(DEFAULT_PROD_CKPT)
 
+    train_seed = int(args.train_seed)
+    pq8_ckpt_for_seed = (
+        DEFAULT_ADAPTER_PQ8_CKPT
+        if train_seed == 0
+        else DEFAULT_ADAPTER_PQ8_CKPT.with_name(f"clip_vit_b32_pq8_trainseed{train_seed}.pt")
+    )
+    pq16_ckpt_for_seed = (
+        DEFAULT_ADAPTER_PQ16_CKPT
+        if train_seed == 0
+        else DEFAULT_ADAPTER_PQ16_CKPT.with_name(f"clip_vit_b32_pq16_trainseed{train_seed}.pt")
+    )
+    policy_ckpt_for_seed = (
+        DEFAULT_POLICY_FINETUNED_CKPT
+        if train_seed == 0
+        else DEFAULT_POLICY_FINETUNED_CKPT.with_name(f"dit_cfm_corridor_warmstart_trainseed{train_seed}.pt")
+    )
+
     # Fit/reuse disjoint training-site (`site_000..site_003`) CLIP -> PQ-8 & PQ-16 adapters
     adapter_meta = fit_and_save_disjoint_vision_adapters(
         stack=stack,
-        pq8_ckpt_path=DEFAULT_ADAPTER_PQ8_CKPT,
-        pq16_ckpt_path=DEFAULT_ADAPTER_PQ16_CKPT,
+        pq8_ckpt_path=pq8_ckpt_for_seed,
+        pq16_ckpt_path=pq16_ckpt_for_seed,
         backbone_name="clip_vit_b32",
         epochs=180,
         lr=3e-3,
-        seed=0,
+        seed=train_seed,
         force_refit=bool(args.force_refit),
     )
 
@@ -1955,8 +2127,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     guider, policy_meta = load_or_finetune_prod_policy(
         stack=stack,
         prod_ckpt_path=DEFAULT_PROD_CKPT,
-        policy_ckpt_path=DEFAULT_POLICY_FINETUNED_CKPT,
-        seed=0,
+        policy_ckpt_path=policy_ckpt_for_seed,
+        seed=train_seed,
         force_refit=bool(args.force_refit),
     )
 
@@ -1970,8 +2142,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         untrained_random=False,
         allow_remote_download=False,
         device="cpu",
-        adapter_checkpoint=DEFAULT_ADAPTER_PQ8_CKPT,
-        seed=0,
+        adapter_checkpoint=pq8_ckpt_for_seed,
+        seed=train_seed,
     )
     bridge_pq16 = LiveVisionPQBridge(
         backbone_name="clip_vit_b32",
@@ -1981,8 +2153,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         untrained_random=False,
         allow_remote_download=False,
         device="cpu",
-        adapter_checkpoint=DEFAULT_ADAPTER_PQ16_CKPT,
-        seed=0,
+        adapter_checkpoint=pq16_ckpt_for_seed,
+        seed=train_seed,
     )
 
     probe_pq8 = probe_disjoint_site004_retrieval_separation(bridge_pq8, stack)
@@ -2087,6 +2259,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         "nice": nice_val,
         "elapsed_sec": round(time.perf_counter() - t_run_start, 3),
         "seeds": seeds,
+        "eval_seeds": seeds,
+        "train_seed": train_seed,
+        "sensor_domain": "sim_rendered_sensor",
+        "is_real_world_field_data": False,
+        "evidence_tier": "sim_closed_loop_control",
         "conditions": conditions,
         "embodiments": embodiments,
         "num_episodes": len(episodes),
