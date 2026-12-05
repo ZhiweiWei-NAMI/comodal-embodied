@@ -1,0 +1,42 @@
+# Weather-Physics Conditioning: Rain, Volumetric Fog, and 3D Wind Field
+weather_profiles:
+  clear:
+    fog_visibility_m: 150.0
+    rain_rate_mm_hr: 0.0
+    mdl_wetness: 0.0
+    lidar_attenuation_coeff: 0.0
+    thermal_evap_cooling_k: 0.0
+  light_fog:
+    fog_visibility_m: 25.0
+    rain_rate_mm_hr: 0.0
+    mdl_wetness: 0.35
+    lidar_attenuation_coeff: 0.03
+    thermal_evap_cooling_k: 1.5
+  dense_fog:
+    fog_visibility_m: 10.0
+    rain_rate_mm_hr: 0.0
+    mdl_wetness: 0.60
+    lidar_attenuation_coeff: 0.09
+    thermal_evap_cooling_k: 2.5
+  rain_wet:
+    fog_visibility_m: 22.0
+    rain_rate_mm_hr: 18.0
+    mdl_wetness: 0.90
+    mdl_roughness_scale: 0.25
+    mdl_clearcoat_weight: 0.85
+    lidar_attenuation_coeff: 0.06
+    camera_droplet_postproc: true
+    thermal_evap_cooling_k: 4.0
+    soil_moisture_coupling: wet_soft_mud_sand
+
+wind_field:
+  update_hz: 200
+  air_density_kg_m3: 1.225
+  speed_levels_mps: {calm: 0.0, breeze: 4.0, strong_gust: 10.0}
+  gust_sinusoid_amp_ratio: 0.30
+  gust_period_s: 2.5
+  leeward_shadow_behind_static_walls: true
+  apply_lateral_wind_load_to_humanoid_torso: true
+  decision_point_microburst:
+    frames: 3
+    dt_s: 0.5

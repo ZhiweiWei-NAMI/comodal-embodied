@@ -1,0 +1,372 @@
+{
+  "schema_version": "realistic_v1_assets_manifest_v1",
+  "generated_at_utc": "2026-11-19T12:18:24Z",
+  "assets_root": "/mnt/nas/zhiweiw/projects/embodied_sim/assets",
+  "asset_count": 47,
+  "total_bytes": 190897421,
+  "polyhaven_pbr_ids": [
+    "asphalt_02",
+    "cobblestone_floor_05",
+    "brown_mud_02",
+    "grass_path_2",
+    "concrete_floor_02",
+    "rocky_terrain_02",
+    "cardboard_box_01",
+    "corrugated_iron"
+  ],
+  "assets": [
+    {
+      "category": "pbr_polyhaven_asphalt_02",
+      "rel_path": "pbr_textures/asphalt_02/diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_diff_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 3075676,
+      "sha256": "28f5ba8690553f192c0e5e1a5ff40f34765b4b93f4cc7059b1a3e9c795b6c28c"
+    },
+    {
+      "category": "pbr_polyhaven_asphalt_02",
+      "rel_path": "pbr_textures/asphalt_02/nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_nor_gl_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 4943950,
+      "sha256": "ffe49db71a0fd34c1e259625df66a302a237597d6ef655307987ec4e45bc6f21"
+    },
+    {
+      "category": "pbr_polyhaven_asphalt_02",
+      "rel_path": "pbr_textures/asphalt_02/rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/asphalt_02/asphalt_02_rough_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 2230457,
+      "sha256": "b9a516b61b7040a9245ac206642d5f767ad9589a0169c4a1668221429e8a998c"
+    },
+    {
+      "category": "pbr_polyhaven_brown_mud_02",
+      "rel_path": "pbr_textures/brown_mud_02/diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_02/brown_mud_02_diff_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 2163682,
+      "sha256": "5c735b1df784ab1990f4e209c55d27fa4e7a19508e40484ed5aa783266783726"
+    },
+    {
+      "category": "pbr_polyhaven_brown_mud_02",
+      "rel_path": "pbr_textures/brown_mud_02/nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_02/brown_mud_02_nor_gl_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 4234657,
+      "sha256": "3d6eec0adba8fd514d5634c56f806ad40206975c3ef17de1e2468b9e3ebcf719"
+    },
+    {
+      "category": "pbr_polyhaven_brown_mud_02",
+      "rel_path": "pbr_textures/brown_mud_02/rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/brown_mud_02/brown_mud_02_rough_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 1662813,
+      "sha256": "00ef047ecda114930311efd31cbdb371c7a236f211a00f1dfeb6b1b73ac2f674"
+    },
+    {
+      "category": "pbr_polyhaven_cardboard_box_01",
+      "rel_path": "pbr_textures/cardboard_box_01/diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cardboard_box_01/cardboard_box_01_diff_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 1987615,
+      "sha256": "5cdf1f747ba3f2fe656ed3258c2b74086f5ad727cbce58a821f34d0940c08053"
+    },
+    {
+      "category": "pbr_polyhaven_cardboard_box_01",
+      "rel_path": "pbr_textures/cardboard_box_01/nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cardboard_box_01/cardboard_box_01_nor_gl_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 3005768,
+      "sha256": "b3d77c012e93be72547b9476ef83341b8f617e2c9b5ea9c82c9e8ea1132ea8a2"
+    },
+    {
+      "category": "pbr_polyhaven_cardboard_box_01",
+      "rel_path": "pbr_textures/cardboard_box_01/rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/cardboard_box_01/cardboard_box_01_rough_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 1163916,
+      "sha256": "f2ee482612bbb6c9de0acd6437662bfe5317c05c3b8076f28aa544c366ee5e31"
+    },
+    {
+      "category": "pbr_polyhaven_cobblestone_floor_05",
+      "rel_path": "pbr_textures/cobblestone_floor_05/diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_05/cobblestone_floor_05_diff_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 1902487,
+      "sha256": "1cad4662445b6c3699c96c0e4e61efd1f287b441b44ca7047989ae57b281f4d1"
+    },
+    {
+      "category": "pbr_polyhaven_cobblestone_floor_05",
+      "rel_path": "pbr_textures/cobblestone_floor_05/nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_05/cobblestone_floor_05_nor_gl_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 960013,
+      "sha256": "8f427ebe3a45e54c4c5ae7d470380c26cad9a5467c09d6bbec1a657209a0289d"
+    },
+    {
+      "category": "pbr_polyhaven_cobblestone_floor_05",
+      "rel_path": "pbr_textures/cobblestone_floor_05/rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/cobblestone_floor_05/cobblestone_floor_05_rough_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 1278811,
+      "sha256": "ba74fe719559b39698899bd3a5d294b460627550796fed4732d43dd6bf2c2e62"
+    },
+    {
+      "category": "pbr_polyhaven_concrete_floor_02",
+      "rel_path": "pbr_textures/concrete_floor_02/diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_diff_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 3310792,
+      "sha256": "b08a20dcb306d08ee7f4a05ec216b19b7fd37e95745998ec5f81ecedaac1f0e9"
+    },
+    {
+      "category": "pbr_polyhaven_concrete_floor_02",
+      "rel_path": "pbr_textures/concrete_floor_02/nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_nor_gl_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 935810,
+      "sha256": "ce12d18f283f884f4be6f6c110f81582376049caada1e226958659d3d5fbaae1"
+    },
+    {
+      "category": "pbr_polyhaven_concrete_floor_02",
+      "rel_path": "pbr_textures/concrete_floor_02/rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/concrete_floor_02/concrete_floor_02_rough_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 1417673,
+      "sha256": "cb539b0f8fdc8c63241683e01c923eb040fa701ec4c60cff27b674294746ae67"
+    },
+    {
+      "category": "pbr_polyhaven_corrugated_iron",
+      "rel_path": "pbr_textures/corrugated_iron/diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/corrugated_iron/corrugated_iron_diff_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 2605861,
+      "sha256": "d904c2f294c0c8f0f198e115517fcdd6fc3a314d28c10e69881eac2890f028df"
+    },
+    {
+      "category": "pbr_polyhaven_corrugated_iron",
+      "rel_path": "pbr_textures/corrugated_iron/nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/corrugated_iron/corrugated_iron_nor_gl_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 3453777,
+      "sha256": "86a2c9e5111ef0354961c355f863868e9705f4ff2f5e3e46220ac1e1425fd892"
+    },
+    {
+      "category": "pbr_polyhaven_corrugated_iron",
+      "rel_path": "pbr_textures/corrugated_iron/rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/corrugated_iron/corrugated_iron_rough_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 1680186,
+      "sha256": "5da4c3d958657b404e1d5ab1284662fe2000fabc8025030c805a5e1906f2f2b2"
+    },
+    {
+      "category": "pbr_polyhaven_grass_path_2",
+      "rel_path": "pbr_textures/grass_path_2/diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_path_2/grass_path_2_diff_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 2788295,
+      "sha256": "e6b353085d0fc0062832e70cfdf1b77f8b886a1fbb303541479e4f99a3b3ee79"
+    },
+    {
+      "category": "pbr_polyhaven_grass_path_2",
+      "rel_path": "pbr_textures/grass_path_2/nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_path_2/grass_path_2_nor_gl_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 2506245,
+      "sha256": "e25c3e4574021fafb3737c56a2b7373c84f1f0b9bce99b94c2b565b8cd7fd55e"
+    },
+    {
+      "category": "pbr_polyhaven_grass_path_2",
+      "rel_path": "pbr_textures/grass_path_2/rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/grass_path_2/grass_path_2_rough_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 1329811,
+      "sha256": "96bc66d10e0f29ca5d1a9efda7734fd0522b5e0c01ba4a828415176d754667b5"
+    },
+    {
+      "category": "pbr_polyhaven_rocky_terrain_02",
+      "rel_path": "pbr_textures/rocky_terrain_02/diffuse.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_terrain_02/rocky_terrain_02_diff_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 3232826,
+      "sha256": "9b042fe0618ffbc3650592456d7d8d265ba9a1cb5ce802f5f1d86b7ee79508a1"
+    },
+    {
+      "category": "pbr_polyhaven_rocky_terrain_02",
+      "rel_path": "pbr_textures/rocky_terrain_02/nor_gl.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_terrain_02/rocky_terrain_02_nor_gl_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 4149208,
+      "sha256": "556ed903180a9431b253fc1c334c769dc4615c5c0f4ef1cedf20533ae8409ce8"
+    },
+    {
+      "category": "pbr_polyhaven_rocky_terrain_02",
+      "rel_path": "pbr_textures/rocky_terrain_02/rough.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/rocky_terrain_02/rocky_terrain_02_rough_2k.jpg",
+      "license": "CC0",
+      "size_bytes": 1589303,
+      "sha256": "89f3c7b9e467160a821cbac32a1fdfd75f13cb87c9deeb22099d16677a711126"
+    },
+    {
+      "category": "robot_go2_usd",
+      "rel_path": "robots/go2/go2.usd",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/4.5/Isaac/Robots/Unitree/Go2/go2.usd",
+      "size_bytes": 28172829,
+      "sha256": "5f9b963aabf60ef74d442d151da7dc361b918de1e18223f4f1aedbf92435b002"
+    },
+    {
+      "category": "robot_go2_mjcf",
+      "rel_path": "robots/go2_mjcf/LICENSE",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/LICENSE",
+      "size_bytes": 1537,
+      "sha256": "7e2dfda59b98e38d123f539b59ecb637ffd8908d19e09f7765884a309f010d40"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/base_0.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/base_0.obj",
+      "size_bytes": 1330465,
+      "sha256": "8cdc53719002a5ee737d867904e534a6d6fa930b616bdcc1b3131e577d4e46c0"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/base_1.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/base_1.obj",
+      "size_bytes": 811791,
+      "sha256": "39d2f4724ff64dd5a0640c308fd98902a2946660a8d033ec8dbf368fd5af0dd6"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/base_2.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/base_2.obj",
+      "size_bytes": 294090,
+      "sha256": "29cae463f95d678e4ede863c36c9b19b0d356b8340412add10670d70bdcc3095"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/base_3.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/base_3.obj",
+      "size_bytes": 379093,
+      "sha256": "f51ba43bf300e68957a0c1aa83eaf3e4926f4ac7e64a0d6c33ae5d21fcbcf5f6"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/base_4.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/base_4.obj",
+      "size_bytes": 7776234,
+      "sha256": "49ddec0129546e5dd2075d5beacf7f207baa2860aeff7626818e64d2efbf3821"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/calf_0.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/calf_0.obj",
+      "size_bytes": 877174,
+      "sha256": "4a818cd563c5b7e2a271504442d05fd777d38cbaa028d4a10ad29c9f87bb355e"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/calf_1.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/calf_1.obj",
+      "size_bytes": 326865,
+      "sha256": "51950c3a153ae3208592df86ea11c9d6756f8f645ebca5caf6910c61aeb03817"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/calf_mirror_0.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/calf_mirror_0.obj",
+      "size_bytes": 876538,
+      "sha256": "6dc0406207a1c08a5953fd5962aca1a270fd06593d30d100205e05c1b32d4af2"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/calf_mirror_1.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/calf_mirror_1.obj",
+      "size_bytes": 327261,
+      "sha256": "f84f5af90b914633165beb3a5493ee499169144c5797dcf04c6eb5842f74b31a"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/foot.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/foot.obj",
+      "size_bytes": 1144729,
+      "sha256": "df9e78a7c0110d02557439010f2a5f11f0ec4fd907b32704145dbd6aa7affc0b"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/hip_0.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/hip_0.obj",
+      "size_bytes": 2863864,
+      "sha256": "cc29932ab4d251ce3f72389ec4c1f757e44eee138b87e772b648c2bc76b506cd"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/hip_1.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/hip_1.obj",
+      "size_bytes": 2767918,
+      "sha256": "3fd5bd9b2ef6abe622c0739d3c67eaa1679b19b47132951972c4892a779ea7cf"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/thigh_0.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/thigh_0.obj",
+      "size_bytes": 2841868,
+      "sha256": "bb3edfe6a7b04f4f4dff1ce7b05d426ddce941e276cc6372fb542055893c71ec"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/thigh_1.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/thigh_1.obj",
+      "size_bytes": 1491320,
+      "sha256": "3a631822f9f7d2114b1b79dcdff5abf95103630abb7d91d1f3b8b18117132ed2"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/thigh_mirror_0.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/thigh_mirror_0.obj",
+      "size_bytes": 2817674,
+      "sha256": "07abaedce761f1dd48647384ac14ba1959276bc78d5a2a62051e8f1c6093933b"
+    },
+    {
+      "category": "robot_go2_mjcf_mesh",
+      "rel_path": "robots/go2_mjcf/assets/thigh_mirror_1.obj",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/assets/thigh_mirror_1.obj",
+      "size_bytes": 1482261,
+      "sha256": "db984a3e983eabbc9b38183427cca9ab0bb3bdb049f9eab030e06edda36579d6"
+    },
+    {
+      "category": "robot_go2_mjcf",
+      "rel_path": "robots/go2_mjcf/go2.xml",
+      "url": "https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/unitree_go2/go2.xml",
+      "size_bytes": 11678,
+      "sha256": "50adb09a4365293e2acdaf2010ae35a82b0f09fea18ae51806fef91e310ed04a"
+    },
+    {
+      "category": "robot_m350_usd",
+      "rel_path": "robots/m350/quadcopter.usd",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/4.5/Isaac/Robots/Quadcopter/quadcopter.usd",
+      "size_bytes": 9788,
+      "sha256": "76c7542d5ad7fd1a1052ac3a67654f61fcd8aa5465e639cca86ec587e1ecce1d"
+    },
+    {
+      "category": "sky_hdri_storm",
+      "rel_path": "skies/approaching_storm_4k.hdr",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/4.5/NVIDIA/Assets/Skies/Storm/approaching_storm_4k.hdr",
+      "size_bytes": 25555644,
+      "sha256": "b276f7bec83037826820c87864bd29f5778416a58f9f0211a4c95cb2140fc273"
+    },
+    {
+      "category": "sky_hdri_cloudy",
+      "rel_path": "skies/kloofendal_48d_partly_cloudy_4k.hdr",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/4.5/NVIDIA/Assets/Skies/Cloudy/kloofendal_48d_partly_cloudy_4k.hdr",
+      "size_bytes": 25820705,
+      "sha256": "c656b652aba1915cd0c27faad7be256b6f2796eb711cef6a2aadc18dd80a4187"
+    },
+    {
+      "category": "sky_hdri_clear",
+      "rel_path": "skies/noon_grass_4k.hdr",
+      "url": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/4.5/NVIDIA/Assets/Skies/Clear/noon_grass_4k.hdr",
+      "size_bytes": 25306463,
+      "sha256": "394859fe31e374233f44260f8c09137a47b34e0bffd420237a0baa82ca640583"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+# Robot 4: Bipedal Humanoid Recipient (SC2I Existing Tiangong 2.0 Pro x1 + Plus x3)
+robot_id: tiangong2_pro
+role: cross_morphology_high_risk_recipient
+hardware_counterpart:
+  primary: "Tiangong 2.0 Pro (with Dexterous Hands + PLUS-H Data Station + Teleop Arm)"
+  secondary: "Tiangong 2.0 Plus x3"
+  upstream_urdf_repo: "/mnt/nas/zhiweiw/projects/embodied_sim/assets/tienkung_urdf"
+  upstream_lab_repo: "/mnt/nas/zhiweiw/envs/tienkung_lab"
+  integration_reference_cfg: "TIENKUNG2LITE_CFG (20-DoF walk baseline; map & qualify Pro before Pro-labeled runs)"
+control:
+  physics_hz: 200
+  physics_sensitivity_hz: 400
+  policy_hz: 50
+  decimation: 4
+  gait_cycle_s: 0.85
+  obs_dim: 75
+  obs_history_steps: 10
+  action_dim_lower_ref: 20
+  telemetry_hz: 100
+  keep_native_balance_feedback: true
+sensors:
+  proprioception:
+    channels: [joint_pos, joint_vel, joint_torque, torso_imu_6dof, foot_contact_est]
+  head_rgbd:
+    type: TiledCamera
+    resolution_wh: [640, 480]
+    hfov_deg: 85.0
+    eye_height_m: 1.65
+    render_schedule: [commitment]
+mujoco_sim2sim:
+  pinned_version: "3.3.2"
+  index_by_robot_and_name: true
+  strip_viewer_keyboard_sleep: true
+recipient_actions: [direct_nominal, direct_reduced_speed, rigid_bypass]

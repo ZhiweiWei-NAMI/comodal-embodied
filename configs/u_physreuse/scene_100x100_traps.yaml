@@ -1,0 +1,115 @@
+# U-PhysReuse Cross-Umwelt Off-Road Benchmark (100x100 m Corridor & 4 Physical Isomorphism Traps)
+# Shared Single Source of Truth consumed by MuJoCo 3.3.2, Blender (Cycles/EEVEE), and Isaac Sim 4.5.0
+benchmark_id: cross_umwelt_offroad_v1
+coordinate_frame:
+  handedness: right_handed
+  up_axis: "+Z"
+  units: meters
+  origin_description: "Start of corridor center-line on ground plane z=0"
+
+world:
+  size_xy_m: [100.0, 100.0]
+  x_range_m: [-10.0, 90.0]
+  y_range_m: [-50.0, 50.0]
+  corridor_width_m: 16.0
+  terrain_grid_resolution_m: 1.0
+  local_paw_grid_resolution_m: 0.05
+  ambient_temp_c: 22.0
+  sun_azimuth_deg: 135.0
+  sun_elevation_deg: 42.0
+
+aerial_observer:
+  robot_id: m350_h30t_l2
+  nominal_altitude_m: 35.0
+  altitude_buckets_m: [25.0, 40.0, 55.0]
+  pressure_test_altitude_range_m: [20.0, 60.0]
+  sc2i_facility_fallback_altitude_m: [12.0, 20.0]
+  rgb_resolution_wh: [960, 720]
+  rgb_hfov_deg: 72.0
+  lwir_resolution_wh: [640, 512]
+  lwir_hfov_deg: 61.0
+  lwir_blur_sigma_px: 1.2
+  lwir_netd_k: 0.05
+  lwir_fpn_k: 0.08
+
+griffin_perturbation_matrix:
+  comm_latency_ms: [0, 100, 200, 400]
+  packet_drop_rate: [0.0, 0.15, 0.30, 0.50]
+  pose_trans_noise_m: [0.0, 0.5, 1.5, 2.5]
+  pose_rot_noise_deg: [0.0, 1.0, 3.0, 5.0]
+  bandwidth_budgets_kb_per_frame: [1.00, 6.88, 10.0, 20.0, 50.0]
+  broadcast_hz: 5.0
+
+# Four Physical Isomorphism Traps: identical Oracle semantics & 3D geometry, opposite latent physics
+physical_isomorphism_traps:
+  trap_1_vegetation_compliance:
+    oracle_semantic: tall_grass
+    visual_texture: grass_path_2
+    geometry_height_m: 0.62
+    patch_size_xy_m: [6.0, 4.0]
+    zone_a_compliant_sedge:
+      center_xy_m: [12.0, -3.5]
+      bending_stiffness_n_per_m: 18.0
+      drag_damping_ns_per_m: 22.0
+      surface_mu: 0.72
+      thermal_delta_c: -0.6
+      canopy_transmittance: 0.65
+      traversability_note: "Heavy wheeled & large quadruped pass safely; tiny rover tangles"
+    zone_b_rigid_woody_shrub:
+      center_xy_m: [12.0, 3.5]
+      bending_stiffness_n_per_m: 1800.0
+      drag_damping_ns_per_m: 450.0
+      surface_mu: 0.65
+      thermal_delta_c: +1.8
+      canopy_transmittance: 0.18
+      traversability_note: "Rigid hidden stems jam wheeled vehicles; quadruped can step over"
+
+  trap_2_flat_bare_soil_bearing:
+    oracle_semantic: mud
+    visual_texture: brown_mud_02
+    geometry_height_m: 0.0
+    patch_size_xy_m: [8.0, 4.5]
+    zone_a_dry_hard_crust:
+      center_xy_m: [28.0, -3.5]
+      chrono_soil_profile: compact_dry_loam
+      surface_mu: 0.78
+      moisture_fraction: 0.08
+      thermal_delta_c: +3.8
+      traversability_note: "High SCM bearing modulus; all platforms traverse at nominal speed"
+    zone_b_saturated_soft_mud:
+      center_xy_m: [28.0, 3.5]
+      chrono_soil_profile: wet_soft_mud_sand
+      surface_mu: 0.24
+      moisture_fraction: 0.85
+      thermal_delta_c: -3.5
+      traversability_note: "Under canopy shadow RGB looks dry; LWIR shows -3.5 C evaporative cooling; heavy wheels sink in <3 s"
+
+  trap_3_slope_granular_looseness:
+    oracle_semantic: gravel_slope
+    visual_texture: rocky_terrain_02
+    slope_deg: 17.5
+    patch_size_xy_m: [10.0, 4.5]
+    zone_a_compacted_gravel:
+      center_xy_m: [46.0, -3.5]
+      chrono_soil_profile: compact_dry_loam
+      surface_mu: 0.76
+      lidar_intensity_mean: 0.72
+      thermal_delta_c: +2.6
+      traversability_note: "Sufficient traction for nominal climb"
+    zone_b_loose_scree_sand:
+      center_xy_m: [46.0, 3.5]
+      chrono_soil_profile: loose_dry_sand
+      surface_mu: 0.26
+      lidar_intensity_mean: 0.34
+      thermal_delta_c: +4.8
+      traversability_note: "Severe longitudinal slip & lateral roll risk unless speed/curvature capped"
+
+  trap_4_corridor_runtime_drift:
+    oracle_semantic: mixed_corridor
+    corridor_x_range_m: [58.0, 86.0]
+    drift_trigger_x_m: 66.0
+    drift_events:
+      payload_surge_ratio: [0.25, 0.50]
+      mud_tire_friction_decay: 0.35
+      mud_tire_decay_duration_s: 45.0
+      quadruped_front_leg_torque_scale: 0.45

@@ -1,0 +1,1139 @@
+{
+  "schema_version": "1.5.0",
+  "catalog_name": "u_physreuse_legacy_and_field_assets",
+  "collected_at_utc": "2026-12-03T17:37:00Z",
+  "storage_root_nas": "/mnt/nas/zhiweiw/data/legacy_shallow_assets",
+  "root_partition_writes_bytes": 0,
+  "proxy_used": "~/.config/proxy/env.sh + proxy_on",
+  "google_drive_sources": [
+    {
+      "id": "1MOiHV71hC3nDjsLHhL2Ba29HuMvyyddF",
+      "name": "AeroRescue_Legacy_Shallow_Public_Folder",
+      "kind": "gdrive_folder",
+      "url": "https://drive.google.com/open?id=1MOiHV71hC3nDjsLHhL2Ba29HuMvyyddF",
+      "local_path": "/mnt/nas/zhiweiw/data/legacy_shallow_assets/folder_listing/folder_page.html",
+      "verified_item_count": 4,
+      "classification": "ROOT_SOURCE_FOLDER",
+      "reusability_tag": "HISTORICAL_CONTEXT"
+    },
+    {
+      "id": "14ZrRjNLMrdfsdmT2rg0HOjSQvndz4r1i",
+      "name": "AeroRescue_Theory_Assets_20261203.tar.gz",
+      "kind": "tar_gz_archive",
+      "url": "https://drive.google.com/open?id=14ZrRjNLMrdfsdmT2rg0HOjSQvndz4r1i",
+      "local_path": "/mnt/nas/zhiweiw/data/legacy_shallow_assets/raw/AeroRescue_Theory_Assets_20261203.tar.gz",
+      "extracted_path": "/mnt/nas/zhiweiw/data/legacy_shallow_assets/extracted/AeroRescue_Theory_Assets_20261203",
+      "extracted_file_count": 58,
+      "size_bytes": 2534549,
+      "sha256": "06adc663d5e0a2676bb64d1c88e6958db1e0e6e04375253ac09e012597e04277",
+      "classification": "FULL_THEORY_AND_TRAJECTORY_ARCHIVE",
+      "reusability_tag": "FALSIFICATION_EVIDENCE_AND_MATH_REFERENCE"
+    },
+    {
+      "id": "1TlejuTiGsp7LU9qtF-M8bL4EnRrW_Ygu",
+      "name": "05_EXPERIMENT_TRAJECTORY_MASTER_SUMMARY.md",
+      "kind": "markdown_doc",
+      "url": "https://drive.google.com/open?id=1TlejuTiGsp7LU9qtF-M8bL4EnRrW_Ygu",
+      "local_path": "/mnt/nas/zhiweiw/data/legacy_shallow_assets/raw/05_EXPERIMENT_TRAJECTORY_MASTER_SUMMARY.md",
+      "size_bytes": 9509,
+      "sha256": "9f89ee7560dd17871dd2a25f9d6e3e79c67973f90a64affe79ad79d7ec7667a3",
+      "classification": "MASTER_TRAJECTORY_AND_VERDICTS",
+      "reusability_tag": "FALSIFICATION_EVIDENCE"
+    },
+    {
+      "id": "1G6Gls4tNPyE0aBxUGUgBDfg0cOlfCi1y",
+      "name": "MATHEMATICAL_THEORY_AND_COUPLED_CODEC.md",
+      "kind": "markdown_doc",
+      "url": "https://drive.google.com/open?id=1G6Gls4tNPyE0aBxUGUgBDfg0cOlfCi1y",
+      "local_path": "/mnt/nas/zhiweiw/data/legacy_shallow_assets/raw/MATHEMATICAL_THEORY_AND_COUPLED_CODEC.md",
+      "size_bytes": 39913,
+      "sha256": "56c80ffcd2766e4f1e558b38e7ade282d50c93cdad69dd0aff5d80deb7d68022",
+      "classification": "AUTHORITATIVE_MATH_THEORY",
+      "reusability_tag": "REUSE_MATH"
+    },
+    {
+      "id": "1p_hN8q5k69O74EqDcGklQpMWqfKGzoMx",
+      "name": "00_INDEX_AND_THEORY_SUMMARY.md",
+      "kind": "markdown_doc",
+      "url": "https://drive.google.com/open?id=1p_hN8q5k69O74EqDcGklQpMWqfKGzoMx",
+      "local_path": "/mnt/nas/zhiweiw/data/legacy_shallow_assets/raw/00_INDEX_AND_THEORY_SUMMARY.md",
+      "size_bytes": 2147,
+      "sha256": "d2bf39ece485cc3dc76c78f47a0b5f17dfa3a4a9d77cd65e080e2a965e341320",
+      "classification": "ARCHIVE_INDEX",
+      "reusability_tag": "HISTORICAL_CONTEXT"
+    }
+  ],
+  "extracted_categories": {
+    "root": {
+      "file_count": 2,
+      "reusability_tag": "FALSIFICATION_EVIDENCE",
+      "files": [
+        "00_INDEX_AND_THEORY_SUMMARY.md",
+        "05_EXPERIMENT_TRAJECTORY_MASTER_SUMMARY.md"
+      ]
+    },
+    "01_authoritative_theory_mrg": {
+      "file_count": 7,
+      "reusability_tag": "REUSE_MATH_AND_INVARIANTS",
+      "files": [
+        "01_authoritative_theory_mrg/AGENTS.md",
+        "01_authoritative_theory_mrg/ENGINEERING_LESSONS_AND_INVARIANTS.md",
+        "01_authoritative_theory_mrg/MATHEMATICAL_THEORY_AND_COUPLED_CODEC.md",
+        "01_authoritative_theory_mrg/PRACTICE_ENGINEERING_PLATFORM.md",
+        "01_authoritative_theory_mrg/PRACTICE_RESEARCH_AND_DATA.md",
+        "01_authoritative_theory_mrg/README.md",
+        "01_authoritative_theory_mrg/group_meeting_2slides_pack.pdf"
+      ]
+    },
+    "02_empirical_proofs_and_falsifications_20261203": {
+      "file_count": 21,
+      "reusability_tag": "FALSIFICATION_EVIDENCE",
+      "key_falsification_files": [
+        "02_empirical_proofs_and_falsifications_20261203/h1_h2_depth_falsification.log",
+        "02_empirical_proofs_and_falsifications_20261203/h1_h2_depth_falsification_results.json",
+        "02_empirical_proofs_and_falsifications_20261203/probe_h1_h2_depth_falsification.py",
+        "02_empirical_proofs_and_falsifications_20261203/probe_residual_gmrf_cov_ep30.log",
+        "02_empirical_proofs_and_falsifications_20261203/probe_residual_gmrf_cov.py",
+        "02_empirical_proofs_and_falsifications_20261203/causal_oracle_2b.log",
+        "02_empirical_proofs_and_falsifications_20261203/causal_oracle_08b.log",
+        "02_empirical_proofs_and_falsifications_20261203/causal_oracle_v47ff.py",
+        "02_empirical_proofs_and_falsifications_20261203/mechanism_sink_and_spectrum_proof.json",
+        "02_empirical_proofs_and_falsifications_20261203/stage_b_v2_stiefel.json",
+        "02_empirical_proofs_and_falsifications_20261203/avif256_oracle_results.json",
+        "02_empirical_proofs_and_falsifications_20261203/train_v47_fullframe_v2_a100.log"
+      ]
+    },
+    "03_paper1_theory_and_logic_spine": {
+      "file_count": 11,
+      "reusability_tag": "HISTORICAL_CONTEXT",
+      "files": [
+        "03_paper1_theory_and_logic_spine/AeroRescue-literature-survey-2026-10-14.md",
+        "03_paper1_theory_and_logic_spine/MAIN_CONF_LITERATURE_POSITIONING.md",
+        "03_paper1_theory_and_logic_spine/PAPER1_FINAL_EXECUTABLE_SPEC.md",
+        "03_paper1_theory_and_logic_spine/PAPER1_FINAL_MANUSCRIPT_DRAFT.md",
+        "03_paper1_theory_and_logic_spine/PAPER1_LOGIC_SPINE.md",
+        "03_paper1_theory_and_logic_spine/SEMANTICS_AND_TRIADIC_CONTRACT.md",
+        "03_paper1_theory_and_logic_spine/V14_EXPERIMENT_REDESIGN_ASTRA.md",
+        "03_paper1_theory_and_logic_spine/V15_ADVERSARIAL_EXPERIMENT_SUITE.md",
+        "03_paper1_theory_and_logic_spine/V15_ADVERSARIAL_FIGURE_AND_EXPERIMENT_DESIGN.md",
+        "03_paper1_theory_and_logic_spine/agentic-iscc-research-landscape-2026-10-30.md",
+        "03_paper1_theory_and_logic_spine/phase1-fixed-pair-theoretical-review.md"
+      ]
+    },
+    "04_core_theory_reference_code": {
+      "file_count": 10,
+      "reusability_tag": "REUSE_MATH",
+      "file_dispositions": {
+        "layer_audit.py": "REUSE_MATH (eRank/TwoNN Sink cliff diagnostics)",
+        "sink_spectrum.py": "REUSE_MATH (PR-Deletion Sink outlier detector)",
+        "hub_procrustes.py": "REUSE_MATH (Stiefel rho>=0.50 support & bounded operators)",
+        "rd_codec.py": "REUSE_MATH (Reverse Water-Filling & Q1_Cap2 bounded OT)",
+        "aligner_3step.py": "HISTORICAL_REFERENCE (closed-form shallow LMMSE)",
+        "coupled_shallow_graph.py": "FORBIDDEN_DEAD_END (post-codec GMRF interpolation falsified)",
+        "compact_graph_codec.py": "REUSE_MATH (deterministic CRC32 binary packet framing)",
+        "prog_mrg_codec.py": "HISTORICAL_REFERENCE",
+        "shallow_families.py": "HISTORICAL_REFERENCE",
+        "demo_m1_prog_v47_fullframe_v2.py": "FALSIFICATION_EVIDENCE (ep20->49 overfit & weak-to-strong amp)"
+      }
+    },
+    "06_session_interaction_trajectories": {
+      "file_count": 7,
+      "total_user_turns": 518,
+      "reusability_tag": "HISTORICAL_CONTEXT",
+      "files": [
+        "06_session_interaction_trajectories/2026-11-23_01_hier_renyi_slides.md",
+        "06_session_interaction_trajectories/2026-11-23_02_mrg_vs_vit_clip.md",
+        "06_session_interaction_trajectories/2026-11-23_03_boost_hub_spoke.md",
+        "06_session_interaction_trajectories/2026-11-24_04_parallel_audit.md",
+        "06_session_interaction_trajectories/2026-11-29_05_theory_consolidation.md",
+        "06_session_interaction_trajectories/2026-11-30_06_lineb_astra_colab.md",
+        "06_session_interaction_trajectories/2026-11-30_07_main_v41_to_v47_h1h2.md"
+      ]
+    }
+  },
+  "real_world_field_datasets": [
+    {
+      "id": "agt_cv_ga3t_drexel_subset_v1",
+      "name": "AGT-CV / GA3T 2-Site Disjoint Real-World Subset (Drexel iMaPLe, arXiv:2605.06478)",
+      "upstream_url": "https://research.coe.drexel.edu/shared/ece/imaple/AGT-CV/",
+      "extraction_method": "Sparse HTTP-Range RAR5 Quick-Open (QO) extraction via ~/.config/proxy/env.sh + proxy_on (no full 13-32 GB .rar download, 0 bytes written to /)",
+      "local_root_nas": "/mnt/nas/zhiweiw/data/public/ga3t",
+      "manifest_path": "/mnt/nas/zhiweiw/data/public/ga3t/subset_manifest.json",
+      "total_disk_footprint_mb": 467,
+      "site_separation_km": 8.2,
+      "verified_utc_synced_pairs": 50,
+      "max_sync_delta_ms": 50,
+      "leakage_free": true,
+      "unique_source_frames": 100,
+      "modality_note": "All 4 Drexel AGT-CV .rar archives contain 4K UAV RGB (3840x2160) + Clearpath Husky ZED FPV RGB (1104x621) + Velodyne LiDAR + KISS-ICP 3D poses + 25-class SAM3 COCO masks + Husky IMU/cmd_vel/GPS longitudinal slip proxy (valid on 49/50 moving frames); NO separate thermal/LWIR image folder is bundled in those 4 archives.",
+      "sites": [
+        {
+          "sequence": "agt_cv_20260318_140904_subset",
+          "site_id": "agt_cv_site1_wissahickon",
+          "location": "Wissahickon Park",
+          "uav_altitude_m": "34.5-38.6",
+          "size_mb": 229,
+          "verified_pairs": 24,
+          "slip_valid_pairs": 23
+        },
+        {
+          "sequence": "agt_cv_20260320_125939_subset",
+          "site_id": "agt_cv_site2_fairmount",
+          "location": "Fairmount / Schuylkill (8.2 km disjoint)",
+          "uav_altitude_m": "16.3-31.2",
+          "size_mb": 249,
+          "verified_pairs": 26,
+          "slip_valid_pairs": 26
+        }
+      ],
+      "classification": "REAL_WORLD_AIR_GROUND_FIELD_BENCHMARK",
+      "reusability_tag": "ACTIVE_PHASE1_FIELD_VALIDATION"
+    },
+    {
+      "id": "fortin_norlab_2024_status",
+      "name": "Fortin Air-Ground Forest Dataset (Norlab, arXiv:2409.18254)",
+      "status": "unavailable_upstream",
+      "note": "No public dataset download link published yet on norlab-ulaval GitHub, Zenodo, or IEEE DataPort as of 2026-12-04."
+    },
+    {
+      "id": "tartandrive2_cmu_subset_v1",
+      "name": "TartanDrive 2.0 High-Speed Off-Road ATV Dynamics Subset (CMU AirLab, P1 Auxiliary, NO LWIR)",
+      "local_root_nas": "/mnt/nas/zhiweiw/data/public/tartandrive2",
+      "total_disk_footprint_mb": 1669,
+      "has_lwir": false,
+      "verified_frames": 1434,
+      "trajectories": [
+        "turnpike (train)",
+        "meadows (train)",
+        "slag_heap_skydio (held-out eval)",
+        "figure_8_turnpike (held-out eval)"
+      ],
+      "classification": "REAL_WORLD_HIGH_SPEED_ATV_DYNAMICS",
+      "reusability_tag": "VALIDATED_STAGE2_NODE027_PART_A"
+    },
+    {
+      "id": "goose_ex_fraunhofer_subset_v1",
+      "name": "GOOSE / GOOSE-Ex Cross-Platform RGB+NIR Subset (Fraunhofer IOSB, P1 Auxiliary, NO LWIR)",
+      "local_root_nas": "/mnt/nas/zhiweiw/data/public/goose_ex",
+      "total_disk_footprint_mb": 407,
+      "has_lwir": false,
+      "verified_crc32_pngs": 284,
+      "platforms": [
+        "MuCAR-3 (107 paired RGB+NIR)",
+        "Spot quadruped (77 RGB)",
+        "ALICE 24-ton excavator (53 RGB)"
+      ],
+      "classification": "REAL_WORLD_CROSS_PLATFORM_RGB_NIR",
+      "reusability_tag": "VALIDATED_STAGE2_NODE027_PART_B"
+    },
+    {
+      "id": "m2p2_gmu_husky_lwir_subset_v1",
+      "name": "M2P2 Multi-Modal Low-Light Off-Road Husky LWIR Subset (GMU, P0 Real LWIR, 50 kg Husky)",
+      "local_root_nas": "/mnt/nas/zhiweiw/data/public/m2p2",
+      "total_disk_footprint_mb": 5018,
+      "has_lwir": true,
+      "lwir_sensor": "Xenics Ceres 1280x1024 LWIR (0-6 lx night)",
+      "verified_samples": 210,
+      "sites": [
+        "burke_lake (train)",
+        "lake_royal (train)",
+        "main_campus night (held-out eval, bag-reset)",
+        "west_campus_1 night (held-out eval, bag-reset)"
+      ],
+      "classification": "REAL_WORLD_P0_LWIR_PROPRIOCEPTION",
+      "reusability_tag": "VALIDATED_STAGE2_NODE026_M2P2"
+    },
+    {
+      "id": "great_outdoors_tamu_warthog_lwir_subset_v1",
+      "name": "GO: Great Outdoors Off-Road Warthog LWIR+RGB Subset (TAMU/DEVCOM ARL, P0 Real LWIR, 280 kg Warthog)",
+      "local_root_nas": "/mnt/nas/zhiweiw/data/public/great_outdoors",
+      "total_disk_footprint_mb": 3686,
+      "has_lwir": true,
+      "lwir_sensor": "FLIR Boson 640x512 LWIR + Basler 1440x1080 RGB (99.55% intrinsics-aligned co-location)",
+      "verified_colocated_pairs": 425,
+      "split_buffer_frames": 48,
+      "classification": "REAL_WORLD_P0_LWIR_HEAVY_UGV",
+      "reusability_tag": "VALIDATED_STAGE2_NODE026_GO"
+    }
+  ],
+  "updated_at_utc": "2026-12-05T03:33:00Z",
+  "u_physreuse_sensor_caches": [
+    {
+      "name": "phase1_clip_lwir_cache.npz",
+      "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/phase1_clip_lwir_cache.npz",
+      "size_bytes": 30647599,
+      "sha256": "d18a18e050e37793980d3390289551ff966832eb50155a3d264db5ab471663e3",
+      "role": "Clean 132-frame 4-trap MuJoCo+LWIR multi-site/multi-run sensor cache",
+      "astra_pass": "#120",
+      "node_id": "node_001_midlayer_3d_anchor_phys_ffm"
+    },
+    {
+      "name": "agtcv_real_patches_50.npz",
+      "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/agtcv_real_patches_50.npz",
+      "size_bytes": 2157019,
+      "sha256": "33773cdb335c16831891f66f08456a34728805b111a5be560cd1e94f06f12e0d",
+      "role": "Real-world 8.2 km disjoint parks (Wissahickon -> Fairmount) 3.5 m forward-offset patch & independent-GPS bundle",
+      "astra_pass": "#178/#182",
+      "node_id": "node_012_aha_real_agtcv_cross_site_recalibration"
+    },
+    {
+      "name": "isaac45_tier2_manifest.json",
+      "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/isaac45_tier2_renders/isaac45_tier2_manifest.json",
+      "size_bytes": 21097,
+      "sha256": "faf2b62362b7b0eef40c8dab2f92be353b9584964241968523c799dcc806b146",
+      "role": "Stage 2 Tier 2 Isaac Sim 4.5.0 local RTX 4090 PathTracing manifest (3,000 leak-free pairs, LWIR r=0.9919 / MAE=0.294C vs Blender 4.2 OPTIX)",
+      "astra_pass": "#263",
+      "node_id": "node_028_isaac45_local_rtx4090_4trap_renders"
+    },
+    {
+      "name": "anchor_view_pairs.jsonl",
+      "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/isaac45_tier2_renders/anchor_view_pairs.jsonl",
+      "size_bytes": 2723750,
+      "sha256": "e3d9501354b5a818c1eb81ec783d8de991bdb739bfa3272f3eb45958700855cd",
+      "role": "Stage 2 Tier 2 Isaac Sim 4.5.0 3,000 verified anchor view pairs (2,000 train site_000..003 / 1,000 eval site_004..005, 1,332 RGB + uint16 LWIR PNGs)",
+      "astra_pass": "#263",
+      "node_id": "node_028_isaac45_local_rtx4090_4trap_renders"
+    },
+    {
+      "name": "node027_td2_goose_bundle.npz",
+      "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/node027_td2_goose_bundle.npz",
+      "size_bytes": 10779652,
+      "sha256": "f5a16dc552b006251f915d3a5d0aebdf358929afd546d53b9fa7cd995e64c5b5",
+      "role": "Stage 2 node_027 compact allow_pickle=False TartanDrive 2.0 (4 ATV runs) + GOOSE/GOOSE-Ex (MuCAR-3, Spot, ALICE RGB+NIR) bundle (has_lwir=false)",
+      "astra_pass": "#300",
+      "node_id": "node_027_tartandrive2_goose_ex_aux_field"
+    },
+    {
+      "name": "m2p2_husky_lwir_bundle.npz",
+      "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/m2p2_husky_lwir_bundle.npz",
+      "size_bytes": 3039503,
+      "sha256": "9af7ab11b3a140a6ce2653b8e93f486f42ab5bc785b5055f63703853ef1f89a6",
+      "role": "Stage 2 node_026 M2P2 50 kg Husky 4-site 0-6 lx night Xenics Ceres LWIR + completed-outcome slip bundle (allow_pickle=False)",
+      "astra_pass": "#311",
+      "node_id": "node_026_real_lwir_m2p2_great_outdoors"
+    },
+    {
+      "name": "go_warthog_lwir_rgb_bundle.npz",
+      "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/go_warthog_lwir_rgb_bundle.npz",
+      "size_bytes": 12110937,
+      "sha256": "29943d6169c3e7b5f76174b268d95f52052dc8ae7884e20743e3aff8e9b6384c",
+      "role": "Stage 2 node_026 GO 280 kg Warthog 425 intrinsics-aligned (99.55% agreement) FLIR Boson LWIR <-> Basler RGB bundle (48-frame buffer)",
+      "astra_pass": "#311",
+      "node_id": "node_026_real_lwir_m2p2_great_outdoors"
+    },
+    {
+      "name": "branch_b_vlm_pivot_qwen25vl.json",
+      "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/branch_b_vlm_pivot_qwen25vl.json",
+      "size_bytes": 12309,
+      "sha256": "3302094d411ad6f60c86cb0a30da85876d40066e0cc46fbf608379d25a12ff0d",
+      "role": "Stage 2 Branch B node_022 scene-agnostic Qwen/Qwen3-VL-2B-Instruct 22/22 strict JSON PIVOT cache (single RTX 4090, 4.02 GB peak VRAM)",
+      "astra_pass": "#329",
+      "node_id": "node_022_strong_anti_strawman_baselines"
+    }
+  ],
+  "u_physreuse_astra_pass_reports": [
+    {
+      "name": "phase1_real_a100_report.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase1_real_a100_report.json",
+      "size_bytes": 81345,
+      "sha256": "43a376a52674ea31b82e8bbcc698a08e229e2251a6eb5e1b4c6211eed1fa146f",
+      "role": "Phase 1 4/4-backbone x 3-seed Colab A100 Go/No-Go report (Gate 2 4/4 PASS, Gate 3 4/4 PASS up to +63.51 pp)",
+      "astra_pass": "#192",
+      "node_id": "node_002_cross_umwelt_codec_pq8_flow"
+    },
+    {
+      "name": "phase1_real_a100_metrics.csv",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase1_real_a100_metrics.csv",
+      "size_bytes": 1285,
+      "sha256": "3321814d479b5d6caf97f83cc0e91bb4b635b0b45951469ab73986c23b64ccad",
+      "role": "Phase 1 4/4-backbone Colab A100 tabular metrics summary",
+      "astra_pass": "#192",
+      "node_id": "node_002_cross_umwelt_codec_pq8_flow"
+    },
+    {
+      "name": "phase1_pareto_ablation_a100.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase1_pareto_ablation_a100.json",
+      "size_bytes": 38167,
+      "sha256": "81791302714f24335eb9311d651d11986f2b1f96562febbd29a47af18e0bd498",
+      "role": "Phase 1 Rate-Distortion Pareto (PQ-4/8/16, INT8, FP16 vs 1-50 KB JPEG) & 6-variant component ablation on Colab A100",
+      "astra_pass": "#225",
+      "node_id": "node_016_aha_pq16_discrete_bottleneck_pareto"
+    },
+    {
+      "name": "phase1_real_agtcv_diagnostic.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase1_real_agtcv_diagnostic.json",
+      "size_bytes": 12177,
+      "sha256": "86ab0698637eda5e06cafc74769d608a4412e68c271aaf71022fe8b718a7d187",
+      "role": "Real-world 8.2 km AGT-CV/GA3T Phase 1 cross-site field diagnostic",
+      "astra_pass": "#157",
+      "node_id": "node_012_aha_real_agtcv_cross_site_recalibration"
+    },
+    {
+      "name": "phase1_real_agtcv_episodic_recal.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase1_real_agtcv_episodic_recal.json",
+      "size_bytes": 24780,
+      "sha256": "e13748727494153bc95d1640d17a410cd438a196990f4ca586f41760e68f4751",
+      "role": "Real-world AGT-CV strictly causal (j < t) k=0..8 online episodic recalibration & low-rank PCA-residual FFM",
+      "astra_pass": "#160",
+      "node_id": "node_012_aha_real_agtcv_cross_site_recalibration"
+    },
+    {
+      "name": "phase1_real_agtcv_multibackbone_a100.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase1_real_agtcv_multibackbone_a100.json",
+      "size_bytes": 102697,
+      "sha256": "4c4cf79e2b180cb52f375010750474082e1e339ea6b5690aec47782eefb25d72",
+      "role": "Real-world AGT-CV 4/4-backbone + 4 random controls x 3-seed Colab A100 sweep",
+      "astra_pass": "#182",
+      "node_id": "node_012_aha_real_agtcv_cross_site_recalibration"
+    },
+    {
+      "name": "phase2_arn_ablation_a100.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase2_arn_ablation_a100.json",
+      "size_bytes": 29219,
+      "sha256": "55627ae863d40bb88b082e2e618e0fe3ee157b29616926552c025e6701cac04a",
+      "role": "Phase 2 paired 3-seed A100-40GB ARN vs No-ARN ablation (-22.4% mean unweighted CFM error)",
+      "astra_pass": "#173",
+      "node_id": "node_014_aha_arn_bimodal_saturation_illusion"
+    },
+    {
+      "name": "phase2_ood_embodiment_eval.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase2_ood_embodiment_eval.json",
+      "size_bytes": 24947,
+      "sha256": "908dfc9a37e105a154f5d7871f609d539f31bafe66aef7e8f4ad38415c492f43",
+      "role": "Phase 2 Simpson-free (9/9 x=66m crossings) zero-shot unseen-embodiment OOD & runtime-drift evaluation",
+      "astra_pass": "#197",
+      "node_id": "node_004_ucwm_cfm_embodiment_reuse"
+    },
+    {
+      "name": "phase2_joint_proprio_ood_eval.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase2_joint_proprio_ood_eval.json",
+      "size_bytes": 25006,
+      "sha256": "bb3c12b50767bfde745225a33616ac78b47224312c86222f800522e8a97fc84b",
+      "role": "Phase 2 3-seed bounded within-episode Mahalanobis joint proprio vs frozen-reservoir OOD evaluation",
+      "astra_pass": "#232",
+      "node_id": "node_015_aha_joint_proprio_encoder_training"
+    },
+    {
+      "name": "closed_loop_benchmark_report.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/closed_loop_benchmark_report.json",
+      "size_bytes": 12771,
+      "sha256": "8578b82e9a489064e388c3706e3166fc3616a080f86c862ab60979956e190480",
+      "role": "Phase 3 seed-0 200 Hz MuJoCo + Chrono SCM 5-Arm causal & 5-baseline closed-loop report (+93.33 pp)",
+      "astra_pass": "#201",
+      "node_id": "node_005_five_arm_causal_audit_baselines"
+    },
+    {
+      "name": "phase3_multiseed_3seeds_report.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase3_multiseed_3seeds_report.json",
+      "size_bytes": 48142,
+      "sha256": "32635603b52c074ac4425be553578944e12196fd60a94da1b7154f2ecf077679",
+      "role": "Phase 3 3-seed (225 causal + 45 baseline eps) closed-loop report (+95.55 +- 3.85 pp Delta_causal)",
+      "astra_pass": "#218",
+      "node_id": "node_005_five_arm_causal_audit_baselines"
+    },
+    {
+      "name": "phase3_multiseed_3seeds_summary.md",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase3_multiseed_3seeds_summary.md",
+      "size_bytes": 4318,
+      "sha256": "180319d9f83adc49b3f51ca86251aafd482c9b2808b113887be609584bcccfe3",
+      "role": "Phase 3 3-seed closed-loop Markdown summary table",
+      "astra_pass": "#218",
+      "node_id": "node_005_five_arm_causal_audit_baselines"
+    },
+    {
+      "name": "urh_gate1_theorem_verification.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/urh_gate1_theorem_verification.json",
+      "size_bytes": 66862,
+      "sha256": "741b489678f62d4fa15417673c6a052ffed095c84030481b5214aeada7f849ad",
+      "role": "Stage 2 Branch D node_030 URH Gate 1 50/50 pooling theorem 6.4M-sample Monte Carlo & 4-backbone audit (0.00 pp max error)",
+      "astra_pass": "#253",
+      "node_id": "node_030_urh_gate1_pooling_theorem"
+    },
+    {
+      "name": "three_domain_cka_shesha_audit.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/three_domain_cka_shesha_audit.json",
+      "size_bytes": 271348,
+      "sha256": "a72d8b7c6e95525f91b1d3d2d7861d26a600c66b1a915adb8e6afd29e0c9bbd2",
+      "role": "Stage 2 Branch C node_029 4-backbone x 3-domain (Blender 4.2 OPTIX <-> Isaac Sim 4.5 RTX <-> Real M2P2/GO/AGT-CV) CKA, Shesha, & zero-shot 1.50 KB PQ-16 audit on Colab A100-80GB",
+      "astra_pass": "#277",
+      "node_id": "node_029_three_domain_cka_shesha_transfer"
+    },
+    {
+      "name": "node027_tartandrive2_goose_ex_a100.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/node027_tartandrive2_goose_ex_a100.json",
+      "size_bytes": 523276,
+      "sha256": "7dde37f9d942b0aa44d0fcb8edcccc052316af54d93098b23b8291909b062a75",
+      "role": "Stage 2 Branch C1 node_027 4-backbone TartanDrive 2.0 block-bootstrap k=5 recalibration & GOOSE/GOOSE-Ex bidirectional RGB<->NIR + unpruned cross-platform PQ-16 audit on Colab A100",
+      "astra_pass": "#300",
+      "node_id": "node_027_tartandrive2_goose_ex_aux_field"
+    },
+    {
+      "name": "real_lwir_m2p2_go_a100.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/real_lwir_m2p2_go_a100.json",
+      "size_bytes": 29170,
+      "sha256": "bbffcaa25e7a903bee77a82ac85958d63a34b39daaee32abc4345ea652036def",
+      "role": "Stage 2 Branch C1 node_026 4-backbone real LWIR M2P2 (50 kg Husky) + GO (280 kg Warthog) cross-embodiment field validation on Colab A100",
+      "astra_pass": "#311",
+      "node_id": "node_026_real_lwir_m2p2_great_outdoors"
+    },
+    {
+      "name": "stage2_urh_tables.md",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/stage2_urh_tables.md",
+      "role": "Stage 2 Branch D node_031 publication Tables 1-6 (Markdown + LaTeX booktabs across Branches A-D, COMPLETE)",
+      "astra_pass": "#310/#322/#371/Part4-R2",
+      "node_id": "node_031_urh_tables_and_camera_ready_figures",
+      "size_bytes": 24382,
+      "sha256": "19b98e47bce580781598a4bfe9cf07a0a1fa6ce06fc27f827db710417fece2ca"
+    },
+    {
+      "name": "stage2_urh_tables.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/stage2_urh_tables.json",
+      "role": "Stage 2 Branch D node_031 structured JSON export of Tables 1-6 & 10-report SHA-256 provenance",
+      "astra_pass": "#310/#322/#371/Part4-R2",
+      "node_id": "node_031_urh_tables_and_camera_ready_figures",
+      "size_bytes": 40033,
+      "sha256": "a4dbe714371667334f59bb8845b963839fdb360af1a0da1d7cb730e0810536bc"
+    },
+    {
+      "name": "branch_b_strong_baselines_report.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/branch_b_strong_baselines_report.json",
+      "size_bytes": 269719,
+      "sha256": "a8b2bdb6316210770dbd98d0740c6b89e3de4384802e34353ae14657169382cf",
+      "role": "Stage 2 Branch B node_022 3-seed (144-episode) 200 Hz strong anti-strawman baselines benchmark report (3 baselines 33.3%-50.0% SR vs 100.0% matched Arm 2)",
+      "astra_pass": "#329",
+      "node_id": "node_022_strong_anti_strawman_baselines"
+    },
+    {
+      "name": "branch_b_strong_baselines_summary.md",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/branch_b_strong_baselines_summary.md",
+      "size_bytes": 3489,
+      "sha256": "290cb92bbc3385bcdfadb890f82681202a9bed23c4770af9699326ac5167ec16",
+      "role": "Stage 2 Branch B node_022 3-seed strong baselines Markdown summary table (nominal_5hz_kbps + effective_rx_kbps)",
+      "astra_pass": "#329",
+      "node_id": "node_022_strong_anti_strawman_baselines"
+    },
+    {
+      "name": "node017_buckingham_pi_kl_audit.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/node017_buckingham_pi_kl_audit.json",
+      "size_bytes": 7515,
+      "sha256": "a445e83d552ebb564bddc0f31de331b3bf3f45e3515229012549f244e0f8d1a5",
+      "role": "Stage 2 Branch A node_017 Buckingham-Pi + 28-D Helmert ILR tangent zero-shot latent KL audit (passed=true, Warthog -63.25%..-91.87%)",
+      "astra_pass": "#349",
+      "node_id": "node_017_buckingham_pi_dimensionless_proprio"
+    },
+    {
+      "name": "phase2_branch_a_decoupled_ood_eval.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase2_branch_a_decoupled_ood_eval.json",
+      "size_bytes": 34468,
+      "sha256": "39563f5185a130199cdbf40454d74773823a9750450a692a53a8ea15c21e7759",
+      "role": "Stage 2 Branch A node_018 decoupled orthogonal SimNorm control vs 4 Hz causal drift monitor OOD evaluation (61.11%==61.11% survival, WM -9.4%)",
+      "astra_pass": "#349",
+      "node_id": "node_018_decoupled_dual_branch_proprio"
+    },
+    {
+      "name": "branch_a_efrls_aci_5seed_report.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/branch_a_efrls_aci_5seed_report.json",
+      "size_bytes": 125876,
+      "sha256": "aa46fe115d96e39878e59a33dc88c0168537a88640a5174457f0c7d58448eda5",
+      "role": "Stage 2 Branch A node_019/020/021 5-seed (1,095-episode) EFRLS+296B+ACI closed-loop & statistical power audit (69.26% vs 39.63% p=6.09e-12 & 47.41% p=3.68e-07, -51.85% k=3 slip MAE)",
+      "astra_pass": "#368",
+      "node_id": "node_021_five_seed_n90_power_audit"
+    },
+    {
+      "name": "branch_a_efrls_aci_5seed_report.md",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/branch_a_efrls_aci_5seed_report.md",
+      "size_bytes": 5058,
+      "sha256": "20bab6908d030d28d46c7f3cfd5ee61b96152cfa7b1f4c955c2e45ade5033150",
+      "role": "Stage 2 Branch A node_019/020/021 5-seed Markdown summary tables",
+      "astra_pass": "#368",
+      "node_id": "node_021_five_seed_n90_power_audit"
+    },
+    {
+      "name": "node023_node025_e2e_5seed_report.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/node023_node025_e2e_5seed_report.json",
+      "role": "Stage 2 Branch B node_023/025 5-seed 180-ep live CLIP->PQ-8/16->Policy 5-Arm causal audit (4/4 PASS: 22.30/22.325/20.13 Hz, 100% SR, +100 pp, 0.00 pp CI width)",
+      "astra_pass": "node023-R4",
+      "node_id": "node_025_phase3_five_seed_causal_pareto_lock",
+      "size_bytes": 20711,
+      "sha256": "549a8e9a0d3950fb52a3a127fd1da36700333a4d8c22cfca75564ee9b021f13e"
+    },
+    {
+      "name": "node023_node025_e2e_5seed_summary.md",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/node023_node025_e2e_5seed_summary.md",
+      "role": "Stage 2 Branch B node_023/025 human-readable 5-seed end-to-end 5-Arm summary",
+      "astra_pass": "node023-R4",
+      "node_id": "node_025_phase3_five_seed_causal_pareto_lock",
+      "size_bytes": 2172,
+      "sha256": "4f4fd19fb16647a563cd320ab11ba9b48e40112eb8ce1ff2bce7da53da36a1d0"
+    },
+    {
+      "name": "node024_gilbert_elliott_burst_report.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/node024_gilbert_elliott_burst_report.json",
+      "role": "Stage 2 Branch B node_024 5-seed 360-ep Gilbert-Elliott burst + AoI report (L=3,5: 93.3-100% SR, +86.7..+93.3 pp vs equal-MTU 50 KB JPEG)",
+      "astra_pass": "node024-R3",
+      "node_id": "node_024_gilbert_elliott_burst_aoi_stress",
+      "size_bytes": 369518,
+      "sha256": "01f65ff84061bd27cc7f6754de0a43c785b707aa269547106d1e87696d179d35"
+    },
+    {
+      "name": "node024_gilbert_elliott_burst_summary.md",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/node024_gilbert_elliott_burst_summary.md",
+      "role": "Stage 2 Branch B node_024 Gilbert-Elliott burst stress summary table",
+      "astra_pass": "node024-R3",
+      "node_id": "node_024_gilbert_elliott_burst_aoi_stress",
+      "size_bytes": 4764,
+      "sha256": "dae9ccbb6b1114b8507c18c1700b45e11ea32bb040552caa32880ed5faa07455"
+    },
+    {
+      "name": "node033_webp_avif_baselines.json",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/node033_webp_avif_baselines.json",
+      "role": "node_033 WebP/AVIF strong modern codec baselines: Part A (42 cells x 3 seeds, CNN + Decode-Then-CLIP) + Part B (300 200 Hz GE burst episodes, 5 seeds)",
+      "astra_pass": "node033-Final (0 P0 / 0 P1)",
+      "node_id": "node_033_webp_avif_strong_codec_baselines",
+      "size_bytes": 694504,
+      "sha256": "246eb0e12eb62440e2abced0c9031de2f0ecef2951f872a0676d34f4fff5bf2c"
+    },
+    {
+      "name": "node033_webp_avif_baselines.md",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/node033_webp_avif_baselines.md",
+      "role": "node_033 WebP/AVIF strong modern codec baselines Markdown summary tables (Part A + Part B)",
+      "astra_pass": "node033-Final (0 P0 / 0 P1)",
+      "node_id": "node_033_webp_avif_strong_codec_baselines",
+      "size_bytes": 10178,
+      "sha256": "f145cb4f407cabbb50262cd833c13adc5d432b23aa6198bc7002e37f680595f7"
+    }
+  ],
+  "u_physreuse_verified_stage2_scripts": [
+    {
+      "name": "run_node027_auxiliary_real_datasets.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_node027_auxiliary_real_datasets.py",
+      "size_bytes": 83176,
+      "sha256": "de7e53f47b07b0e84fed47ed12342443c0bca1d4c7d734bb8eb51f449aa212c6",
+      "role": "Stage 2 Branch C1 node_027 TartanDrive 2.0 + GOOSE/GOOSE-Ex evaluation & Colab A100 runner",
+      "astra_pass": "#300",
+      "node_id": "node_027_tartandrive2_goose_ex_aux_field"
+    },
+    {
+      "name": "prepare_m2p2_go_lwir.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/prepare_m2p2_go_lwir.py",
+      "size_bytes": 48756,
+      "sha256": "74d7463d27bf776c2ddace4ec496a6fe430c8199e87349e2049bea3e0fa16696",
+      "role": "Stage 2 Branch C1 node_026 M2P2 ROS1 bag parser & GO intrinsics-aligned co-located crop builder",
+      "astra_pass": "#311",
+      "node_id": "node_026_real_lwir_m2p2_great_outdoors"
+    },
+    {
+      "name": "run_real_lwir_m2p2_go_eval.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_real_lwir_m2p2_go_eval.py",
+      "size_bytes": 62501,
+      "sha256": "237afacfc8a37c5baccc55261fcd3802fcfa5d06dfa3621c3f86e27f9bff6d27",
+      "role": "Stage 2 Branch C1 node_026 4-backbone M2P2+GO Colab A100 evaluation runner",
+      "astra_pass": "#311",
+      "node_id": "node_026_real_lwir_m2p2_great_outdoors"
+    },
+    {
+      "name": "generate_stage2_figures_tables.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/generate_stage2_figures_tables.py",
+      "role": "Stage 2 Branch D node_031 modular table (Tables 1-6) & 300-DPI figure (fig9-fig12) generator (Parts 1-4 COMPLETE PASS)",
+      "astra_pass": "#310/#322/#371/Part4-R2",
+      "node_id": "node_031_urh_tables_and_camera_ready_figures",
+      "size_bytes": 148986,
+      "sha256": "12e433ff3b544a64d2f849ad5a1ada0b1d56ac78c810aabe2117e5d48877d50e"
+    },
+    {
+      "name": "run_branch_b_strong_baselines.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_branch_b_strong_baselines.py",
+      "size_bytes": 120745,
+      "sha256": "62338b6072bb89f35b0a9ff58a50ddcfd7e957f3e816b4a7acf86470782c2712",
+      "role": "Stage 2 Branch B node_022 8-variant strong baselines 200 Hz MuJoCo+Chrono benchmark & scene-agnostic Qwen3-VL-2B runner",
+      "astra_pass": "#329",
+      "node_id": "node_022_strong_anti_strawman_baselines"
+    },
+    {
+      "name": "gilbert_elliott_channel.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/eval/gilbert_elliott_channel.py",
+      "size_bytes": 31309,
+      "sha256": "e242390d00e6f79865ca13b845702811e56feab0fe5f90dfcdc539498546848b",
+      "role": "Stage 2 Branch B node_024 2-state Markov Gilbert-Elliott burst-loss channel, true sensor-capture AoI(t), & wire-header AoI sigma fallback",
+      "astra_pass": "#337",
+      "node_id": "node_024_gilbert_elliott_burst_aoi_stress"
+    },
+    {
+      "name": "live_vision_pq_bridge.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/eval/live_vision_pq_bridge.py",
+      "role": "Stage 2 Branch B node_023 12-tile full-88m Isaac 4.5 RTX AerialNadirImageObserver + live mid-layer PQ-8/PQ-16 5-Arm async/sync bridge (incl. 50-region oracle_f32 codec_mode disambiguation)",
+      "astra_pass": "#337/node023-R4",
+      "node_id": "node_023_phase3_end_to_end_pipeline_merge",
+      "size_bytes": 79831,
+      "sha256": "a9cfb376e6622a66844c650ffc3ff345563d7e78de9807ae1fdcd23ce27fc21c"
+    },
+    {
+      "name": "efrls_online_id.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/memory/efrls_online_id.py",
+      "size_bytes": 60877,
+      "sha256": "d3ea8db5d52a092613db6ed9b1feeca59d5c79feaa546dde535e2372aeb510f8",
+      "role": "Stage 2 Branch A node_019 2 s EFRLS + exact Woodbury/Joseph covariance + 296 B two-tier causal PQ-16 memory (-37.59% 0%-overlap slip MAE, 0.113 ms)",
+      "astra_pass": "#344",
+      "node_id": "node_019_efrls_rma_296b_online_writeback"
+    },
+    {
+      "name": "aci_safety_filter.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/policy/aci_safety_filter.py",
+      "size_bytes": 29542,
+      "sha256": "f1549ea2ce23042c3a4e99b695cdfb292d1dd19ee3a356b76feeb259cea3c5e6",
+      "role": "Stage 2 Branch A node_020 Adaptive Conformal Inference (ACI) + per-step risk-damped flow-norm clamp & quadruped compliance safety filter (0.090 ms)",
+      "astra_pass": "#344",
+      "node_id": "node_020_aci_conformal_flow_safety_filter"
+    },
+    {
+      "name": "dimensionless_proprio.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/memory/dimensionless_proprio.py",
+      "size_bytes": 56537,
+      "sha256": "9dfe79f12463c15e1f3547e51ce749e95dd460e7910b120bd5bc2464fa20d6b2",
+      "role": "Stage 2 Branch A node_017/018 Buckingham-Pi normalization, 28-D Helmert ILR KL, frozen orthogonal SpectralSimNormControlEncoder, & 4 Hz TemporalConvDriftMonitor",
+      "astra_pass": "#349",
+      "node_id": "node_017_buckingham_pi_dimensionless_proprio"
+    },
+    {
+      "name": "verify_node017_buckingham_pi.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/verify_node017_buckingham_pi.py",
+      "size_bytes": 22208,
+      "sha256": "05948ebff0e1431058d637952bf5ad49e0304b03d83a559c2c23e29b1f68811f",
+      "role": "Stage 2 Branch A node_017 Buckingham-Pi & SimNorm ILR zero-shot KL + ID task verification runner",
+      "astra_pass": "#349",
+      "node_id": "node_017_buckingham_pi_dimensionless_proprio"
+    },
+    {
+      "name": "train_phase2_ucwm_cfm.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/train_phase2_ucwm_cfm.py",
+      "size_bytes": 147203,
+      "sha256": "e720a496c8cd9a995ef5b609e03554feba87854066c4efeb33c5fda3ed0368a0",
+      "role": "Phase 2 / Stage 2 Branch A UC-WM (ARN) + DiT-CFM + decoupled orthogonal dual-branch training runner",
+      "astra_pass": "#349",
+      "node_id": "node_018_decoupled_dual_branch_proprio"
+    },
+    {
+      "name": "eval_phase2_ood_embodiments.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/eval_phase2_ood_embodiments.py",
+      "size_bytes": 76354,
+      "sha256": "b59abee48235be291dbec839aabbda52813c674ff598a6861cbb806cdcba034b",
+      "role": "Phase 2 / Stage 2 Branch A zero-shot unseen-embodiment OOD & unconfounded Trap-4 drift evaluation runner",
+      "astra_pass": "#349",
+      "node_id": "node_018_decoupled_dual_branch_proprio"
+    },
+    {
+      "name": "run_branch_a_efrls_aci_eval.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_branch_a_efrls_aci_eval.py",
+      "size_bytes": 96987,
+      "sha256": "bfc85184e773d9b7f691a09d753c0a2defbc729cfc716f8d79548e510ed5207f",
+      "role": "Stage 2 Branch A node_019/020/021 15-worker 5-seed EFRLS+296B+ACI 200 Hz MuJoCo+Chrono closed-loop & power audit runner",
+      "astra_pass": "#368",
+      "node_id": "node_021_five_seed_n90_power_audit"
+    },
+    {
+      "name": "run_branch_b_e2e_and_burst_eval.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_branch_b_e2e_and_burst_eval.py",
+      "role": "Stage 2 Branch B node_023/025 5-seed live CLIP->PQ-8/16->Policy 5-Arm closed-loop runner & 15-shard aggregator (Round-4 PASS)",
+      "astra_pass": "node023-R4",
+      "node_id": "node_023_phase3_end_to_end_pipeline_merge",
+      "size_bytes": 96922,
+      "sha256": "f21a72d3a6563c867a9039335702ba2da9247879761b3910f6543a8c85c68d09"
+    },
+    {
+      "name": "run_node024_gilbert_elliott_stress.py",
+      "local_path": "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_node024_gilbert_elliott_stress.py",
+      "role": "Stage 2 Branch B node_024 5-seed 360-episode Gilbert-Elliott correlated burst loss + AoI stress runner (Round-3 PASS)",
+      "astra_pass": "node024-R3",
+      "node_id": "node_024_gilbert_elliott_burst_aoi_stress",
+      "size_bytes": 79292,
+      "sha256": "6ab6f6595de2ead7bea86b40f6f334703197f34e320ef5b1d88a89429f7c3a05"
+    },
+    {
+      "name": "run_node033_webp_avif_baselines.py",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/scripts/u_physreuse/run_node033_webp_avif_baselines.py",
+      "role": "node_033 standalone WebP/AVIF strong codec runner (Part A Pareto + Decode-Then-CLIP & Part B 200 Hz MuJoCo+Chrono GE burst)",
+      "astra_pass": "node033-Final (0 P0 / 0 P1)",
+      "node_id": "node_033_webp_avif_strong_codec_baselines",
+      "size_bytes": 110774,
+      "sha256": "3f2281bd7840fd359df7bdffe77bfbc8d78bb5c825cb8d228fe01cec404d76e2"
+    },
+    {
+      "name": "plot_node033_fig13.py",
+      "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/scripts/u_physreuse/plot_node033_fig13.py",
+      "role": "node_033 camera-ready 300-DPI Figure 13 generator (Python 3.8 / matplotlib 3.1.2)",
+      "astra_pass": "node033-Final (0 P0 / 0 P1)",
+      "node_id": "node_033_webp_avif_strong_codec_baselines",
+      "size_bytes": 22770,
+      "sha256": "06b8efa4e4d631db670fe54be71c739e3c3d1f1e12ff7de2135eb969fe1bda94"
+    }
+  ],
+  "u_physreuse_a100_checkpoints": {
+    "production_stack": [
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764055,
+        "sha256": "4eff1872e9a7658154f82b6827805792eb98d75ff3816ba96909e6055e1d3ed5",
+        "role": "Production 150-ep Colab A100-40GB UC-WM (ARN) + DiT-CFM full-stack checkpoint (23.69 Hz reload)",
+        "astra_pass": "#146/#150",
+        "node_id": "node_004_ucwm_cfm_embodiment_reuse"
+      },
+      {
+        "name": "experience_store.npz",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/experience_store.npz",
+        "size_bytes": 975860,
+        "sha256": "d29abea490f2dcf7c179aae70fa04d65aaa7f37125cd4b30d3ddaa1074f3022b",
+        "role": "Production 4,032-entry 296-B FP16 contact-footprint experience store",
+        "astra_pass": "#146/#150",
+        "node_id": "node_004_ucwm_cfm_embodiment_reuse"
+      },
+      {
+        "name": "training_curves.json",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/training_curves.json",
+        "size_bytes": 25424,
+        "sha256": "d1bdc01a0e736f959d714b8d18d98861ace65cfb152059d26a5600b9815430e7",
+        "role": "Production 150-ep A100-40GB loss convergence curves (32.08 -> 0.0393)",
+        "astra_pass": "#146/#150",
+        "node_id": "node_004_ucwm_cfm_embodiment_reuse"
+      }
+    ],
+    "arn_ablation_6_checkpoints": [
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed0/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764119,
+        "sha256": "f6aa6ffe5e711ed4d1f0fe348e057e11e62ba54fbddb70a2497440725fef1c6b",
+        "role": "Phase 2 150-ep A100-40GB ablation checkpoint (arn_seed0)",
+        "astra_pass": "#173",
+        "node_id": "node_014_aha_arn_bimodal_saturation_illusion"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed1/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764119,
+        "sha256": "d3c9d5495953bdc2ffa166524c3bc6d7c30b0d94f187febb18cdaac012c7ddd8",
+        "role": "Phase 2 150-ep A100-40GB ablation checkpoint (arn_seed1)",
+        "astra_pass": "#173",
+        "node_id": "node_014_aha_arn_bimodal_saturation_illusion"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed2/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764119,
+        "sha256": "8523c4d6d8154ec7d36cdee8dc363a81d4e0f28ed754a7d30057056b716f0821",
+        "role": "Phase 2 150-ep A100-40GB ablation checkpoint (arn_seed2)",
+        "astra_pass": "#173",
+        "node_id": "node_014_aha_arn_bimodal_saturation_illusion"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed0/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 732503,
+        "sha256": "194ff8a397cd89ce008fac92bdb5c5a80f405a815d22c11f0ed795c5af86e4cf",
+        "role": "Phase 2 150-ep A100-40GB ablation checkpoint (no_arn_seed0)",
+        "astra_pass": "#173",
+        "node_id": "node_014_aha_arn_bimodal_saturation_illusion"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed1/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 732503,
+        "sha256": "e56510d9bfae6b88f9c3b5c59fa01310c358098552a47b1d0044e61b638fe25d",
+        "role": "Phase 2 150-ep A100-40GB ablation checkpoint (no_arn_seed1)",
+        "astra_pass": "#173",
+        "node_id": "node_014_aha_arn_bimodal_saturation_illusion"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed2/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 732503,
+        "sha256": "cac989b2e89c652e1308c6b59b87ebcbfc3072cdb066c5090eacacdf10771f0b",
+        "role": "Phase 2 150-ep A100-40GB ablation checkpoint (no_arn_seed2)",
+        "astra_pass": "#173",
+        "node_id": "node_014_aha_arn_bimodal_saturation_illusion"
+      }
+    ],
+    "joint_proprio_3_checkpoints": [
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_joint_proprio/joint_proprio_arn_seed0/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764119,
+        "sha256": "9944eac4e99b0800d7853ad392fc6fc057a813dd10244503bba41774c3340d7c",
+        "role": "Phase 2 150-ep A100-40GB joint proprio+UC-WM+CFM checkpoint (joint_proprio_arn_seed0)",
+        "astra_pass": "#232",
+        "node_id": "node_015_aha_joint_proprio_encoder_training"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_joint_proprio/joint_proprio_arn_seed1/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764119,
+        "sha256": "3d1ec4588d58cbb4f2a901932cb6583fd7851e784d7128e5786d74cf4b625a8c",
+        "role": "Phase 2 150-ep A100-40GB joint proprio+UC-WM+CFM checkpoint (joint_proprio_arn_seed1)",
+        "astra_pass": "#232",
+        "node_id": "node_015_aha_joint_proprio_encoder_training"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_joint_proprio/joint_proprio_arn_seed2/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764119,
+        "sha256": "a3e98a8d018dd66aadb3621eb474f7dee3bba8f432d50efc15db2a065063c3e6",
+        "role": "Phase 2 150-ep A100-40GB joint proprio+UC-WM+CFM checkpoint (joint_proprio_arn_seed2)",
+        "astra_pass": "#232",
+        "node_id": "node_015_aha_joint_proprio_encoder_training"
+      }
+    ],
+    "stage2_decoupled_ortho_5_checkpoints": [
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_branch_a_decoupled/decoupled_ortho_seed0/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 888588,
+        "sha256": "7d01b87dce473f9c6df4c63162aa604393d5720a581aeba9d76ef65af2d425a7",
+        "role": "Stage 2 Branch A node_018 150-ep decoupled orthogonal SpectralSimNorm + 4 Hz drift monitor checkpoint (seed 0)",
+        "astra_pass": "#349",
+        "node_id": "node_018_decoupled_dual_branch_proprio"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_branch_a_decoupled/decoupled_ortho_seed1/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 888588,
+        "sha256": "1fe78f426ac50bf301e4c0dd8227da17c5105fc72d6e4e80f616bdbd6896aa21",
+        "role": "Stage 2 Branch A node_018 150-ep decoupled orthogonal SpectralSimNorm + 4 Hz drift monitor checkpoint (seed 1)",
+        "astra_pass": "#349",
+        "node_id": "node_018_decoupled_dual_branch_proprio"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_branch_a_decoupled/decoupled_ortho_seed2/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 888588,
+        "sha256": "8605e92f82a2793bad1726513e58eeb4371cc4b58618df7c6bf6a1573bc13105",
+        "role": "Stage 2 Branch A node_018 150-ep decoupled orthogonal SpectralSimNorm + 4 Hz drift monitor checkpoint (seed 2)",
+        "astra_pass": "#349",
+        "node_id": "node_018_decoupled_dual_branch_proprio"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_branch_a_decoupled/decoupled_ortho_seed3/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 888588,
+        "sha256": "97055d4bda38d6453397ba1d50904be602f78b0d03b0a81a446c24c1cdee9d51",
+        "role": "Stage 2 Branch A node_018 150-ep decoupled orthogonal SpectralSimNorm + 4 Hz drift monitor checkpoint (seed 3)",
+        "astra_pass": "#349",
+        "node_id": "node_018_decoupled_dual_branch_proprio"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_branch_a_decoupled/decoupled_ortho_seed4/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 888588,
+        "sha256": "4b6964959270744ba079c0aa939daf63e5076981ce045856c2c694e3bd19a311",
+        "role": "Stage 2 Branch A node_018 150-ep decoupled orthogonal SpectralSimNorm + 4 Hz drift monitor checkpoint (seed 4)",
+        "astra_pass": "#349",
+        "node_id": "node_018_decoupled_dual_branch_proprio"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_branch_a_decoupled/arn_seed3/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764311,
+        "sha256": "bb94fe24c0969f9d1b0981bfecff6a4ed06d732ea8b0f9b833375dc6f73fb994",
+        "role": "Stage 2 Branch A node_021 matched 5-seed Frozen Reservoir ARN comparator checkpoint (seed 3)",
+        "astra_pass": "#368",
+        "node_id": "node_021_five_seed_n90_power_audit"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_branch_a_decoupled/arn_seed4/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764311,
+        "sha256": "a9490c2b562f406c6d62a1775374cc6170dce86d82e3496b4f8f5c1eb76a1760",
+        "role": "Stage 2 Branch A node_021 matched 5-seed Frozen Reservoir ARN comparator checkpoint (seed 4)",
+        "astra_pass": "#368",
+        "node_id": "node_021_five_seed_n90_power_audit"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_branch_a_decoupled/joint_proprio_arn_seed3/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764247,
+        "sha256": "dc1710c8ec0469ab7197473be778b0ae3235b324a639e43bfad06bfac93ce42d",
+        "role": "Stage 2 Branch A node_021 matched 5-seed Naive Joint Proprio comparator checkpoint (seed 3)",
+        "astra_pass": "#368",
+        "node_id": "node_021_five_seed_n90_power_audit"
+      },
+      {
+        "name": "ucwm_cfm_checkpoint.pt",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_branch_a_decoupled/joint_proprio_arn_seed4/ucwm_cfm_checkpoint.pt",
+        "size_bytes": 764247,
+        "sha256": "c88ab76ba6060ba2548c1ba989845b98e3eaa0f3c760d22fa9be47df9e7b9a00",
+        "role": "Stage 2 Branch A node_021 matched 5-seed Naive Joint Proprio comparator checkpoint (seed 4)",
+        "astra_pass": "#368",
+        "node_id": "node_021_five_seed_n90_power_audit"
+      }
+    ]
+  },
+  "u_physreuse_publication_figures_and_renders": {
+    "blender_optix_hero_renders": [
+      {
+        "name": "fig_4traps_rgb_vs_lwir_plate.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/renders/fig_4traps_rgb_vs_lwir_plate.png",
+        "size_bytes": 1690803,
+        "sha256": "59b4a4f8af63a2640dc3693875f4a3a0c26aa9198bc4744dee162d9411168321",
+        "role": "Fig 1a: Blender 4.2.23 LTS OPTIX 4-trap Cycles RGB vs 291.0-300.5 K 16-bit H30T LWIR plate (<1.8 MB optimized)",
+        "astra_pass": "#167/#242",
+        "node_id": "node_003_mujoco_chrono_blender_sim"
+      },
+      {
+        "name": "fig_robot_cohort_lineup.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/renders/fig_robot_cohort_lineup.png",
+        "size_bytes": 1683985,
+        "sha256": "060a11fd358f0e86c9d11fef0e9f78ad080290d229902c024f85a777d9db4852",
+        "role": "Fig 1b: Blender 4.2.23 LTS OPTIX 6-robot cohort lineup (22/15/55/32/60/280 kg, <1.8 MB optimized)",
+        "astra_pass": "#167/#170/#242",
+        "node_id": "node_003_mujoco_chrono_blender_sim"
+      }
+    ],
+    "isaac45_tier2_rtx_renders": [
+      {
+        "name": "isaac45_vs_blender42_parity.png",
+        "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/isaac45_tier2_renders/previews/isaac45_vs_blender42_parity.png",
+        "size_bytes": 1529342,
+        "sha256": "b89ba620bd698c0bf5d76212a00744db6bbb57b7057b055e4a4abdb0681fa1e7",
+        "role": "Stage 2 Tier 2: 5-row Blender 4.2 OPTIX vs Isaac Sim 4.5.0 RTX PathTracing parity plate (LWIR r=0.9919, MAE=0.294C, <1.6 MB)",
+        "astra_pass": "#263",
+        "node_id": "node_028_isaac45_local_rtx4090_4trap_renders"
+      },
+      {
+        "name": "isaac45_canonical_contact_sheet.png",
+        "local_path": "/mnt/nas/zhiweiw/data/u_physreuse_caches/isaac45_tier2_renders/previews/isaac45_canonical_contact_sheet.png",
+        "size_bytes": 1075158,
+        "sha256": "45eb68a0239cae2ba40021c7335d0c54b0e498e4f6dc4314f1200b81846ac559",
+        "role": "Stage 2 Tier 2: Isaac Sim 4.5.0 RTX PathTracing 2x2 canonical contact sheet (<1.1 MB)",
+        "astra_pass": "#263",
+        "node_id": "node_028_isaac45_local_rtx4090_4trap_renders"
+      }
+    ],
+    "quantitative_300dpi_figures": [
+      {
+        "name": "fig2_real_agtcv_multibackbone_depth_and_recal.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig2_real_agtcv_multibackbone_depth_and_recal.png",
+        "size_bytes": 945611,
+        "sha256": "a56b01973747459c8af4d3818ddd5bb411c84d37ce6954d2968ddc6018833814",
+        "role": "Fig 2 (300 DPI): Real-world 8.2 km AGT-CV 4-backbone depth sweep, ~90 deg retrieval, & causal recalibration",
+        "astra_pass": "#182/#235",
+        "node_id": "node_012_aha_real_agtcv_cross_site_recalibration"
+      },
+      {
+        "name": "fig3_phase2_arn_ablation_a100.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig3_phase2_arn_ablation_a100.png",
+        "size_bytes": 409113,
+        "sha256": "fcf592e6b0eb93c8a4988baad45d3d7904c41209b422de3f2a320695a6c67594",
+        "role": "Fig 3 (300 DPI): Phase 2 3-seed A100 ARN ablation (-22.4% unweighted CFM error & bimodal weight fix)",
+        "astra_pass": "#173/#235",
+        "node_id": "node_014_aha_arn_bimodal_saturation_illusion"
+      },
+      {
+        "name": "fig4_phase1_4trap_multibackbone_a100.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig4_phase1_4trap_multibackbone_a100.png",
+        "size_bytes": 439849,
+        "sha256": "a0f448d736e3cc6226b595b8b4fd7e72738e1e4e383849fa53bb4f90400d8ce5",
+        "role": "Fig 4 (300 DPI): Phase 1 4/4-backbone A100 Go/No-Go Gates 1-3 (+63.51 pp Delta_causal)",
+        "astra_pass": "#192/#235",
+        "node_id": "node_002_cross_umwelt_codec_pq8_flow"
+      },
+      {
+        "name": "fig5_phase2_ood_embodiments.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig5_phase2_ood_embodiments.png",
+        "size_bytes": 423601,
+        "sha256": "3e7bf3b9203f24a4dbf5d2c9caf89cbc39d683b32226c3f1cddb730c855393a4",
+        "role": "Fig 5 (300 DPI): Phase 2 Simpson-free zero-shot OOD embodiment survival & confidence-gated steering",
+        "astra_pass": "#197/#235",
+        "node_id": "node_004_ucwm_cfm_embodiment_reuse"
+      },
+      {
+        "name": "fig6_phase3_closed_loop_causal_griffin.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig6_phase3_closed_loop_causal_griffin.png",
+        "size_bytes": 429350,
+        "sha256": "af08d22f8b6571dd9e4759ddc1890a029341f561978cb20ce4a83540cafdccc5",
+        "role": "Fig 6 (300 DPI): Phase 3 3-seed 200 Hz closed-loop 5-Arm causal audit (+95.55 +- 3.85 pp) & Griffin sweep",
+        "astra_pass": "#218/#235",
+        "node_id": "node_005_five_arm_causal_audit_baselines"
+      },
+      {
+        "name": "fig7_phase1_pareto_and_ablation.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig7_phase1_pareto_and_ablation.png",
+        "size_bytes": 679048,
+        "sha256": "c21ef3c3f4bf1e2b817642abb54c036a4c2ef39f05a4a9224ef81e80ad600dcd",
+        "role": "Fig 7 (300 DPI): Phase 1 Rate-Distortion Pareto (1.50 KB PQ-16 sweet spot) & 6-variant ablation",
+        "astra_pass": "#225/#235",
+        "node_id": "node_016_aha_pq16_discrete_bottleneck_pareto"
+      },
+      {
+        "name": "fig8_phase2_joint_proprio_tradeoff.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig8_phase2_joint_proprio_tradeoff.png",
+        "size_bytes": 547549,
+        "sha256": "8639018e4f5c142b963b0d8409fd92b1d42419ef31898a4243d5033e1676a08f",
+        "role": "Fig 8 (300 DPI): Phase 2 Joint Proprio vs Frozen Reservoir OOD WM/ODE gains, drift alarms, & OOD trade-off",
+        "astra_pass": "#232/#235",
+        "node_id": "node_015_aha_joint_proprio_encoder_training"
+      },
+      {
+        "name": "figures_manifest.json",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/figures_manifest.json",
+        "size_bytes": 3623,
+        "sha256": "8dd0aacaa9817eb38e806e90994194e46096eacd117ffb207169c56f7a7289c4",
+        "role": "Manifest of all 7/7 Stage-1 300-DPI quantitative paper figures (preserved untouched)",
+        "astra_pass": "#235",
+        "node_id": "node_005_five_arm_causal_audit_baselines"
+      },
+      {
+        "name": "fig9_urh_pooling_and_three_domain_transfer.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig9_urh_pooling_and_three_domain_transfer.png",
+        "size_bytes": 1103669,
+        "sha256": "f8d26a76b8f8b1e3c05a69b2c6c583acc4a7a6c61e4656e9e2a381e8d2355d4c",
+        "role": "Fig 9 (300 DPI, 1.05 MiB): Stage-2 URH 50/50 pooling bounds (20/20 unclipped), 3-domain Sim->Real PQ-16 transfer, & TartanDrive 2.0 / GOOSE-Ex",
+        "astra_pass": "#310",
+        "node_id": "node_031_urh_tables_and_camera_ready_figures"
+      },
+      {
+        "name": "fig10_real_lwir_m2p2_go_validation.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig10_real_lwir_m2p2_go_validation.png",
+        "size_bytes": 968549,
+        "sha256": "88842cb4d52a39d85cbf2a6722b9ff6066b00e5030e45ad7c97e795355a63644",
+        "role": "Fig 10 (300 DPI, 0.92 MiB): Stage-2 Real LWIR M2P2 (50 kg Husky) + GO (280 kg Warthog) cross-embodiment field validation",
+        "astra_pass": "#322",
+        "node_id": "node_031_urh_tables_and_camera_ready_figures"
+      },
+      {
+        "name": "fig11_branch_a_efrls_aci_5seed.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig11_branch_a_efrls_aci_5seed.png",
+        "size_bytes": 964162,
+        "sha256": "f14fe81947bb7a88a6fe612654092cbf2cbee6fe99b334153ef8c3fc80f94563",
+        "role": "Fig 11 (300 DPI, 0.92 MiB): Stage-2 Branch A Buckingham-Pi ILR KL, EFRLS -51.85% k=3 slip MAE, & 5-seed n=1,095 power audit (p=6.09e-12)",
+        "astra_pass": "#371",
+        "node_id": "node_031_urh_tables_and_camera_ready_figures"
+      },
+      {
+        "name": "stage2_figures_manifest.json",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/stage2_figures_manifest.json",
+        "role": "Manifest of all 4 Stage-2 300-DPI camera-ready figures (fig9-fig12) & Tables 1-6 (Parts 1-4 COMPLETE PASS)",
+        "astra_pass": "#310/#322/#371/Part4-R2",
+        "node_id": "node_031_urh_tables_and_camera_ready_figures",
+        "size_bytes": 3771,
+        "sha256": "705e33a399dccc93928d1f608c03dac13307739b33f8d75fc9a59276d90a8a44"
+      },
+      {
+        "name": "fig12_branch_b_strong_baselines_e2e_burst.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig12_branch_b_strong_baselines_e2e_burst.png",
+        "role": "Fig 12 (300 DPI, 1.00 MiB): Stage-2 Branch B strong anti-strawman baselines, 5-seed live E2E 5-Arm lock, & Gilbert-Elliott burst/AoI stress",
+        "astra_pass": "Part4-R2",
+        "node_id": "node_031_urh_tables_and_camera_ready_figures",
+        "size_bytes": 1049501,
+        "sha256": "3dc2c9cc875554b5d45a893378147cf0b9c75a38325d172f321a4cbe75d917ee"
+      },
+      {
+        "name": "fig13_node033_webp_avif_baselines.png",
+        "local_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig13_node033_webp_avif_baselines.png",
+        "role": "Figure 13: U-PhysReuse vs Strong Modern Codecs (JPEG, WebP, AVIF) & Decode-Then-CLIP Pareto, Receiver Latency, & Closed-Loop Burst Stress (300 DPI, 802.3 KiB)",
+        "astra_pass": "node033-Final (0 P0 / 0 P1)",
+        "node_id": "node_033_webp_avif_strong_codec_baselines",
+        "size_bytes": 821570,
+        "sha256": "40976267e01f71f98cb2499e441c48d315d588802e8b0f12dd394b51be554abf"
+      }
+    ]
+  }
+}

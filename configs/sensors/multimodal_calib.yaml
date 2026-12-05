@@ -1,0 +1,24 @@
+# Unified Multimodal Sensor Noise, Delay & Thermal/4D-Radar Calibration Parameters
+common:
+  timestamp_sync_source: "SC2I_Hardware_Sync_Box"
+  sim_to_real_downsample_rule: "match_slowest_hardware_telemetry_channel"
+thermal_aov:
+  mode: "PtSelfIllumination_custom_radiance"
+  ambient_temp_c: 22.0
+  wet_evap_delta_c: -3.5
+  damp_subsurface_delta_c: -2.2
+  sunlit_dry_rock_delta_c: +5.0
+  gaussian_blur_sigma_px: 1.2
+  fixed_pattern_noise_std_c: 0.08
+  random_netd_std_c: 0.05
+radar_4d_77ghz:
+  azimuth_fov_deg: 120.0
+  elevation_fov_deg: 30.0
+  max_range_m: 40.0
+  range_noise_std_m: 0.08
+  doppler_noise_std_mps: 0.05
+  fog_rain_attenuation_factor: 0.02
+public_real_validation:
+  dataset: "GA3T / AGT-CV (2026)"
+  local_path: "/mnt/nas/zhiweiw/data/public/ga3t"
+  modalities: [uav_rgb, uav_thermal, ugv_lidar, ugv_stereo, ugv_imu]

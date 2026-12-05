@@ -1,0 +1,2013 @@
+{
+  "benchmark": "U-PhysReuse Phase 3 Closed-Loop Multi-Seed Benchmark",
+  "mode": "smoke",
+  "num_seeds": 3,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "std_convention": "unbiased_sample_std_ddof_1",
+  "std_ddof": 1,
+  "embodiments": [
+    "sc2i_agv_4wd4ws",
+    "quadruped_anymal_d_ood_id",
+    "heavy_warthog_ugv_ood_extrap"
+  ],
+  "corridor_goal_m": 88.0,
+  "arms_evaluated": [
+    "arm1_oracle_modality_upper_bound",
+    "arm2_true_aligned",
+    "arm3_mismatched_audit",
+    "arm4_intact_no_private_mean",
+    "arm5_zeroed_local_only"
+  ],
+  "drift_enabled": true,
+  "griffin_conditions": [
+    "nominal_35m",
+    "alt_55m",
+    "latency_200ms",
+    "drop_30pct",
+    "pose_noise_1.5m_3deg"
+  ],
+  "elapsed_sec": {
+    "mean": 2418.25,
+    "std": 15.59,
+    "min": 2409.1,
+    "max": 2436.26,
+    "per_seed": [
+      2409.4,
+      2409.1,
+      2436.26
+    ],
+    "std_ddof": 1
+  },
+  "median_policy_inference_hz": {
+    "mean": 175.61,
+    "std": 2.2,
+    "min": 173.49,
+    "max": 177.89,
+    "per_seed": [
+      177.89,
+      173.49,
+      175.45
+    ],
+    "std_ddof": 1
+  },
+  "closed_loop_command_hz": {
+    "mean": 4.0,
+    "std": 0.0,
+    "min": 4.0,
+    "max": 4.0,
+    "per_seed": [
+      4.0,
+      4.0,
+      4.0
+    ],
+    "std_ddof": 1
+  },
+  "delta_causal_pp": {
+    "mean": 95.55,
+    "std": 3.85,
+    "min": 93.33,
+    "max": 100.0,
+    "per_seed": [
+      93.33,
+      100.0,
+      93.33
+    ],
+    "std_ddof": 1
+  },
+  "u_physreuse_summary": {
+    "overall": {
+      "num_seeds": 3,
+      "total_episodes": 225,
+      "episodes_per_seed": [
+        75,
+        75,
+        75
+      ],
+      "autonomous_distance_m_total": 10154.16,
+      "autonomous_distance_m": {
+        "mean": 3384.72,
+        "std": 62.42,
+        "min": 3336.18,
+        "max": 3455.13,
+        "per_seed": [
+          3455.13,
+          3336.18,
+          3362.85
+        ],
+        "std_ddof": 1
+      },
+      "total_interventions_sum": 90,
+      "total_interventions_per_seed": [
+        30,
+        30,
+        30
+      ],
+      "zero_interventions_all_seeds": false,
+      "pooled_mdbi_m": 112.82,
+      "mdbi_finite_seed_count": 3,
+      "mdbi_m_mean": 112.82,
+      "mdbi_m_std": 2.08,
+      "mdbi_m_per_seed": [
+        115.17,
+        111.21,
+        112.09
+      ],
+      "sr_pct_mean": 38.67,
+      "sr_pct_std": 1.34,
+      "sr_pct_per_seed": [
+        37.33,
+        40.0,
+        38.67
+      ],
+      "autonomy_pct_mean": 99.95,
+      "autonomy_pct_std": 0.01,
+      "autonomy_pct_per_seed": [
+        99.95,
+        99.95,
+        99.94
+      ],
+      "catastrophic_failure_pct_mean": 40.0,
+      "catastrophic_failure_pct_std": 0.0,
+      "catastrophic_failure_pct_per_seed": [
+        40.0,
+        40.0,
+        40.0
+      ],
+      "energy_mp_mean_mean": 215.0939,
+      "energy_mp_mean_std": 20.6089,
+      "energy_mp_mean_per_seed": [
+        238.6657,
+        200.4789,
+        206.137
+      ],
+      "peak_slip_mean_mean": 0.8925,
+      "peak_slip_mean_std": 0.0079,
+      "peak_slip_mean_per_seed": [
+        0.9013,
+        0.886,
+        0.8902
+      ],
+      "peak_mz_mean_mean": 20.5991,
+      "peak_mz_mean_std": 4.0954,
+      "peak_mz_mean_per_seed": [
+        25.3226,
+        18.0416,
+        18.433
+      ],
+      "peak_slip_max": 0.9998,
+      "peak_mz_max": 134.5375
+    },
+    "by_causal_arm": {
+      "arm1_oracle_modality_upper_bound": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 4183.33,
+        "autonomous_distance_m": {
+          "mean": 1394.44,
+          "std": 3.91,
+          "min": 1391.52,
+          "max": 1398.89,
+          "per_seed": [
+            1392.92,
+            1391.52,
+            1398.89
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 0,
+        "total_interventions_per_seed": [
+          0,
+          0,
+          0
+        ],
+        "zero_interventions_all_seeds": true,
+        "pooled_mdbi_m": null,
+        "mdbi_finite_seed_count": 0,
+        "mdbi_m_mean": null,
+        "mdbi_m_std": null,
+        "mdbi_m_per_seed": [
+          null,
+          null,
+          null
+        ],
+        "sr_pct_mean": 97.78,
+        "sr_pct_std": 3.85,
+        "sr_pct_per_seed": [
+          93.33,
+          100.0,
+          100.0
+        ],
+        "autonomy_pct_mean": 100.0,
+        "autonomy_pct_std": 0.0,
+        "autonomy_pct_per_seed": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "catastrophic_failure_pct_mean": 0.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "energy_mp_mean_mean": 289.3873,
+        "energy_mp_mean_std": 2.0275,
+        "energy_mp_mean_per_seed": [
+          290.1371,
+          287.0917,
+          290.9331
+        ],
+        "peak_slip_mean_mean": 0.8613,
+        "peak_slip_mean_std": 0.0087,
+        "peak_slip_mean_per_seed": [
+          0.8705,
+          0.8533,
+          0.8602
+        ],
+        "peak_mz_mean_mean": 24.9756,
+        "peak_mz_mean_std": 1.1121,
+        "peak_mz_mean_per_seed": [
+          26.1395,
+          23.9238,
+          24.8636
+        ],
+        "peak_slip_max": 0.9784,
+        "peak_mz_max": 39.2919
+      },
+      "arm2_true_aligned": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 4176.72,
+        "autonomous_distance_m": {
+          "mean": 1392.24,
+          "std": 2.94,
+          "min": 1389.62,
+          "max": 1395.42,
+          "per_seed": [
+            1389.62,
+            1391.68,
+            1395.42
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 0,
+        "total_interventions_per_seed": [
+          0,
+          0,
+          0
+        ],
+        "zero_interventions_all_seeds": true,
+        "pooled_mdbi_m": null,
+        "mdbi_finite_seed_count": 0,
+        "mdbi_m_mean": null,
+        "mdbi_m_std": null,
+        "mdbi_m_per_seed": [
+          null,
+          null,
+          null
+        ],
+        "sr_pct_mean": 95.55,
+        "sr_pct_std": 3.85,
+        "sr_pct_per_seed": [
+          93.33,
+          100.0,
+          93.33
+        ],
+        "autonomy_pct_mean": 100.0,
+        "autonomy_pct_std": 0.0,
+        "autonomy_pct_per_seed": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "catastrophic_failure_pct_mean": 0.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "energy_mp_mean_mean": 292.356,
+        "energy_mp_mean_std": 1.7758,
+        "energy_mp_mean_per_seed": [
+          294.3144,
+          291.9032,
+          290.8504
+        ],
+        "peak_slip_mean_mean": 0.8638,
+        "peak_slip_mean_std": 0.0099,
+        "peak_slip_mean_per_seed": [
+          0.873,
+          0.8533,
+          0.8652
+        ],
+        "peak_mz_mean_mean": 24.6945,
+        "peak_mz_mean_std": 0.8387,
+        "peak_mz_mean_per_seed": [
+          24.1775,
+          24.2438,
+          25.6621
+        ],
+        "peak_slip_max": 0.9785,
+        "peak_mz_max": 38.7575
+      },
+      "arm3_mismatched_audit": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 813.32,
+        "autonomous_distance_m": {
+          "mean": 271.11,
+          "std": 22.81,
+          "min": 250.8,
+          "max": 295.79,
+          "per_seed": [
+            295.79,
+            250.8,
+            266.73
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 30,
+        "total_interventions_per_seed": [
+          10,
+          10,
+          10
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 27.11,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 27.11,
+        "mdbi_m_std": 2.28,
+        "mdbi_m_per_seed": [
+          29.58,
+          25.08,
+          26.67
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 99.88,
+        "autonomy_pct_std": 0.03,
+        "autonomy_pct_per_seed": [
+          99.85,
+          99.89,
+          99.91
+        ],
+        "catastrophic_failure_pct_mean": 66.67,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          66.67,
+          66.67,
+          66.67
+        ],
+        "energy_mp_mean_mean": 175.1161,
+        "energy_mp_mean_std": 58.5785,
+        "energy_mp_mean_per_seed": [
+          241.9849,
+          132.8579,
+          150.5055
+        ],
+        "peak_slip_mean_mean": 0.9458,
+        "peak_slip_mean_std": 0.008,
+        "peak_slip_mean_per_seed": [
+          0.955,
+          0.9402,
+          0.9422
+        ],
+        "peak_mz_mean_mean": 25.6146,
+        "peak_mz_mean_std": 10.0558,
+        "peak_mz_mean_per_seed": [
+          37.2259,
+          19.7481,
+          19.8699
+        ],
+        "peak_slip_max": 0.9998,
+        "peak_mz_max": 134.5375
+      },
+      "arm4_intact_no_private_mean": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 484.29,
+        "autonomous_distance_m": {
+          "mean": 161.43,
+          "std": 22.6,
+          "min": 148.01,
+          "max": 187.52,
+          "per_seed": [
+            187.52,
+            148.76,
+            148.01
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 30,
+        "total_interventions_per_seed": [
+          10,
+          10,
+          10
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 16.14,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 16.14,
+        "mdbi_m_std": 2.26,
+        "mdbi_m_per_seed": [
+          18.75,
+          14.88,
+          14.8
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 99.52,
+        "autonomy_pct_std": 0.12,
+        "autonomy_pct_per_seed": [
+          99.64,
+          99.5,
+          99.41
+        ],
+        "catastrophic_failure_pct_mean": 66.67,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          66.67,
+          66.67,
+          66.67
+        ],
+        "energy_mp_mean_mean": 135.3643,
+        "energy_mp_mean_std": 26.8053,
+        "energy_mp_mean_per_seed": [
+          166.3067,
+          119.2245,
+          120.5616
+        ],
+        "peak_slip_mean_mean": 0.8949,
+        "peak_slip_mean_std": 0.0062,
+        "peak_slip_mean_per_seed": [
+          0.9021,
+          0.8912,
+          0.8915
+        ],
+        "peak_mz_mean_mean": 13.4483,
+        "peak_mz_mean_std": 4.5622,
+        "peak_mz_mean_per_seed": [
+          18.7143,
+          10.6899,
+          10.9406
+        ],
+        "peak_slip_max": 0.9992,
+        "peak_mz_max": 103.7213
+      },
+      "arm5_zeroed_local_only": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 496.48,
+        "autonomous_distance_m": {
+          "mean": 165.49,
+          "std": 20.59,
+          "min": 153.41,
+          "max": 189.27,
+          "per_seed": [
+            189.27,
+            153.41,
+            153.8
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 30,
+        "total_interventions_per_seed": [
+          10,
+          10,
+          10
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 16.55,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 16.55,
+        "mdbi_m_std": 2.06,
+        "mdbi_m_per_seed": [
+          18.93,
+          15.34,
+          15.38
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 99.53,
+        "autonomy_pct_std": 0.17,
+        "autonomy_pct_per_seed": [
+          99.69,
+          99.55,
+          99.35
+        ],
+        "catastrophic_failure_pct_mean": 66.67,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          66.67,
+          66.67,
+          66.67
+        ],
+        "energy_mp_mean_mean": 183.2457,
+        "energy_mp_mean_std": 15.3664,
+        "energy_mp_mean_per_seed": [
+          200.5857,
+          171.3169,
+          177.8345
+        ],
+        "peak_slip_mean_mean": 0.8966,
+        "peak_slip_mean_std": 0.0082,
+        "peak_slip_mean_per_seed": [
+          0.9061,
+          0.8918,
+          0.8919
+        ],
+        "peak_mz_mean_mean": 14.2623,
+        "peak_mz_mean_std": 5.2914,
+        "peak_mz_mean_per_seed": [
+          20.3559,
+          11.6025,
+          10.8286
+        ],
+        "peak_slip_max": 0.9997,
+        "peak_mz_max": 119.0042
+      }
+    },
+    "by_condition": {
+      "alt_55m": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 2024.16,
+        "autonomous_distance_m": {
+          "mean": 674.72,
+          "std": 12.36,
+          "min": 663.27,
+          "max": 687.82,
+          "per_seed": [
+            687.82,
+            663.27,
+            673.07
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 18,
+        "total_interventions_per_seed": [
+          6,
+          6,
+          6
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 112.45,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 112.45,
+        "mdbi_m_std": 2.06,
+        "mdbi_m_per_seed": [
+          114.64,
+          110.54,
+          112.18
+        ],
+        "sr_pct_mean": 40.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "autonomy_pct_mean": 99.95,
+        "autonomy_pct_std": 0.0,
+        "autonomy_pct_per_seed": [
+          99.95,
+          99.95,
+          99.95
+        ],
+        "catastrophic_failure_pct_mean": 40.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "energy_mp_mean_mean": 224.4809,
+        "energy_mp_mean_std": 34.122,
+        "energy_mp_mean_per_seed": [
+          258.8089,
+          190.5687,
+          224.0652
+        ],
+        "peak_slip_mean_mean": 0.9038,
+        "peak_slip_mean_std": 0.0075,
+        "peak_slip_mean_per_seed": [
+          0.9094,
+          0.9068,
+          0.8953
+        ],
+        "peak_mz_mean_mean": 21.5661,
+        "peak_mz_mean_std": 5.9015,
+        "peak_mz_mean_per_seed": [
+          28.3461,
+          17.5826,
+          18.7697
+        ],
+        "peak_slip_max": 0.9998,
+        "peak_mz_max": 134.5375
+      },
+      "drop_30pct": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 2006.11,
+        "autonomous_distance_m": {
+          "mean": 668.7,
+          "std": 0.74,
+          "min": 667.85,
+          "max": 669.15,
+          "per_seed": [
+            667.85,
+            669.15,
+            669.11
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 18,
+        "total_interventions_per_seed": [
+          6,
+          6,
+          6
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 111.45,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 111.45,
+        "mdbi_m_std": 0.12,
+        "mdbi_m_per_seed": [
+          111.31,
+          111.53,
+          111.52
+        ],
+        "sr_pct_mean": 40.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "autonomy_pct_mean": 99.93,
+        "autonomy_pct_std": 0.01,
+        "autonomy_pct_per_seed": [
+          99.92,
+          99.94,
+          99.92
+        ],
+        "catastrophic_failure_pct_mean": 40.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "energy_mp_mean_mean": 197.0269,
+        "energy_mp_mean_std": 5.852,
+        "energy_mp_mean_per_seed": [
+          194.3921,
+          203.7331,
+          192.9555
+        ],
+        "peak_slip_mean_mean": 0.8856,
+        "peak_slip_mean_std": 0.0252,
+        "peak_slip_mean_per_seed": [
+          0.9056,
+          0.8573,
+          0.8938
+        ],
+        "peak_mz_mean_mean": 18.4468,
+        "peak_mz_mean_std": 0.8608,
+        "peak_mz_mean_per_seed": [
+          19.278,
+          18.5031,
+          17.5592
+        ],
+        "peak_slip_max": 0.9784,
+        "peak_mz_max": 39.0792
+      },
+      "latency_200ms": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 2090.34,
+        "autonomous_distance_m": {
+          "mean": 696.78,
+          "std": 47.77,
+          "min": 668.87,
+          "max": 751.94,
+          "per_seed": [
+            751.94,
+            668.87,
+            669.53
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 18,
+        "total_interventions_per_seed": [
+          6,
+          6,
+          6
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 116.13,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 116.13,
+        "mdbi_m_std": 7.96,
+        "mdbi_m_per_seed": [
+          125.32,
+          111.48,
+          111.59
+        ],
+        "sr_pct_mean": 35.56,
+        "sr_pct_std": 7.7,
+        "sr_pct_per_seed": [
+          26.67,
+          40.0,
+          40.0
+        ],
+        "autonomy_pct_mean": 99.96,
+        "autonomy_pct_std": 0.01,
+        "autonomy_pct_per_seed": [
+          99.95,
+          99.96,
+          99.96
+        ],
+        "catastrophic_failure_pct_mean": 40.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "energy_mp_mean_mean": 238.8491,
+        "energy_mp_mean_std": 80.6453,
+        "energy_mp_mean_per_seed": [
+          331.5229,
+          184.6165,
+          200.408
+        ],
+        "peak_slip_mean_mean": 0.8751,
+        "peak_slip_mean_std": 0.018,
+        "peak_slip_mean_per_seed": [
+          0.8958,
+          0.8644,
+          0.865
+        ],
+        "peak_mz_mean_mean": 25.7199,
+        "peak_mz_mean_std": 13.5881,
+        "peak_mz_mean_per_seed": [
+          41.3924,
+          17.2402,
+          18.527
+        ],
+        "peak_slip_max": 0.9998,
+        "peak_mz_max": 119.3595
+      },
+      "nominal_35m": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 2007.94,
+        "autonomous_distance_m": {
+          "mean": 669.31,
+          "std": 0.69,
+          "min": 668.87,
+          "max": 670.11,
+          "per_seed": [
+            668.87,
+            670.11,
+            668.96
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 18,
+        "total_interventions_per_seed": [
+          6,
+          6,
+          6
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 111.55,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 111.55,
+        "mdbi_m_std": 0.11,
+        "mdbi_m_per_seed": [
+          111.48,
+          111.68,
+          111.49
+        ],
+        "sr_pct_mean": 40.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "autonomy_pct_mean": 99.95,
+        "autonomy_pct_std": 0.03,
+        "autonomy_pct_per_seed": [
+          99.97,
+          99.96,
+          99.91
+        ],
+        "catastrophic_failure_pct_mean": 40.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "energy_mp_mean_mean": 201.5828,
+        "energy_mp_mean_std": 8.6087,
+        "energy_mp_mean_per_seed": [
+          194.3849,
+          211.1191,
+          199.2444
+        ],
+        "peak_slip_mean_mean": 0.8967,
+        "peak_slip_mean_std": 0.0026,
+        "peak_slip_mean_per_seed": [
+          0.8979,
+          0.8937,
+          0.8984
+        ],
+        "peak_mz_mean_mean": 18.2107,
+        "peak_mz_mean_std": 0.32,
+        "peak_mz_mean_per_seed": [
+          18.3293,
+          18.4545,
+          17.8484
+        ],
+        "peak_slip_max": 0.9785,
+        "peak_mz_max": 35.3372
+      },
+      "pose_noise_1.5m_3deg": {
+        "num_seeds": 3,
+        "total_episodes": 45,
+        "episodes_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "autonomous_distance_m_total": 2025.6,
+        "autonomous_distance_m": {
+          "mean": 675.2,
+          "std": 9.19,
+          "min": 664.78,
+          "max": 682.17,
+          "per_seed": [
+            678.65,
+            664.78,
+            682.17
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 18,
+        "total_interventions_per_seed": [
+          6,
+          6,
+          6
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 112.53,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 112.54,
+        "mdbi_m_std": 1.53,
+        "mdbi_m_per_seed": [
+          113.11,
+          110.8,
+          113.7
+        ],
+        "sr_pct_mean": 37.78,
+        "sr_pct_std": 3.85,
+        "sr_pct_per_seed": [
+          40.0,
+          40.0,
+          33.33
+        ],
+        "autonomy_pct_mean": 99.94,
+        "autonomy_pct_std": 0.02,
+        "autonomy_pct_per_seed": [
+          99.96,
+          99.93,
+          99.94
+        ],
+        "catastrophic_failure_pct_mean": 40.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "energy_mp_mean_mean": 213.5296,
+        "energy_mp_mean_std": 1.0209,
+        "energy_mp_mean_per_seed": [
+          214.2199,
+          212.3569,
+          214.0119
+        ],
+        "peak_slip_mean_mean": 0.9014,
+        "peak_slip_mean_std": 0.0053,
+        "peak_slip_mean_per_seed": [
+          0.8981,
+          0.9075,
+          0.8985
+        ],
+        "peak_mz_mean_mean": 19.0518,
+        "peak_mz_mean_std": 0.5491,
+        "peak_mz_mean_per_seed": [
+          19.2673,
+          18.4276,
+          19.4605
+        ],
+        "peak_slip_max": 0.9783,
+        "peak_mz_max": 39.2919
+      }
+    },
+    "by_embodiment": {
+      "heavy_warthog_ugv_ood_extrap": {
+        "num_seeds": 3,
+        "total_episodes": 75,
+        "episodes_per_seed": [
+          25,
+          25,
+          25
+        ],
+        "autonomous_distance_m_total": 3607.59,
+        "autonomous_distance_m": {
+          "mean": 1202.53,
+          "std": 61.76,
+          "min": 1158.91,
+          "max": 1273.2,
+          "per_seed": [
+            1273.2,
+            1158.91,
+            1175.48
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 45,
+        "total_interventions_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 80.17,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 80.17,
+        "mdbi_m_std": 4.12,
+        "mdbi_m_per_seed": [
+          84.88,
+          77.26,
+          78.37
+        ],
+        "sr_pct_mean": 36.0,
+        "sr_pct_std": 4.0,
+        "sr_pct_per_seed": [
+          32.0,
+          40.0,
+          36.0
+        ],
+        "autonomy_pct_mean": 99.93,
+        "autonomy_pct_std": 0.01,
+        "autonomy_pct_per_seed": [
+          99.93,
+          99.93,
+          99.94
+        ],
+        "catastrophic_failure_pct_mean": 60.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          60.0,
+          60.0,
+          60.0
+        ],
+        "energy_mp_mean_mean": 120.1682,
+        "energy_mp_mean_std": 64.6783,
+        "energy_mp_mean_per_seed": [
+          194.8131,
+          84.9411,
+          80.7504
+        ],
+        "peak_slip_mean_mean": 0.8807,
+        "peak_slip_mean_std": 0.025,
+        "peak_slip_mean_per_seed": [
+          0.9045,
+          0.8546,
+          0.8829
+        ],
+        "peak_mz_mean_mean": 20.7637,
+        "peak_mz_mean_std": 10.8267,
+        "peak_mz_mean_per_seed": [
+          33.2504,
+          13.9935,
+          15.0471
+        ],
+        "peak_slip_max": 0.9998,
+        "peak_mz_max": 134.5375
+      },
+      "quadruped_anymal_d_ood_id": {
+        "num_seeds": 3,
+        "total_episodes": 75,
+        "episodes_per_seed": [
+          25,
+          25,
+          25
+        ],
+        "autonomous_distance_m_total": 3325.01,
+        "autonomous_distance_m": {
+          "mean": 1108.34,
+          "std": 1.33,
+          "min": 1106.8,
+          "max": 1109.14,
+          "per_seed": [
+            1106.8,
+            1109.07,
+            1109.14
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 0,
+        "total_interventions_per_seed": [
+          0,
+          0,
+          0
+        ],
+        "zero_interventions_all_seeds": true,
+        "pooled_mdbi_m": null,
+        "mdbi_finite_seed_count": 0,
+        "mdbi_m_mean": null,
+        "mdbi_m_std": null,
+        "mdbi_m_per_seed": [
+          null,
+          null,
+          null
+        ],
+        "sr_pct_mean": 40.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "autonomy_pct_mean": 100.0,
+        "autonomy_pct_std": 0.0,
+        "autonomy_pct_per_seed": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "catastrophic_failure_pct_mean": 0.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "energy_mp_mean_mean": 396.733,
+        "energy_mp_mean_std": 9.6209,
+        "energy_mp_mean_per_seed": [
+          387.4684,
+          396.0561,
+          406.6745
+        ],
+        "peak_slip_mean_mean": 0.9764,
+        "peak_slip_mean_std": 0.0004,
+        "peak_slip_mean_per_seed": [
+          0.9764,
+          0.9761,
+          0.9768
+        ],
+        "peak_mz_mean_mean": 19.2719,
+        "peak_mz_mean_std": 0.5161,
+        "peak_mz_mean_per_seed": [
+          19.8564,
+          19.0803,
+          18.8789
+        ],
+        "peak_slip_max": 0.9785,
+        "peak_mz_max": 26.6279
+      },
+      "sc2i_agv_4wd4ws": {
+        "num_seeds": 3,
+        "total_episodes": 75,
+        "episodes_per_seed": [
+          25,
+          25,
+          25
+        ],
+        "autonomous_distance_m_total": 3221.56,
+        "autonomous_distance_m": {
+          "mean": 1073.85,
+          "std": 5.14,
+          "min": 1068.2,
+          "max": 1078.23,
+          "per_seed": [
+            1075.13,
+            1068.2,
+            1078.23
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 45,
+        "total_interventions_per_seed": [
+          15,
+          15,
+          15
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 71.59,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 71.59,
+        "mdbi_m_std": 0.34,
+        "mdbi_m_per_seed": [
+          71.68,
+          71.21,
+          71.88
+        ],
+        "sr_pct_mean": 40.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          40.0,
+          40.0,
+          40.0
+        ],
+        "autonomy_pct_mean": 99.9,
+        "autonomy_pct_std": 0.03,
+        "autonomy_pct_per_seed": [
+          99.93,
+          99.91,
+          99.87
+        ],
+        "catastrophic_failure_pct_mean": 60.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          60.0,
+          60.0,
+          60.0
+        ],
+        "energy_mp_mean_mean": 128.3804,
+        "energy_mp_mean_std": 7.0113,
+        "energy_mp_mean_per_seed": [
+          133.7158,
+          120.4393,
+          130.9861
+        ],
+        "peak_slip_mean_mean": 0.8204,
+        "peak_slip_mean_std": 0.0084,
+        "peak_slip_mean_per_seed": [
+          0.8231,
+          0.8271,
+          0.8109
+        ],
+        "peak_mz_mean_mean": 21.7616,
+        "peak_mz_mean_std": 0.9656,
+        "peak_mz_mean_per_seed": [
+          22.861,
+          21.051,
+          21.3729
+        ],
+        "peak_slip_max": 0.9603,
+        "peak_mz_max": 39.0792
+      }
+    }
+  },
+  "baselines_summary": {
+    "overall": {
+      "num_seeds": 3,
+      "total_episodes": 45,
+      "episodes_per_seed": [
+        15,
+        15,
+        15
+      ],
+      "autonomous_distance_m_total": 442.74,
+      "autonomous_distance_m": {
+        "mean": 147.58,
+        "std": 0.12,
+        "min": 147.46,
+        "max": 147.69,
+        "per_seed": [
+          147.46,
+          147.59,
+          147.69
+        ],
+        "std_ddof": 1
+      },
+      "total_interventions_sum": 33,
+      "total_interventions_per_seed": [
+        11,
+        11,
+        11
+      ],
+      "zero_interventions_all_seeds": false,
+      "pooled_mdbi_m": 13.42,
+      "mdbi_finite_seed_count": 3,
+      "mdbi_m_mean": 13.42,
+      "mdbi_m_std": 0.01,
+      "mdbi_m_per_seed": [
+        13.41,
+        13.42,
+        13.43
+      ],
+      "sr_pct_mean": 0.0,
+      "sr_pct_std": 0.0,
+      "sr_pct_per_seed": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "autonomy_pct_mean": 99.2,
+      "autonomy_pct_std": 0.08,
+      "autonomy_pct_per_seed": [
+        99.21,
+        99.12,
+        99.28
+      ],
+      "catastrophic_failure_pct_mean": 53.33,
+      "catastrophic_failure_pct_std": 0.0,
+      "catastrophic_failure_pct_per_seed": [
+        53.33,
+        53.33,
+        53.33
+      ],
+      "energy_mp_mean_mean": 164.7326,
+      "energy_mp_mean_std": 4.48,
+      "energy_mp_mean_per_seed": [
+        159.5617,
+        167.4493,
+        167.1867
+      ],
+      "peak_slip_mean_mean": 0.8998,
+      "peak_slip_mean_std": 0.0,
+      "peak_slip_mean_per_seed": [
+        0.8998,
+        0.8998,
+        0.8998
+      ],
+      "peak_mz_mean_mean": 17.7253,
+      "peak_mz_mean_std": 0.1909,
+      "peak_mz_mean_per_seed": [
+        17.9406,
+        17.5768,
+        17.6584
+      ],
+      "peak_slip_max": 0.9986,
+      "peak_mz_max": 23.6752
+    },
+    "by_condition": {
+      "collab_bev_translator": {
+        "num_seeds": 3,
+        "total_episodes": 9,
+        "episodes_per_seed": [
+          3,
+          3,
+          3
+        ],
+        "autonomous_distance_m_total": 92.27,
+        "autonomous_distance_m": {
+          "mean": 30.76,
+          "std": 0.21,
+          "min": 30.51,
+          "max": 30.89,
+          "per_seed": [
+            30.51,
+            30.87,
+            30.89
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 6,
+        "total_interventions_per_seed": [
+          2,
+          2,
+          2
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 15.38,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 15.38,
+        "mdbi_m_std": 0.1,
+        "mdbi_m_per_seed": [
+          15.26,
+          15.43,
+          15.44
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 99.16,
+        "autonomy_pct_std": 0.35,
+        "autonomy_pct_per_seed": [
+          98.78,
+          99.23,
+          99.48
+        ],
+        "catastrophic_failure_pct_mean": 66.67,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          66.67,
+          66.67,
+          66.67
+        ],
+        "energy_mp_mean_mean": 191.7201,
+        "energy_mp_mean_std": 26.7026,
+        "energy_mp_mean_per_seed": [
+          162.4297,
+          214.707,
+          198.0237
+        ],
+        "peak_slip_mean_mean": 0.8927,
+        "peak_slip_mean_std": 0.0,
+        "peak_slip_mean_per_seed": [
+          0.8927,
+          0.8927,
+          0.8927
+        ],
+        "peak_mz_mean_mean": 18.1794,
+        "peak_mz_mean_std": 0.4189,
+        "peak_mz_mean_per_seed": [
+          18.6631,
+          17.9365,
+          17.9385
+        ],
+        "peak_slip_max": 0.9782,
+        "peak_mz_max": 23.2481
+      },
+      "compressed_jpeg_regressor": {
+        "num_seeds": 3,
+        "total_episodes": 9,
+        "episodes_per_seed": [
+          3,
+          3,
+          3
+        ],
+        "autonomous_distance_m_total": 91.91,
+        "autonomous_distance_m": {
+          "mean": 30.64,
+          "std": 0.1,
+          "min": 30.54,
+          "max": 30.73,
+          "per_seed": [
+            30.73,
+            30.64,
+            30.54
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 6,
+        "total_interventions_per_seed": [
+          2,
+          2,
+          2
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 15.32,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 15.32,
+        "mdbi_m_std": 0.05,
+        "mdbi_m_per_seed": [
+          15.37,
+          15.32,
+          15.27
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 99.24,
+        "autonomy_pct_std": 0.27,
+        "autonomy_pct_per_seed": [
+          99.52,
+          99.23,
+          98.98
+        ],
+        "catastrophic_failure_pct_mean": 66.67,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          66.67,
+          66.67,
+          66.67
+        ],
+        "energy_mp_mean_mean": 207.0696,
+        "energy_mp_mean_std": 0.2197,
+        "energy_mp_mean_per_seed": [
+          207.2833,
+          207.0813,
+          206.8443
+        ],
+        "peak_slip_mean_mean": 0.8925,
+        "peak_slip_mean_std": 0.0,
+        "peak_slip_mean_per_seed": [
+          0.8925,
+          0.8925,
+          0.8925
+        ],
+        "peak_mz_mean_mean": 17.3267,
+        "peak_mz_mean_std": 0.7642,
+        "peak_mz_mean_per_seed": [
+          18.1621,
+          16.6629,
+          17.1552
+        ],
+        "peak_slip_max": 0.9776,
+        "peak_mz_max": 19.9179
+      },
+      "model_free_pme_ppo_pivot": {
+        "num_seeds": 3,
+        "total_episodes": 9,
+        "episodes_per_seed": [
+          3,
+          3,
+          3
+        ],
+        "autonomous_distance_m_total": 90.35,
+        "autonomous_distance_m": {
+          "mean": 30.12,
+          "std": 0.1,
+          "min": 30.0,
+          "max": 30.19,
+          "per_seed": [
+            30.16,
+            30.0,
+            30.19
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 6,
+        "total_interventions_per_seed": [
+          2,
+          2,
+          2
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 15.06,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 15.06,
+        "mdbi_m_std": 0.05,
+        "mdbi_m_per_seed": [
+          15.08,
+          15.0,
+          15.1
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 98.43,
+        "autonomy_pct_std": 0.44,
+        "autonomy_pct_per_seed": [
+          98.64,
+          97.92,
+          98.73
+        ],
+        "catastrophic_failure_pct_mean": 66.67,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          66.67,
+          66.67,
+          66.67
+        ],
+        "energy_mp_mean_mean": 205.8585,
+        "energy_mp_mean_std": 8.8417,
+        "energy_mp_mean_per_seed": [
+          210.892,
+          195.6493,
+          211.0343
+        ],
+        "peak_slip_mean_mean": 0.8927,
+        "peak_slip_mean_std": 0.0001,
+        "peak_slip_mean_per_seed": [
+          0.8928,
+          0.8926,
+          0.8928
+        ],
+        "peak_mz_mean_mean": 16.419,
+        "peak_mz_mean_std": 0.3587,
+        "peak_mz_mean_per_seed": [
+          16.0049,
+          16.6211,
+          16.631
+        ],
+        "peak_slip_max": 0.9783,
+        "peak_mz_max": 23.6752
+      },
+      "oracle_lower_bound": {
+        "num_seeds": 3,
+        "total_episodes": 9,
+        "episodes_per_seed": [
+          3,
+          3,
+          3
+        ],
+        "autonomous_distance_m_total": 75.9,
+        "autonomous_distance_m": {
+          "mean": 25.3,
+          "std": 0.0,
+          "min": 25.3,
+          "max": 25.3,
+          "per_seed": [
+            25.3,
+            25.3,
+            25.3
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 9,
+        "total_interventions_per_seed": [
+          3,
+          3,
+          3
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 8.43,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 8.44,
+        "mdbi_m_std": 0.0,
+        "mdbi_m_per_seed": [
+          8.44,
+          8.44,
+          8.44
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 100.0,
+        "autonomy_pct_std": 0.0,
+        "autonomy_pct_per_seed": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "catastrophic_failure_pct_mean": 0.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "energy_mp_mean_mean": 34.249,
+        "energy_mp_mean_std": 0.0,
+        "energy_mp_mean_per_seed": [
+          34.249,
+          34.249,
+          34.249
+        ],
+        "peak_slip_mean_mean": 0.9284,
+        "peak_slip_mean_std": 0.0,
+        "peak_slip_mean_per_seed": [
+          0.9284,
+          0.9284,
+          0.9284
+        ],
+        "peak_mz_mean_mean": 21.4677,
+        "peak_mz_mean_std": 0.0,
+        "peak_mz_mean_per_seed": [
+          21.4677,
+          21.4677,
+          21.4677
+        ],
+        "peak_slip_max": 0.9986,
+        "peak_mz_max": 23.2285
+      },
+      "slow_3d_field": {
+        "num_seeds": 3,
+        "total_episodes": 9,
+        "episodes_per_seed": [
+          3,
+          3,
+          3
+        ],
+        "autonomous_distance_m_total": 92.3,
+        "autonomous_distance_m": {
+          "mean": 30.77,
+          "std": 0.02,
+          "min": 30.75,
+          "max": 30.78,
+          "per_seed": [
+            30.75,
+            30.78,
+            30.77
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 6,
+        "total_interventions_per_seed": [
+          2,
+          2,
+          2
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 15.38,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 15.38,
+        "mdbi_m_std": 0.01,
+        "mdbi_m_per_seed": [
+          15.37,
+          15.39,
+          15.38
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 99.33,
+        "autonomy_pct_std": 0.05,
+        "autonomy_pct_per_seed": [
+          99.27,
+          99.36,
+          99.36
+        ],
+        "catastrophic_failure_pct_mean": 66.67,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          66.67,
+          66.67,
+          66.67
+        ],
+        "energy_mp_mean_mean": 184.7656,
+        "energy_mp_mean_std": 1.5722,
+        "energy_mp_mean_per_seed": [
+          182.9547,
+          185.56,
+          185.782
+        ],
+        "peak_slip_mean_mean": 0.8925,
+        "peak_slip_mean_std": 0.0001,
+        "peak_slip_mean_per_seed": [
+          0.8924,
+          0.8925,
+          0.8926
+        ],
+        "peak_mz_mean_mean": 15.2335,
+        "peak_mz_mean_std": 0.1562,
+        "peak_mz_mean_per_seed": [
+          15.4051,
+          15.1958,
+          15.0997
+        ],
+        "peak_slip_max": 0.9779,
+        "peak_mz_max": 19.6022
+      }
+    },
+    "by_embodiment": {
+      "heavy_warthog_ugv_ood_extrap": {
+        "num_seeds": 3,
+        "total_episodes": 15,
+        "episodes_per_seed": [
+          5,
+          5,
+          5
+        ],
+        "autonomous_distance_m_total": 130.33,
+        "autonomous_distance_m": {
+          "mean": 43.44,
+          "std": 0.05,
+          "min": 43.39,
+          "max": 43.47,
+          "per_seed": [
+            43.39,
+            43.47,
+            43.47
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 15,
+        "total_interventions_per_seed": [
+          5,
+          5,
+          5
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 8.69,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 8.69,
+        "mdbi_m_std": 0.01,
+        "mdbi_m_per_seed": [
+          8.68,
+          8.69,
+          8.69
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 98.12,
+        "autonomy_pct_std": 0.11,
+        "autonomy_pct_per_seed": [
+          97.99,
+          98.19,
+          98.18
+        ],
+        "catastrophic_failure_pct_mean": 80.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          80.0,
+          80.0,
+          80.0
+        ],
+        "energy_mp_mean_mean": 6.629,
+        "energy_mp_mean_std": 0.1507,
+        "energy_mp_mean_per_seed": [
+          6.7138,
+          6.455,
+          6.7182
+        ],
+        "peak_slip_mean_mean": 0.8417,
+        "peak_slip_mean_std": 0.0,
+        "peak_slip_mean_per_seed": [
+          0.8417,
+          0.8417,
+          0.8417
+        ],
+        "peak_mz_mean_mean": 13.992,
+        "peak_mz_mean_std": 0.5991,
+        "peak_mz_mean_per_seed": [
+          14.5041,
+          13.3332,
+          14.1388
+        ],
+        "peak_slip_max": 0.85,
+        "peak_mz_max": 23.2285
+      },
+      "quadruped_anymal_d_ood_id": {
+        "num_seeds": 3,
+        "total_episodes": 15,
+        "episodes_per_seed": [
+          5,
+          5,
+          5
+        ],
+        "autonomous_distance_m_total": 180.58,
+        "autonomous_distance_m": {
+          "mean": 60.19,
+          "std": 0.14,
+          "min": 60.06,
+          "max": 60.33,
+          "per_seed": [
+            60.06,
+            60.33,
+            60.19
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 3,
+        "total_interventions_per_seed": [
+          1,
+          1,
+          1
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 60.19,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 60.19,
+        "mdbi_m_std": 0.14,
+        "mdbi_m_per_seed": [
+          60.06,
+          60.33,
+          60.19
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 100.0,
+        "autonomy_pct_std": 0.0,
+        "autonomy_pct_per_seed": [
+          100.0,
+          100.0,
+          100.0
+        ],
+        "catastrophic_failure_pct_mean": 0.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "energy_mp_mean_mean": 454.7135,
+        "energy_mp_mean_std": 13.5778,
+        "energy_mp_mean_per_seed": [
+          439.0526,
+          463.1848,
+          461.903
+        ],
+        "peak_slip_mean_mean": 0.978,
+        "peak_slip_mean_std": 0.0001,
+        "peak_slip_mean_per_seed": [
+          0.9779,
+          0.9779,
+          0.9781
+        ],
+        "peak_mz_mean_mean": 20.6528,
+        "peak_mz_mean_std": 0.3383,
+        "peak_mz_mean_per_seed": [
+          20.7561,
+          20.9274,
+          20.2748
+        ],
+        "peak_slip_max": 0.9783,
+        "peak_mz_max": 23.6752
+      },
+      "sc2i_agv_4wd4ws": {
+        "num_seeds": 3,
+        "total_episodes": 15,
+        "episodes_per_seed": [
+          5,
+          5,
+          5
+        ],
+        "autonomous_distance_m_total": 131.82,
+        "autonomous_distance_m": {
+          "mean": 43.94,
+          "std": 0.14,
+          "min": 43.78,
+          "max": 44.03,
+          "per_seed": [
+            44.01,
+            43.78,
+            44.03
+          ],
+          "std_ddof": 1
+        },
+        "total_interventions_sum": 15,
+        "total_interventions_per_seed": [
+          5,
+          5,
+          5
+        ],
+        "zero_interventions_all_seeds": false,
+        "pooled_mdbi_m": 8.79,
+        "mdbi_finite_seed_count": 3,
+        "mdbi_m_mean": 8.79,
+        "mdbi_m_std": 0.03,
+        "mdbi_m_per_seed": [
+          8.8,
+          8.76,
+          8.81
+        ],
+        "sr_pct_mean": 0.0,
+        "sr_pct_std": 0.0,
+        "sr_pct_per_seed": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "autonomy_pct_mean": 99.21,
+        "autonomy_pct_std": 0.31,
+        "autonomy_pct_per_seed": [
+          99.37,
+          98.85,
+          99.41
+        ],
+        "catastrophic_failure_pct_mean": 80.0,
+        "catastrophic_failure_pct_std": 0.0,
+        "catastrophic_failure_pct_per_seed": [
+          80.0,
+          80.0,
+          80.0
+        ],
+        "energy_mp_mean_mean": 32.8553,
+        "energy_mp_mean_std": 0.1278,
+        "energy_mp_mean_per_seed": [
+          32.9188,
+          32.7082,
+          32.9388
+        ],
+        "peak_slip_mean_mean": 0.8797,
+        "peak_slip_mean_std": 0.0,
+        "peak_slip_mean_per_seed": [
+          0.8797,
+          0.8797,
+          0.8797
+        ],
+        "peak_mz_mean_mean": 18.531,
+        "peak_mz_mean_std": 0.0529,
+        "peak_mz_mean_per_seed": [
+          18.5616,
+          18.4699,
+          18.5616
+        ],
+        "peak_slip_max": 0.9986,
+        "peak_mz_max": 19.6022
+      }
+    }
+  },
+  "per_seed_provenance": [
+    {
+      "seed": 0,
+      "path": "/mnt/nas/zhiweiw/scratch/phase3_seeds/seed_0/closed_loop_benchmark_report.json",
+      "sha256": "8578b82e9a489064e388c3706e3166fc3616a080f86c862ab60979956e190480",
+      "elapsed_sec": 2409.4,
+      "delta_causal_pp": 93.33,
+      "arm2_sr_pct": 93.33,
+      "arm3_sr_pct": 0.0,
+      "median_policy_inference_hz": 177.89
+    },
+    {
+      "seed": 1,
+      "path": "/mnt/nas/zhiweiw/scratch/phase3_seeds/seed_1/closed_loop_benchmark_report.json",
+      "sha256": "9ff2fabaf9f53ef6191262a44347cd5d1c24afad80ad910f426d782a28858e34",
+      "elapsed_sec": 2409.1,
+      "delta_causal_pp": 100.0,
+      "arm2_sr_pct": 100.0,
+      "arm3_sr_pct": 0.0,
+      "median_policy_inference_hz": 173.49
+    },
+    {
+      "seed": 2,
+      "path": "/mnt/nas/zhiweiw/scratch/phase3_seeds/seed_2/closed_loop_benchmark_report.json",
+      "sha256": "eafb89bbf6099a952232636ffa9e0d3202bd92181a19269b5c89f099d68e50c8",
+      "elapsed_sec": 2436.26,
+      "delta_causal_pp": 93.33,
+      "arm2_sr_pct": 93.33,
+      "arm3_sr_pct": 0.0,
+      "median_policy_inference_hz": 175.45
+    }
+  ]
+}

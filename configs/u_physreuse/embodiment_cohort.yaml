@@ -1,0 +1,88 @@
+# U-PhysReuse Multi-Embodiment Cohort & 16-D Static Morphology Vector (mu_B) Schema
+# Aligned with SC2I existing assets + parametric MuJoCo/Blender OOD embodiments
+morphology_vector_schema_16d:
+  - total_mass_kg
+  - chassis_length_m
+  - chassis_width_m
+  - chassis_height_m
+  - ground_clearance_m
+  - contact_patch_radius_m
+  - num_ground_contacts
+  - max_linear_speed_mps
+  - max_joint_or_wheel_torque_nm
+  - nominal_ground_pressure_kpa
+  - kinematic_is_wheeled
+  - kinematic_is_tracked
+  - kinematic_is_quadruped
+  - kinematic_is_biped
+  - sensor_eye_height_m
+  - payload_capacity_ratio
+
+embodiments:
+  # --- Scouts / Experience Sources ---
+  m350_uav_scout:
+    split: scout
+    local_asset_ref: configs/robots/m350_h30t_l2.yaml
+    frozen_backbones: [convnext_s_lwir, dinov2_l_rgb]
+    mu_16d: [6.5, 0.81, 0.67, 0.43, 35.0, 0.0, 0.0, 12.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 35.0, 0.30]
+
+  go2_edu_scout:
+    split: scout
+    local_asset_ref: configs/robots/go2_edu.yaml
+    mjcf_template: go2_edu_menagerie
+    frozen_backbones: [sparse3d_lidar_mid, proprio_contact]
+    mu_16d: [15.0, 0.70, 0.31, 0.40, 0.28, 0.022, 4.0, 2.5, 23.5, 24.2, 0.0, 0.0, 1.0, 0.0, 0.35, 0.35]
+
+  # --- Offline Joint Training Cohort (3 ground families) ---
+  sc2i_agv_4wd4ws:
+    split: train
+    local_asset_ref: configs/robots/sc2i_agv_4wd4ws.yaml
+    mjcf_template: sc2i_agv_4wd4ws
+    frozen_backbones: [siglip2_mid]
+    mu_16d: [55.0, 0.85, 0.62, 0.48, 0.11, 0.10, 4.0, 2.2, 35.0, 22.5, 1.0, 0.0, 0.0, 0.0, 0.65, 0.45]
+
+  tracked_rover_light:
+    split: train
+    mjcf_template: parametric_tracked
+    frozen_backbones: [openclip_mid]
+    mu_16d: [22.0, 0.68, 0.48, 0.30, 0.12, 0.08, 6.0, 1.8, 28.0, 8.5, 0.0, 1.0, 0.0, 0.0, 0.42, 0.40]
+
+  quadruped_medium_anymalc:
+    split: train
+    mjcf_template: parametric_quadruped
+    frozen_backbones: [flint_light_rgb]
+    mu_16d: [32.0, 0.85, 0.48, 0.56, 0.40, 0.030, 4.0, 2.0, 65.0, 27.8, 0.0, 0.0, 1.0, 0.0, 0.55, 0.30]
+
+  # --- Held-Out A: In-Distribution Unseen Morphologies ---
+  quadruped_anymal_d_ood_id:
+    split: eval_id
+    mjcf_template: parametric_quadruped
+    frozen_backbones: [vit_b14_mid]
+    mu_16d: [50.0, 0.93, 0.53, 0.62, 0.46, 0.032, 4.0, 2.3, 89.0, 38.1, 0.0, 0.0, 1.0, 0.0, 0.62, 0.30]
+
+  wheeled_var_track_ood_id:
+    split: eval_id
+    mjcf_template: parametric_wheeled
+    frozen_backbones: [resnet50_mid]
+    mu_16d: [85.0, 1.05, 0.78, 0.55, 0.16, 0.14, 4.0, 2.8, 55.0, 28.0, 1.0, 0.0, 0.0, 0.0, 0.72, 0.40]
+
+  # --- Held-Out B: Combinatorial Extrapolation Unseen Morphologies ---
+  heavy_warthog_ugv_ood_extrap:
+    split: eval_extrap
+    mjcf_template: parametric_wheeled
+    frozen_backbones: [vit_b14_mid]
+    mu_16d: [280.0, 1.52, 1.38, 0.83, 0.25, 0.27, 4.0, 4.5, 180.0, 44.0, 1.0, 0.0, 0.0, 0.0, 0.95, 0.50]
+
+  heavy_b2_quadruped_ood_extrap:
+    split: eval_extrap
+    mjcf_template: parametric_quadruped
+    frozen_backbones: [resnet50_mid]
+    mu_16d: [60.0, 1.09, 0.46, 0.65, 0.50, 0.036, 4.0, 3.6, 360.0, 36.2, 0.0, 0.0, 1.0, 0.0, 0.68, 0.65]
+
+  # --- Optional Local SC2I Bipedal Stress Extension ---
+  tiangong2_pro_biped_optional:
+    split: eval_optional_biped
+    local_asset_ref: configs/robots/tiangong2_pro.yaml
+    mjcf_template: tienkung2_lite
+    frozen_backbones: [flint_light_rgb]
+    mu_16d: [55.0, 0.42, 0.50, 1.73, 0.82, 0.085, 2.0, 1.4, 150.0, 46.0, 0.0, 0.0, 0.0, 1.0, 1.65, 0.15]

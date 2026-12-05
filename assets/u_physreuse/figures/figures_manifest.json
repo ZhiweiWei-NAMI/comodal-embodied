@@ -1,0 +1,105 @@
+{
+  "reports_dir": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports",
+  "figures_dir": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures",
+  "dpi": 300,
+  "generated_count": 7,
+  "skipped_count": 0,
+  "generated": [
+    {
+      "figure": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig2_real_agtcv_multibackbone_depth_and_recal.png",
+      "source": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase1_real_agtcv_multibackbone_a100.json",
+      "backbones": [
+        "convnext_s_lwir",
+        "clip_vit_b32",
+        "dinov2_l14",
+        "dinov2_b14"
+      ],
+      "size_kb": 923.4
+    },
+    {
+      "figure": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig3_phase2_arn_ablation_a100.png",
+      "source": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase2_arn_ablation_a100.json",
+      "embodiments": [
+        "quadruped_medium_anymalc",
+        "tracked_rover_light",
+        "sc2i_agv_4wd4ws"
+      ],
+      "size_kb": 399.5
+    },
+    {
+      "figure": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig4_phase1_4trap_multibackbone_a100.png",
+      "source": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase1_real_a100_report.json",
+      "backbones": [
+        "dinov2_b14",
+        "dinov2_l14",
+        "clip_vit_b32",
+        "convnext_s_lwir"
+      ],
+      "size_kb": 429.5
+    },
+    {
+      "figure": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig5_phase2_ood_embodiments.png",
+      "source": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase2_ood_embodiment_eval.json",
+      "embodiments": [
+        "sc2i_agv_4wd4ws",
+        "quadruped_anymal_d_ood_id",
+        "heavy_warthog_ugv_ood_extrap",
+        "heavy_b2_quadruped_ood_extrap"
+      ],
+      "modes": [
+        "gated",
+        "ungated",
+        "unguided"
+      ],
+      "size_kb": 413.7
+    },
+    {
+      "figure": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig6_phase3_closed_loop_causal_griffin.png",
+      "source": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase3_multiseed_3seeds_report.json",
+      "multiseed": true,
+      "num_seeds": 3,
+      "conditions": [
+        "nominal_35m",
+        "alt_55m",
+        "drop_30pct",
+        "pose_noise_1.5m_3deg",
+        "latency_200ms"
+      ],
+      "active_arm_sr_exact": true,
+      "size_kb": 419.3
+    },
+    {
+      "figure": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig7_phase1_pareto_and_ablation.png",
+      "source": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase1_pareto_ablation_a100.json",
+      "backbones": [
+        "convnext_s_lwir",
+        "clip_vit_b32"
+      ],
+      "codecs": [
+        "pq4",
+        "pq8",
+        "pq16",
+        "int8",
+        "fp16_cont"
+      ],
+      "ablation_variants": [
+        "full_asymmetric_stopgrad_log1p",
+        "symmetric_pair_mse_ffm",
+        "no_log1p_std_ffm",
+        "shallow_0_25_pct",
+        "lfm_mid_layer",
+        "untrained_random_encoder"
+      ],
+      "size_kb": 663.1
+    },
+    {
+      "figure": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig8_phase2_joint_proprio_tradeoff.png",
+      "source": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase2_joint_proprio_ood_eval.json",
+      "ood_wm_change_pct": -16.68,
+      "ood_ode_change_pct": -8.1,
+      "joint_warthog_drift_alarm_pct": 66.67,
+      "size_kb": 534.7
+    }
+  ],
+  "skipped": []
+}

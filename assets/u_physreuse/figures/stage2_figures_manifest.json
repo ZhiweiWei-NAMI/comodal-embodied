@@ -1,0 +1,85 @@
+{
+  "node_id": "node_031_stage2_figures_tables",
+  "part": "Part 4 (Stage 2 Complete: Branch D + Branch C + Branch A + Branch B: node_017-031)",
+  "timestamp_utc": "2026-12-04T15:14:09Z",
+  "cpu_niceness": 10,
+  "elapsed_sec": 4.49,
+  "stage1_figures_preserved_untouched": true,
+  "input_provenance_sha256": {
+    "urh_gate1_theorem_verification.json": "741b489678f62d4fa15417673c6a052ffed095c84030481b5214aeada7f849ad",
+    "phase1_real_a100_report.json": "43a376a52674ea31b82e8bbcc698a08e229e2251a6eb5e1b4c6211eed1fa146f",
+    "three_domain_cka_shesha_audit.json": "a72d8b7c6e95525f91b1d3d2d7861d26a600c66b1a915adb8e6afd29e0c9bbd2",
+    "node027_tartandrive2_goose_ex_a100.json": "7dde37f9d942b0aa44d0fcb8edcccc052316af54d93098b23b8291909b062a75",
+    "real_lwir_m2p2_go_a100.json": "bbffcaa25e7a903bee77a82ac85958d63a34b39daaee32abc4345ea652036def",
+    "node017_buckingham_pi_kl_audit.json": "a445e83d552ebb564bddc0f31de331b3bf3f45e3515229012549f244e0f8d1a5",
+    "branch_a_efrls_aci_5seed_report.json": "aa46fe115d96e39878e59a33dc88c0168537a88640a5174457f0c7d58448eda5",
+    "branch_b_strong_baselines_report.json": "a8b2bdb6316210770dbd98d0740c6b89e3de4384802e34353ae14657169382cf",
+    "node023_node025_e2e_5seed_report.json": "549a8e9a0d3950fb52a3a127fd1da36700333a4d8c22cfca75564ee9b021f13e",
+    "node024_gilbert_elliott_burst_report.json": "01f65ff84061bd27cc7f6754de0a43c785b707aa269547106d1e87696d179d35"
+  },
+  "outputs": {
+    "stage2_urh_tables_md": {
+      "path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/stage2_urh_tables.md",
+      "bytes": 24382,
+      "sha256": "19b98e47bce580781598a4bfe9cf07a0a1fa6ce06fc27f827db710417fece2ca"
+    },
+    "stage2_urh_tables_json": {
+      "path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/stage2_urh_tables.json",
+      "bytes": 40033,
+      "sha256": "a4dbe714371667334f59bb8845b963839fdb360af1a0da1d7cb730e0810536bc"
+    },
+    "fig9_urh_pooling_and_three_domain_transfer": {
+      "path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig9_urh_pooling_and_three_domain_transfer.png",
+      "bytes": 1103669,
+      "size_mb": 1.0525,
+      "width_px": 5040,
+      "height_px": 2760,
+      "dpi": [
+        300.0,
+        300.0
+      ],
+      "sha256": "f8d26a76b8f8b1e3c05a69b2c6c583acc4a7a6c61e4656e9e2a381e8d2355d4c",
+      "strictly_under_1_7_mib": true
+    },
+    "fig10_real_lwir_m2p2_go_validation": {
+      "path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig10_real_lwir_m2p2_go_validation.png",
+      "bytes": 968549,
+      "size_mb": 0.9237,
+      "width_px": 5040,
+      "height_px": 2760,
+      "dpi": [
+        300.0,
+        300.0
+      ],
+      "sha256": "88842cb4d52a39d85cbf2a6722b9ff6066b00e5030e45ad7c97e795355a63644",
+      "strictly_under_1_7_mib": true
+    },
+    "fig11_branch_a_efrls_aci_5seed": {
+      "path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig11_branch_a_efrls_aci_5seed.png",
+      "bytes": 964162,
+      "size_mb": 0.9195,
+      "width_px": 5040,
+      "height_px": 2760,
+      "dpi": [
+        300.0,
+        300.0
+      ],
+      "sha256": "f14fe81947bb7a88a6fe612654092cbf2cbee6fe99b334153ef8c3fc80f94563",
+      "strictly_under_1_7_mib": true
+    },
+    "fig12_branch_b_strong_baselines_e2e_burst": {
+      "path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig12_branch_b_strong_baselines_e2e_burst.png",
+      "bytes": 1049501,
+      "size_mb": 1.0009,
+      "width_px": 5040,
+      "height_px": 2760,
+      "dpi": [
+        300.0,
+        300.0
+      ],
+      "sha256": "3dc2c9cc875554b5d45a893378147cf0b9c75a38325d172f321a4cbe75d917ee",
+      "strictly_under_1_7_mib": true
+    }
+  },
+  "deferred_stage2_figures": {}
+}

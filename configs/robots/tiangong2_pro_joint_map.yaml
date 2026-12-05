@@ -1,0 +1,53 @@
+# Verified Exact Joint Mapping: Tiangong 2.0 Lite (TienKung-Lab 20-DoF walk.pt) <-> Tiangong 2.0 Pro (30-DoF URDF)
+# Extracted directly from:
+#   - /mnt/nas/zhiweiw/envs/tienkung_lab/legged_lab/assets/tienkung2_lite/urdf/tienkung2_lite.urdf
+#   - /mnt/nas/zhiweiw/projects/embodied_sim/assets/tienkung_urdf/tiangong2pro_urdf/urdf/tiangong2.0_pro_urdf.urdf
+urdf_paths:
+  lite_baseline: "/mnt/nas/zhiweiw/envs/tienkung_lab/legged_lab/assets/tienkung2_lite/urdf/tienkung2_lite.urdf"
+  pro_body_30dof: "/mnt/nas/zhiweiw/projects/embodied_sim/assets/tienkung_urdf/tiangong2pro_urdf/urdf/tiangong2.0_pro_urdf.urdf"
+  pro_with_hands: "/mnt/nas/zhiweiw/projects/embodied_sim/assets/tienkung_urdf/tiangong2pro_urdf/urdf/tiangong2.0_pro_with_hands.urdf"
+
+shared_locomotion_20dof_exact_match:
+  # 100% 1:1 joint name identity between Lite walk policy and Tiangong 2.0 Pro URDF
+  - hip_roll_l_joint
+  - hip_pitch_l_joint
+  - hip_yaw_l_joint
+  - knee_pitch_l_joint
+  - ankle_pitch_l_joint
+  - ankle_roll_l_joint
+  - hip_roll_r_joint
+  - hip_pitch_r_joint
+  - hip_yaw_r_joint
+  - knee_pitch_r_joint
+  - ankle_pitch_r_joint
+  - ankle_roll_r_joint
+  - shoulder_pitch_l_joint
+  - shoulder_roll_l_joint
+  - shoulder_yaw_l_joint
+  - elbow_pitch_l_joint
+  - shoulder_pitch_r_joint
+  - shoulder_roll_r_joint
+  - shoulder_yaw_r_joint
+  - elbow_pitch_r_joint
+
+pro_additional_upper_body_10dof:
+  # Held at neutral PD pose during lower-body locomotion baseline; available for active gaze / manipulation
+  waist:
+    - {joint: body_yaw_joint, neutral_rad: 0.0}
+  head:
+    - {joint: head_yaw_joint, neutral_rad: 0.0}
+    - {joint: head_pitch_joint, neutral_rad: 0.0}
+    - {joint: head_roll_joint, neutral_rad: 0.0}
+  wrists_and_forearms:
+    - {joint: elbow_yaw_l_joint, neutral_rad: 0.0}
+    - {joint: wrist_pitch_l_joint, neutral_rad: 0.0}
+    - {joint: wrist_roll_l_joint, neutral_rad: 0.0}
+    - {joint: elbow_yaw_r_joint, neutral_rad: 0.0}
+    - {joint: wrist_pitch_r_joint, neutral_rad: 0.0}
+    - {joint: wrist_roll_r_joint, neutral_rad: 0.0}
+
+pro_camera_links:
+  head_rgbd_link: camera_head_link
+  chest_front_link: camera_body_front_link
+  chest_back_link: camera_body_back_link
+  imu_link: imu_link

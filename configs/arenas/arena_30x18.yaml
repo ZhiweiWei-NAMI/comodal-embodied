@@ -1,0 +1,45 @@
+# 30 x 18 m Modular General Multi-Domain Arena + Static/Dynamic Occlusions
+arena_id: general_30x18_v1
+total_size_xy_m: [30.0, 18.0]
+x_range_m: [0.0, 30.0]
+y_range_m: [-9.0, 9.0]
+modules:
+  - name: outdoor_trail_verge
+    size_xy_m: [10.0, 18.0]
+    lighting: outdoor_hdri_sun
+    aerial_visibility: full
+    allow_weather: [rain, fog, wind]
+  - name: covered_loading_transition
+    size_xy_m: [10.0, 18.0]
+    lighting: mixed_canopy_shadow
+    aerial_visibility: partial_to_ceiling_handoff
+    allow_weather: [fog, wind_leeward]
+  - name: indoor_service_bay
+    size_xy_m: [10.0, 18.0]
+    lighting: indoor_industrial_led
+    aerial_visibility: fixed_overhead_camera
+    allow_weather: []
+module_permutation_enabled: true
+route_rotation_deg_choices: [0, 90, 180, 270]
+per_module_topology:
+  lane_width_m: 2.0
+  direct_lane_y_m: 0.0
+  bypass_extra_length_m: 3.21
+  query_patch_size_m: [2.0, 2.0]
+  probe_patch_size_m: [2.0, 2.0]
+  probe_lateral_offset_m: -3.0
+  intervening_strip_width_m: 1.0
+  blocker_reserve_offset_x_m: 2.0
+occlusions:
+  static_nlos:
+    enabled: true
+    l_corner_wall_height_m: 2.1
+    cargo_pallet_stack_height_m: [1.8, 2.2]
+    hedge_barrier_height_m: 1.9
+    micro_crest_height_m: 0.35
+  dynamic_cross_traffic:
+    enabled: true
+    actors: [non_cooperative_tugger_cart, crossing_pedestrian]
+    speed_range_mps: [0.8, 1.8]
+    crossing_period_s: [4.0, 8.0]
+    target_ground_sector_occlusion_ratio: [0.35, 0.70]

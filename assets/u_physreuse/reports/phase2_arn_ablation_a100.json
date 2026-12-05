@@ -1,0 +1,917 @@
+{
+  "experiment": "phase2_ucwm_cfm_arn_ablation_a100",
+  "colab_session": "u_physreuse_a100_b2",
+  "gpu": "NVIDIA A100-SXM4-40GB",
+  "dataset_npz": "/mnt/nas/zhiweiw/scratch/colab_staging/phase2_u_physreuse_a100_b2/phase2_train_dataset.npz",
+  "store_npz": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/experience_store.npz",
+  "num_samples": 3456,
+  "num_episodes": 36,
+  "epochs": 150,
+  "batch_size": 128,
+  "lr": 0.003,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "total_elapsed_sec": 1321.04,
+  "summary": {
+    "with_arn": {
+      "num_seeds": 3,
+      "final_total_loss_mean": 0.041507,
+      "final_total_loss_std": 0.001038,
+      "final_wm_loss_mean": 0.032673,
+      "final_wm_loss_std": 0.001068,
+      "final_cfm_loss_mean": 0.008834,
+      "final_cfm_loss_std": 0.000358,
+      "adv_weight_ratio_mean": 1.0194,
+      "cfm_loss_ratio_mean": 1.6522,
+      "wm_loss_ratio_mean": 2.5174,
+      "per_embodiment": {
+        "sc2i_agv_4wd4ws": {
+          "wm_loss_mean": 0.01961,
+          "wm_loss_std": 0.000697,
+          "cfm_loss_mean": 0.009826,
+          "cfm_loss_std": 0.002141,
+          "adv_weight_mean": 0.967,
+          "adv_weight_std": 0.0929
+        },
+        "tracked_rover_light": {
+          "wm_loss_mean": 0.049188,
+          "wm_loss_std": 0.003994,
+          "cfm_loss_mean": 0.009347,
+          "cfm_loss_std": 0.000952,
+          "adv_weight_mean": 0.9777,
+          "adv_weight_std": 0.0744
+        },
+        "quadruped_medium_anymalc": {
+          "wm_loss_mean": 0.028508,
+          "wm_loss_std": 0.000556,
+          "cfm_loss_mean": 0.006474,
+          "cfm_loss_std": 0.000568,
+          "adv_weight_mean": 0.959,
+          "adv_weight_std": 0.0797
+        }
+      }
+    },
+    "without_arn": {
+      "num_seeds": 3,
+      "final_total_loss_mean": 0.039737,
+      "final_total_loss_std": 3.7e-05,
+      "final_wm_loss_mean": 0.031598,
+      "final_wm_loss_std": 0.000316,
+      "final_cfm_loss_mean": 0.008139,
+      "final_cfm_loss_std": 0.000303,
+      "adv_weight_ratio_mean": 1.3603,
+      "cfm_loss_ratio_mean": 1.4857,
+      "wm_loss_ratio_mean": 2.4806,
+      "per_embodiment": {
+        "sc2i_agv_4wd4ws": {
+          "wm_loss_mean": 0.018693,
+          "wm_loss_std": 0.000381,
+          "cfm_loss_mean": 0.012976,
+          "cfm_loss_std": 0.002267,
+          "adv_weight_mean": 1.5849,
+          "adv_weight_std": 1.0363
+        },
+        "tracked_rover_light": {
+          "wm_loss_mean": 0.046371,
+          "wm_loss_std": 0.001304,
+          "cfm_loss_mean": 0.010794,
+          "cfm_loss_std": 0.001373,
+          "adv_weight_mean": 2.0278,
+          "adv_weight_std": 0.7405
+        },
+        "quadruped_medium_anymalc": {
+          "wm_loss_mean": 0.028827,
+          "wm_loss_std": 0.000484,
+          "cfm_loss_mean": 0.009262,
+          "cfm_loss_std": 0.000436,
+          "adv_weight_mean": 1.4907,
+          "adv_weight_std": 0.9919
+        }
+      }
+    }
+  },
+  "runs": {
+    "arn_seed0": {
+      "status": "OK",
+      "mode": "colab_a100:u_physreuse_a100_b2",
+      "arn_enabled": true,
+      "nice": 10,
+      "elapsed_sec": 217.83,
+      "dataset_meta": {
+        "num_samples": 3456,
+        "num_episodes": 36,
+        "train_embodiments": [
+          "sc2i_agv_4wd4ws",
+          "tracked_rover_light",
+          "quadruped_medium_anymalc"
+        ],
+        "heldout_embodiments": [
+          "quadruped_anymal_d_ood_id",
+          "wheeled_var_track_ood_id",
+          "heavy_warthog_ugv_ood_extrap",
+          "heavy_b2_quadruped_ood_extrap",
+          "tiangong2_pro_biped_optional"
+        ],
+        "per_embodiment_samples": {
+          "sc2i_agv_4wd4ws": 1152,
+          "tracked_rover_light": 1152,
+          "quadruped_medium_anymalc": 1152
+        },
+        "store_records": 4032,
+        "store_footprint_mb": {
+          "record_bytes": 296,
+          "long_term_mb": 14.11,
+          "episodic_mb": 1.41,
+          "long_term_bytes": 14800000,
+          "episodic_bytes": 1480000,
+          "records_total_bytes": 16280000,
+          "records_total_mb": 15.53,
+          "lt_cache_bytes": 1548288,
+          "ep_cache_bytes": 0,
+          "cache_bytes": 1548288,
+          "cache_mb": 1.48,
+          "total_resident_bytes": 17828288,
+          "total_resident_mb": 17.0
+        },
+        "reused_dataset_npz": "/mnt/nas/zhiweiw/scratch/colab_staging/phase2_u_physreuse_a100_b2/phase2_train_dataset.npz",
+        "reused_store_npz": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/experience_store.npz"
+      },
+      "loss_initial_to_final": [
+        32.379953,
+        0.042843
+      ],
+      "wm_loss_initial_to_final": [
+        31.711446,
+        0.034178
+      ],
+      "cfm_loss_initial_to_final": [
+        0.668508,
+        0.008664
+      ],
+      "arn_summary": {
+        "quadruped_medium_anymalc": {
+          "p05": -24.2421,
+          "p50": 1.7154,
+          "p95": 3.4862,
+          "span": 27.7284
+        },
+        "sc2i_agv_4wd4ws": {
+          "p05": -71.8938,
+          "p50": 9.2143,
+          "p95": 26.7922,
+          "span": 98.686
+        },
+        "tracked_rover_light": {
+          "p05": -52.5864,
+          "p50": 2.9043,
+          "p95": 4.2411,
+          "span": 56.8275
+        }
+      },
+      "per_embodiment_metrics": {
+        "sc2i_agv_4wd4ws": {
+          "num_samples": 1152,
+          "adv_weight_mean": 0.967012,
+          "adv_weight_std": 0.092865,
+          "wm_loss": 0.018705,
+          "wm_state_mse": 0.007555,
+          "wm_slip_mse": 0.00077,
+          "wm_fail_mse": 0.001235,
+          "wm_energy_mse": 0.182895,
+          "cfm_loss": 0.006962,
+          "total_loss": 0.025667
+        },
+        "tracked_rover_light": {
+          "num_samples": 1152,
+          "adv_weight_mean": 0.977672,
+          "adv_weight_std": 0.07436,
+          "wm_loss": 0.054654,
+          "wm_state_mse": 0.012671,
+          "wm_slip_mse": 0.001761,
+          "wm_fail_mse": 0.001128,
+          "wm_energy_mse": 0.781874,
+          "cfm_loss": 0.009513,
+          "total_loss": 0.064167
+        },
+        "quadruped_medium_anymalc": {
+          "num_samples": 1152,
+          "adv_weight_mean": 0.959035,
+          "adv_weight_std": 0.07966,
+          "wm_loss": 0.028127,
+          "wm_state_mse": 0.009641,
+          "wm_slip_mse": 0.000315,
+          "wm_fail_mse": 0.000189,
+          "wm_energy_mse": 0.359651,
+          "cfm_loss": 0.006358,
+          "total_loss": 0.034486
+        }
+      },
+      "balance_metrics": {
+        "adv_weight_ratio_max_to_min": 1.0194,
+        "cfm_loss_ratio_max_to_min": 1.4962,
+        "wm_loss_ratio_max_to_min": 2.9219
+      },
+      "guided_check": {
+        "actions_shape": [
+          2,
+          16,
+          6
+        ],
+        "lambda_gate": [
+          0.4182,
+          0.0
+        ],
+        "control_hz": 15.29,
+        "reloaded_store_records": 4032,
+        "reloaded_arn_embodiments": [
+          "quadruped_medium_anymalc",
+          "sc2i_agv_4wd4ws",
+          "tracked_rover_light"
+        ],
+        "decoded_cmd_sample": [
+          1.3628,
+          -0.5112
+        ]
+      },
+      "artifacts": {
+        "checkpoint": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed0/ucwm_cfm_checkpoint.pt",
+        "experience_store": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed0/experience_store.npz",
+        "training_curves": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed0/training_curves.json"
+      }
+    },
+    "arn_seed1": {
+      "status": "OK",
+      "mode": "colab_a100:u_physreuse_a100_b2",
+      "arn_enabled": true,
+      "nice": 10,
+      "elapsed_sec": 216.78,
+      "dataset_meta": {
+        "num_samples": 3456,
+        "num_episodes": 36,
+        "train_embodiments": [
+          "sc2i_agv_4wd4ws",
+          "tracked_rover_light",
+          "quadruped_medium_anymalc"
+        ],
+        "heldout_embodiments": [
+          "quadruped_anymal_d_ood_id",
+          "wheeled_var_track_ood_id",
+          "heavy_warthog_ugv_ood_extrap",
+          "heavy_b2_quadruped_ood_extrap",
+          "tiangong2_pro_biped_optional"
+        ],
+        "per_embodiment_samples": {
+          "sc2i_agv_4wd4ws": 1152,
+          "tracked_rover_light": 1152,
+          "quadruped_medium_anymalc": 1152
+        },
+        "store_records": 4032,
+        "store_footprint_mb": {
+          "record_bytes": 296,
+          "long_term_mb": 14.11,
+          "episodic_mb": 1.41,
+          "long_term_bytes": 14800000,
+          "episodic_bytes": 1480000,
+          "records_total_bytes": 16280000,
+          "records_total_mb": 15.53,
+          "lt_cache_bytes": 1548288,
+          "ep_cache_bytes": 0,
+          "cache_bytes": 1548288,
+          "cache_mb": 1.48,
+          "total_resident_bytes": 17828288,
+          "total_resident_mb": 17.0
+        },
+        "reused_dataset_npz": "/mnt/nas/zhiweiw/scratch/colab_staging/phase2_u_physreuse_a100_b2/phase2_train_dataset.npz",
+        "reused_store_npz": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/experience_store.npz"
+      },
+      "loss_initial_to_final": [
+        32.406468,
+        0.041366
+      ],
+      "wm_loss_initial_to_final": [
+        31.826194,
+        0.032034
+      ],
+      "cfm_loss_initial_to_final": [
+        0.580273,
+        0.009332
+      ],
+      "arn_summary": {
+        "quadruped_medium_anymalc": {
+          "p05": -24.2421,
+          "p50": 1.7154,
+          "p95": 3.4862,
+          "span": 27.7284
+        },
+        "sc2i_agv_4wd4ws": {
+          "p05": -71.8938,
+          "p50": 9.2143,
+          "p95": 26.7922,
+          "span": 98.686
+        },
+        "tracked_rover_light": {
+          "p05": -52.5864,
+          "p50": 2.9043,
+          "p95": 4.2411,
+          "span": 56.8275
+        }
+      },
+      "per_embodiment_metrics": {
+        "sc2i_agv_4wd4ws": {
+          "num_samples": 1152,
+          "adv_weight_mean": 0.967012,
+          "adv_weight_std": 0.092865,
+          "wm_loss": 0.020402,
+          "wm_state_mse": 0.008042,
+          "wm_slip_mse": 0.000841,
+          "wm_fail_mse": 0.001281,
+          "wm_energy_mse": 0.204767,
+          "cfm_loss": 0.012107,
+          "total_loss": 0.03251
+        },
+        "tracked_rover_light": {
+          "num_samples": 1152,
+          "adv_weight_mean": 0.977672,
+          "adv_weight_std": 0.07436,
+          "wm_loss": 0.047686,
+          "wm_state_mse": 0.012486,
+          "wm_slip_mse": 0.001864,
+          "wm_fail_mse": 0.000905,
+          "wm_energy_mse": 0.64861,
+          "cfm_loss": 0.008107,
+          "total_loss": 0.055792
+        },
+        "quadruped_medium_anymalc": {
+          "num_samples": 1152,
+          "adv_weight_mean": 0.959035,
+          "adv_weight_std": 0.07966,
+          "wm_loss": 0.028102,
+          "wm_state_mse": 0.0096,
+          "wm_slip_mse": 0.000551,
+          "wm_fail_mse": 0.000879,
+          "wm_energy_mse": 0.341427,
+          "cfm_loss": 0.00722,
+          "total_loss": 0.035322
+        }
+      },
+      "balance_metrics": {
+        "adv_weight_ratio_max_to_min": 1.0194,
+        "cfm_loss_ratio_max_to_min": 1.6769,
+        "wm_loss_ratio_max_to_min": 2.3373
+      },
+      "guided_check": {
+        "actions_shape": [
+          2,
+          16,
+          6
+        ],
+        "lambda_gate": [
+          0.4182,
+          0.0
+        ],
+        "control_hz": 24.89,
+        "reloaded_store_records": 4032,
+        "reloaded_arn_embodiments": [
+          "quadruped_medium_anymalc",
+          "sc2i_agv_4wd4ws",
+          "tracked_rover_light"
+        ],
+        "decoded_cmd_sample": [
+          1.285,
+          -0.3918
+        ]
+      },
+      "artifacts": {
+        "checkpoint": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed1/ucwm_cfm_checkpoint.pt",
+        "experience_store": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed1/experience_store.npz",
+        "training_curves": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed1/training_curves.json"
+      }
+    },
+    "arn_seed2": {
+      "status": "OK",
+      "mode": "colab_a100:u_physreuse_a100_b2",
+      "arn_enabled": true,
+      "nice": 10,
+      "elapsed_sec": 219.36,
+      "dataset_meta": {
+        "num_samples": 3456,
+        "num_episodes": 36,
+        "train_embodiments": [
+          "sc2i_agv_4wd4ws",
+          "tracked_rover_light",
+          "quadruped_medium_anymalc"
+        ],
+        "heldout_embodiments": [
+          "quadruped_anymal_d_ood_id",
+          "wheeled_var_track_ood_id",
+          "heavy_warthog_ugv_ood_extrap",
+          "heavy_b2_quadruped_ood_extrap",
+          "tiangong2_pro_biped_optional"
+        ],
+        "per_embodiment_samples": {
+          "sc2i_agv_4wd4ws": 1152,
+          "tracked_rover_light": 1152,
+          "quadruped_medium_anymalc": 1152
+        },
+        "store_records": 4032,
+        "store_footprint_mb": {
+          "record_bytes": 296,
+          "long_term_mb": 14.11,
+          "episodic_mb": 1.41,
+          "long_term_bytes": 14800000,
+          "episodic_bytes": 1480000,
+          "records_total_bytes": 16280000,
+          "records_total_mb": 15.53,
+          "lt_cache_bytes": 1548288,
+          "ep_cache_bytes": 0,
+          "cache_bytes": 1548288,
+          "cache_mb": 1.48,
+          "total_resident_bytes": 17828288,
+          "total_resident_mb": 17.0
+        },
+        "reused_dataset_npz": "/mnt/nas/zhiweiw/scratch/colab_staging/phase2_u_physreuse_a100_b2/phase2_train_dataset.npz",
+        "reused_store_npz": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/experience_store.npz"
+      },
+      "loss_initial_to_final": [
+        32.560113,
+        0.040313
+      ],
+      "wm_loss_initial_to_final": [
+        31.968559,
+        0.031806
+      ],
+      "cfm_loss_initial_to_final": [
+        0.591553,
+        0.008507
+      ],
+      "arn_summary": {
+        "quadruped_medium_anymalc": {
+          "p05": -24.2421,
+          "p50": 1.7154,
+          "p95": 3.4862,
+          "span": 27.7284
+        },
+        "sc2i_agv_4wd4ws": {
+          "p05": -71.8938,
+          "p50": 9.2143,
+          "p95": 26.7922,
+          "span": 98.686
+        },
+        "tracked_rover_light": {
+          "p05": -52.5864,
+          "p50": 2.9043,
+          "p95": 4.2411,
+          "span": 56.8275
+        }
+      },
+      "per_embodiment_metrics": {
+        "sc2i_agv_4wd4ws": {
+          "num_samples": 1152,
+          "adv_weight_mean": 0.967012,
+          "adv_weight_std": 0.092865,
+          "wm_loss": 0.019722,
+          "wm_state_mse": 0.007609,
+          "wm_slip_mse": 0.000924,
+          "wm_fail_mse": 0.001225,
+          "wm_energy_mse": 0.199276,
+          "cfm_loss": 0.010409,
+          "total_loss": 0.030131
+        },
+        "tracked_rover_light": {
+          "num_samples": 1152,
+          "adv_weight_mean": 0.977672,
+          "adv_weight_std": 0.07436,
+          "wm_loss": 0.045223,
+          "wm_state_mse": 0.01187,
+          "wm_slip_mse": 0.001746,
+          "wm_fail_mse": 0.000674,
+          "wm_energy_mse": 0.618653,
+          "cfm_loss": 0.010421,
+          "total_loss": 0.055644
+        },
+        "quadruped_medium_anymalc": {
+          "num_samples": 1152,
+          "adv_weight_mean": 0.959035,
+          "adv_weight_std": 0.07966,
+          "wm_loss": 0.029294,
+          "wm_state_mse": 0.009907,
+          "wm_slip_mse": 0.0003,
+          "wm_fail_mse": 0.000211,
+          "wm_energy_mse": 0.377524,
+          "cfm_loss": 0.005843,
+          "total_loss": 0.035138
+        }
+      },
+      "balance_metrics": {
+        "adv_weight_ratio_max_to_min": 1.0194,
+        "cfm_loss_ratio_max_to_min": 1.7835,
+        "wm_loss_ratio_max_to_min": 2.293
+      },
+      "guided_check": {
+        "actions_shape": [
+          2,
+          16,
+          6
+        ],
+        "lambda_gate": [
+          0.4182,
+          0.0
+        ],
+        "control_hz": 24.83,
+        "reloaded_store_records": 4032,
+        "reloaded_arn_embodiments": [
+          "quadruped_medium_anymalc",
+          "sc2i_agv_4wd4ws",
+          "tracked_rover_light"
+        ],
+        "decoded_cmd_sample": [
+          1.0826,
+          -1.25
+        ]
+      },
+      "artifacts": {
+        "checkpoint": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed2/ucwm_cfm_checkpoint.pt",
+        "experience_store": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed2/experience_store.npz",
+        "training_curves": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/arn_seed2/training_curves.json"
+      }
+    },
+    "no_arn_seed0": {
+      "status": "OK",
+      "mode": "colab_a100:u_physreuse_a100_b2",
+      "arn_enabled": false,
+      "nice": 10,
+      "elapsed_sec": 220.48,
+      "dataset_meta": {
+        "num_samples": 3456,
+        "num_episodes": 36,
+        "train_embodiments": [
+          "sc2i_agv_4wd4ws",
+          "tracked_rover_light",
+          "quadruped_medium_anymalc"
+        ],
+        "heldout_embodiments": [
+          "quadruped_anymal_d_ood_id",
+          "wheeled_var_track_ood_id",
+          "heavy_warthog_ugv_ood_extrap",
+          "heavy_b2_quadruped_ood_extrap",
+          "tiangong2_pro_biped_optional"
+        ],
+        "per_embodiment_samples": {
+          "sc2i_agv_4wd4ws": 1152,
+          "tracked_rover_light": 1152,
+          "quadruped_medium_anymalc": 1152
+        },
+        "store_records": 4032,
+        "store_footprint_mb": {
+          "record_bytes": 296,
+          "long_term_mb": 14.11,
+          "episodic_mb": 1.41,
+          "long_term_bytes": 14800000,
+          "episodic_bytes": 1480000,
+          "records_total_bytes": 16280000,
+          "records_total_mb": 15.53,
+          "lt_cache_bytes": 1548288,
+          "ep_cache_bytes": 0,
+          "cache_bytes": 1548288,
+          "cache_mb": 1.48,
+          "total_resident_bytes": 17828288,
+          "total_resident_mb": 17.0
+        },
+        "reused_dataset_npz": "/mnt/nas/zhiweiw/scratch/colab_staging/phase2_u_physreuse_a100_b2/phase2_train_dataset.npz",
+        "reused_store_npz": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/experience_store.npz"
+      },
+      "loss_initial_to_final": [
+        32.362558,
+        0.039691
+      ],
+      "wm_loss_initial_to_final": [
+        31.711096,
+        0.031249
+      ],
+      "cfm_loss_initial_to_final": [
+        0.651462,
+        0.008442
+      ],
+      "arn_summary": {},
+      "per_embodiment_metrics": {
+        "sc2i_agv_4wd4ws": {
+          "num_samples": 1152,
+          "adv_weight_mean": 1.584859,
+          "adv_weight_std": 1.036294,
+          "wm_loss": 0.018209,
+          "wm_state_mse": 0.007665,
+          "wm_slip_mse": 0.000767,
+          "wm_fail_mse": 0.00125,
+          "wm_energy_mse": 0.170541,
+          "cfm_loss": 0.009786,
+          "total_loss": 0.027995
+        },
+        "tracked_rover_light": {
+          "num_samples": 1152,
+          "adv_weight_mean": 2.027776,
+          "adv_weight_std": 0.740546,
+          "wm_loss": 0.045448,
+          "wm_state_mse": 0.01201,
+          "wm_slip_mse": 0.001817,
+          "wm_fail_mse": 0.000845,
+          "wm_energy_mse": 0.615526,
+          "cfm_loss": 0.010929,
+          "total_loss": 0.056376
+        },
+        "quadruped_medium_anymalc": {
+          "num_samples": 1152,
+          "adv_weight_mean": 1.49067,
+          "adv_weight_std": 0.991947,
+          "wm_loss": 0.028529,
+          "wm_state_mse": 0.009267,
+          "wm_slip_mse": 0.000468,
+          "wm_fail_mse": 0.00025,
+          "wm_energy_mse": 0.37086,
+          "cfm_loss": 0.008931,
+          "total_loss": 0.03746
+        }
+      },
+      "balance_metrics": {
+        "adv_weight_ratio_max_to_min": 1.3603,
+        "cfm_loss_ratio_max_to_min": 1.2237,
+        "wm_loss_ratio_max_to_min": 2.4959
+      },
+      "guided_check": {
+        "actions_shape": [
+          2,
+          16,
+          6
+        ],
+        "lambda_gate": [
+          0.4182,
+          0.0
+        ],
+        "control_hz": 25.18,
+        "reloaded_store_records": 4032,
+        "reloaded_arn_embodiments": [],
+        "decoded_cmd_sample": [
+          1.4322,
+          -0.5502
+        ]
+      },
+      "artifacts": {
+        "checkpoint": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed0/ucwm_cfm_checkpoint.pt",
+        "experience_store": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed0/experience_store.npz",
+        "training_curves": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed0/training_curves.json"
+      }
+    },
+    "no_arn_seed1": {
+      "status": "OK",
+      "mode": "colab_a100:u_physreuse_a100_b2",
+      "arn_enabled": false,
+      "nice": 10,
+      "elapsed_sec": 218.62,
+      "dataset_meta": {
+        "num_samples": 3456,
+        "num_episodes": 36,
+        "train_embodiments": [
+          "sc2i_agv_4wd4ws",
+          "tracked_rover_light",
+          "quadruped_medium_anymalc"
+        ],
+        "heldout_embodiments": [
+          "quadruped_anymal_d_ood_id",
+          "wheeled_var_track_ood_id",
+          "heavy_warthog_ugv_ood_extrap",
+          "heavy_b2_quadruped_ood_extrap",
+          "tiangong2_pro_biped_optional"
+        ],
+        "per_embodiment_samples": {
+          "sc2i_agv_4wd4ws": 1152,
+          "tracked_rover_light": 1152,
+          "quadruped_medium_anymalc": 1152
+        },
+        "store_records": 4032,
+        "store_footprint_mb": {
+          "record_bytes": 296,
+          "long_term_mb": 14.11,
+          "episodic_mb": 1.41,
+          "long_term_bytes": 14800000,
+          "episodic_bytes": 1480000,
+          "records_total_bytes": 16280000,
+          "records_total_mb": 15.53,
+          "lt_cache_bytes": 1548288,
+          "ep_cache_bytes": 0,
+          "cache_bytes": 1548288,
+          "cache_mb": 1.48,
+          "total_resident_bytes": 17828288,
+          "total_resident_mb": 17.0
+        },
+        "reused_dataset_npz": "/mnt/nas/zhiweiw/scratch/colab_staging/phase2_u_physreuse_a100_b2/phase2_train_dataset.npz",
+        "reused_store_npz": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/experience_store.npz"
+      },
+      "loss_initial_to_final": [
+        32.396277,
+        0.039781
+      ],
+      "wm_loss_initial_to_final": [
+        31.82647,
+        0.031532
+      ],
+      "cfm_loss_initial_to_final": [
+        0.569807,
+        0.008249
+      ],
+      "arn_summary": {},
+      "per_embodiment_metrics": {
+        "sc2i_agv_4wd4ws": {
+          "num_samples": 1152,
+          "adv_weight_mean": 1.584859,
+          "adv_weight_std": 1.036294,
+          "wm_loss": 0.01873,
+          "wm_state_mse": 0.007641,
+          "wm_slip_mse": 0.000664,
+          "wm_fail_mse": 0.001229,
+          "wm_energy_mse": 0.183888,
+          "cfm_loss": 0.014851,
+          "total_loss": 0.033581
+        },
+        "tracked_rover_light": {
+          "num_samples": 1152,
+          "adv_weight_mean": 2.027776,
+          "adv_weight_std": 0.740546,
+          "wm_loss": 0.045451,
+          "wm_state_mse": 0.01335,
+          "wm_slip_mse": 0.00182,
+          "wm_fail_mse": 0.000649,
+          "wm_energy_mse": 0.59264,
+          "cfm_loss": 0.009049,
+          "total_loss": 0.0545
+        },
+        "quadruped_medium_anymalc": {
+          "num_samples": 1152,
+          "adv_weight_mean": 1.49067,
+          "adv_weight_std": 0.991947,
+          "wm_loss": 0.02951,
+          "wm_state_mse": 0.010673,
+          "wm_slip_mse": 0.000442,
+          "wm_fail_mse": 0.000155,
+          "wm_energy_mse": 0.364805,
+          "cfm_loss": 0.009878,
+          "total_loss": 0.039388
+        }
+      },
+      "balance_metrics": {
+        "adv_weight_ratio_max_to_min": 1.3603,
+        "cfm_loss_ratio_max_to_min": 1.6412,
+        "wm_loss_ratio_max_to_min": 2.4266
+      },
+      "guided_check": {
+        "actions_shape": [
+          2,
+          16,
+          6
+        ],
+        "lambda_gate": [
+          0.4182,
+          0.0
+        ],
+        "control_hz": 25.04,
+        "reloaded_store_records": 4032,
+        "reloaded_arn_embodiments": [],
+        "decoded_cmd_sample": [
+          1.2955,
+          -0.2979
+        ]
+      },
+      "artifacts": {
+        "checkpoint": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed1/ucwm_cfm_checkpoint.pt",
+        "experience_store": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed1/experience_store.npz",
+        "training_curves": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed1/training_curves.json"
+      }
+    },
+    "no_arn_seed2": {
+      "status": "OK",
+      "mode": "colab_a100:u_physreuse_a100_b2",
+      "arn_enabled": false,
+      "nice": 10,
+      "elapsed_sec": 216.17,
+      "dataset_meta": {
+        "num_samples": 3456,
+        "num_episodes": 36,
+        "train_embodiments": [
+          "sc2i_agv_4wd4ws",
+          "tracked_rover_light",
+          "quadruped_medium_anymalc"
+        ],
+        "heldout_embodiments": [
+          "quadruped_anymal_d_ood_id",
+          "wheeled_var_track_ood_id",
+          "heavy_warthog_ugv_ood_extrap",
+          "heavy_b2_quadruped_ood_extrap",
+          "tiangong2_pro_biped_optional"
+        ],
+        "per_embodiment_samples": {
+          "sc2i_agv_4wd4ws": 1152,
+          "tracked_rover_light": 1152,
+          "quadruped_medium_anymalc": 1152
+        },
+        "store_records": 4032,
+        "store_footprint_mb": {
+          "record_bytes": 296,
+          "long_term_mb": 14.11,
+          "episodic_mb": 1.41,
+          "long_term_bytes": 14800000,
+          "episodic_bytes": 1480000,
+          "records_total_bytes": 16280000,
+          "records_total_mb": 15.53,
+          "lt_cache_bytes": 1548288,
+          "ep_cache_bytes": 0,
+          "cache_bytes": 1548288,
+          "cache_mb": 1.48,
+          "total_resident_bytes": 17828288,
+          "total_resident_mb": 17.0
+        },
+        "reused_dataset_npz": "/mnt/nas/zhiweiw/scratch/colab_staging/phase2_u_physreuse_a100_b2/phase2_train_dataset.npz",
+        "reused_store_npz": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ucwm_cfm/experience_store.npz"
+      },
+      "loss_initial_to_final": [
+        32.555571,
+        0.039739
+      ],
+      "wm_loss_initial_to_final": [
+        31.969396,
+        0.032014
+      ],
+      "cfm_loss_initial_to_final": [
+        0.586175,
+        0.007725
+      ],
+      "arn_summary": {},
+      "per_embodiment_metrics": {
+        "sc2i_agv_4wd4ws": {
+          "num_samples": 1152,
+          "adv_weight_mean": 1.584859,
+          "adv_weight_std": 1.036294,
+          "wm_loss": 0.019139,
+          "wm_state_mse": 0.007798,
+          "wm_slip_mse": 0.000872,
+          "wm_fail_mse": 0.00131,
+          "wm_energy_mse": 0.183181,
+          "cfm_loss": 0.014291,
+          "total_loss": 0.03343
+        },
+        "tracked_rover_light": {
+          "num_samples": 1152,
+          "adv_weight_mean": 2.027776,
+          "adv_weight_std": 0.740546,
+          "wm_loss": 0.048215,
+          "wm_state_mse": 0.012581,
+          "wm_slip_mse": 0.001968,
+          "wm_fail_mse": 0.000697,
+          "wm_energy_mse": 0.659372,
+          "cfm_loss": 0.012404,
+          "total_loss": 0.060619
+        },
+        "quadruped_medium_anymalc": {
+          "num_samples": 1152,
+          "adv_weight_mean": 1.49067,
+          "adv_weight_std": 0.991947,
+          "wm_loss": 0.028443,
+          "wm_state_mse": 0.010273,
+          "wm_slip_mse": 0.000477,
+          "wm_fail_mse": 0.000201,
+          "wm_energy_mse": 0.349856,
+          "cfm_loss": 0.008976,
+          "total_loss": 0.037419
+        }
+      },
+      "balance_metrics": {
+        "adv_weight_ratio_max_to_min": 1.3603,
+        "cfm_loss_ratio_max_to_min": 1.5921,
+        "wm_loss_ratio_max_to_min": 2.5192
+      },
+      "guided_check": {
+        "actions_shape": [
+          2,
+          16,
+          6
+        ],
+        "lambda_gate": [
+          0.4182,
+          0.0
+        ],
+        "control_hz": 25.15,
+        "reloaded_store_records": 4032,
+        "reloaded_arn_embodiments": [],
+        "decoded_cmd_sample": [
+          1.2524,
+          -1.25
+        ]
+      },
+      "artifacts": {
+        "checkpoint": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed2/ucwm_cfm_checkpoint.pt",
+        "experience_store": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed2/experience_store.npz",
+        "training_curves": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/checkpoints/phase2_ablations/no_arn_seed2/training_curves.json"
+      }
+    }
+  }
+}

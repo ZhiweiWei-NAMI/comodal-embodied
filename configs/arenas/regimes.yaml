@@ -1,0 +1,43 @@
+# Three Physical Regimes + Spatial Causal Support Protocol
+regime_1_surface_friction:
+  sliding_mu_levels: [0.25, 0.50, 0.80]
+  restitution: 0.0
+  visual_mdl_skins: [dry_matte_asphalt, wet_glossy_slate, dry_concrete, wet_permeable_asphalt]
+  orthogonal_skin_x_mu: true
+  rain_metameric_pair:
+    permeable_wet_asphalt_mu: 0.65
+    slick_puddle_oil_slate_mu: 0.18
+  spatial_causal_matrix:
+    train_p_shared_given_continuous: 0.8
+    train_p_shared_given_seam: 0.2
+    heldout_p_shared_uninformative: 0.5
+    analytic_bayes_refs: {continuous: 0.90, seam: 0.60, uninformative: 0.75, known_independent: 0.50}
+
+regime_2_deformable_sinkage:
+  chrono_scm_patch:
+    size_xy_m: [4.0, 4.0]
+    grid_resolution_m: 0.05
+    go2_paw_refined_grid_m: 0.025
+    retain_permanent_rut: true
+    surrogate_table_dir: "/mnt/nas/zhiweiw/projects/embodied_sim/assets/chrono_tables"
+    force_application_api: "set_external_force_and_torque"
+    suppress_rigid_contact_reaction: true
+    soil_profiles: [compact_dry_loam, loose_dry_sand, wet_soft_mud_sand]
+  cross_engine_calibration_panel:
+    plate_size_xy_m: [0.25, 0.25]
+    array_size_xy_m: [2.0, 2.0]
+    plate_mass_kg: 2.0
+    stiffness_n_per_m: 80000.0
+    max_travel_m: 0.020
+    static_400n_deflection_m: 0.005
+    damping_classes_ns_per_m: {class_A_fast_40ms: 3200.0, class_B_slow_160ms: 12800.0}
+    matched_mu: 0.60
+
+regime_3_variable_resistance_obstacle:
+  object_type: tracked_ballasted_sliding_tote
+  mass_levels_kg: [3.0, 8.0, 15.0]
+  lateral_com_offset_m: [0.0, -0.05, 0.05]
+  base_friction_levels: [0.25, 0.65]
+  recompute_inertia_per_ballast: true
+  recipient_starts_from_post_nudge_pose: true
+  expose_post_nudge_displacement_to_visual_baselines: true

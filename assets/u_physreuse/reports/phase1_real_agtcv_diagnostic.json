@@ -1,0 +1,449 @@
+{
+  "benchmark": "Phase 1 Real-World Field Diagnostic (AGT-CV / GA3T 2-Site 8.2 km Disjoint)",
+  "provenance": "real_world_field_agt_cv_drexel_20260318_20260320",
+  "is_synthetic": false,
+  "independent_sensor_observations": true,
+  "device": "cpu",
+  "effective_nice": 10,
+  "elapsed_seconds": 47.02,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 80,
+  "uav_forward_lookahead_m": 3.5,
+  "fov_parity": {
+    "crop_hw": [
+      96,
+      96
+    ],
+    "patch_extract_hw": [
+      96,
+      96
+    ],
+    "uav_raw_window_hw": [
+      224,
+      224
+    ],
+    "ugv_raw_window_hw": [
+      224,
+      224
+    ]
+  },
+  "dataset_audit": {
+    "ga3t_root": "/mnt/nas/zhiweiw/data/public/ga3t",
+    "train_site": "agt_cv_site1_wissahickon",
+    "eval_site": "agt_cv_site2_fairmount",
+    "train_pairs": 24,
+    "eval_pairs": 26,
+    "train_slip_valid": 23,
+    "eval_slip_valid": 26,
+    "train_only_slip_hazard_threshold": 0.46,
+    "eval_high_slip_fraction": 0.8846,
+    "train_altitude_range_m": [
+      34.53,
+      38.62
+    ],
+    "eval_altitude_range_m": [
+      16.3,
+      31.24
+    ],
+    "eval_view_angle_range_deg": [
+      89.68,
+      90.0
+    ],
+    "leakage_audit": {
+      "counts": {
+        "train": 24,
+        "eval": 26
+      },
+      "unique_groups": 2,
+      "unique_runs": 2,
+      "unique_sites": 2,
+      "unique_embodiments": null,
+      "unique_source_frames": 100,
+      "leakage_free": true
+    }
+  },
+  "bandwidth_audit": {
+    "pq8_50_regions_bytes": 1000,
+    "pq8_50_regions_kb": 1.0,
+    "pq8_50_regions_kbps_at_5hz": 40.0,
+    "pq8_64_regions_bytes": 1280,
+    "pq8_64_regions_kb": 1.28,
+    "pq8_64_regions_kib": 1.25,
+    "int8_64_regions_bytes": 6784,
+    "int8_64_regions_kb": 6.78,
+    "int8_64_regions_kib": 6.62,
+    "int8_64_regions_kbps_at_5hz": 271.4,
+    "int8_reconstruction_mae": 0.0039221420884132385,
+    "pq8_actual_packet_bytes": 1000,
+    "int8_actual_packet_bytes": 6784,
+    "pq8_bit_exact_roundtrip": true,
+    "int8_wire_exact_roundtrip": true,
+    "within_target_envelope": true
+  },
+  "equal_byte_jpeg_baselines": {
+    "crops_per_frame_assumed": 16,
+    "jpeg_10kb_per_region_640b": {
+      "max_bytes_budget": 640,
+      "actual_eval_bytes_mean": 614.2,
+      "actual_eval_bytes_max": 640,
+      "roc_auc_mean": 0.7633,
+      "roc_auc_std": 0.0137,
+      "r2_mean": -1.6649,
+      "mae_mean": 0.2613
+    },
+    "jpeg_7kb_per_region_448b": {
+      "max_bytes_budget": 448,
+      "actual_eval_bytes_mean": 432.0,
+      "actual_eval_bytes_max": 448,
+      "roc_auc_mean": 0.7343,
+      "roc_auc_std": 0.0478,
+      "r2_mean": -1.349,
+      "mae_mean": 0.2445
+    },
+    "jpeg_10kb_single_crop_upper_bound": {
+      "max_bytes_budget": 10240,
+      "actual_eval_bytes_mean": 5779.1,
+      "actual_eval_bytes_max": 6607,
+      "roc_auc_mean": 0.7633,
+      "roc_auc_std": 0.0342,
+      "r2_mean": -1.4038,
+      "mae_mean": 0.2346
+    }
+  },
+  "backbones": {
+    "clip_vit_b32": {
+      "available": true,
+      "backend_source": "pure_pytorch_loaded:/mnt/nas/jmao913/EmbodiedSwarm_Research/models/openai-clip-vit-base-patch32/pytorch_model.bin",
+      "random_source": "pure_pytorch_clip_b32_untrained_seed777",
+      "depth_indices": {
+        "shallow": 2,
+        "mid": 7,
+        "final": 11
+      },
+      "depth_fractions_actual": {
+        "shallow": 0.18181818181818182,
+        "mid": 0.6363636363636364,
+        "final": 1.0
+      },
+      "feature_dim": 1536,
+      "erank_diagnostics": {
+        "shallow": {
+          "train_erank": 35.99,
+          "eval_erank": 36.91,
+          "eval_uav_erank": 18.95,
+          "eval_ugv_erank": 20.18,
+          "eval_l2_norm_mean": 3.9817
+        },
+        "mid": {
+          "train_erank": 38.8,
+          "eval_erank": 41.66,
+          "eval_uav_erank": 21.64,
+          "eval_ugv_erank": 21.56,
+          "eval_l2_norm_mean": 4.2518
+        },
+        "final": {
+          "train_erank": 39.68,
+          "eval_erank": 42.44,
+          "eval_uav_erank": 21.83,
+          "eval_ugv_erank": 22.24,
+          "eval_l2_norm_mean": 15.3332
+        },
+        "random": {
+          "train_erank": 28.31,
+          "eval_erank": 28.21,
+          "eval_uav_erank": 15.31,
+          "eval_ugv_erank": 18.08,
+          "eval_l2_norm_mean": 177.1076
+        }
+      },
+      "cross_site_slip_ridge": {
+        "shallow": {
+          "uav_rgb": {
+            "roc_auc": 0.5072,
+            "r2": -0.3857,
+            "mae": 0.2034,
+            "pearson_r": 0.114,
+            "n_eval": 26
+          },
+          "ugv_rgb": {
+            "roc_auc": 0.5797,
+            "r2": -0.2765,
+            "mae": 0.199,
+            "pearson_r": 0.1944,
+            "n_eval": 26
+          }
+        },
+        "mid": {
+          "uav_rgb": {
+            "roc_auc": 0.6812,
+            "r2": -0.7927,
+            "mae": 0.2188,
+            "pearson_r": 0.0227,
+            "n_eval": 26
+          },
+          "ugv_rgb": {
+            "roc_auc": 0.2464,
+            "r2": -0.511,
+            "mae": 0.2114,
+            "pearson_r": -0.2833,
+            "n_eval": 26
+          }
+        },
+        "final": {
+          "uav_rgb": {
+            "roc_auc": 0.5652,
+            "r2": -0.9651,
+            "mae": 0.2437,
+            "pearson_r": -0.2016,
+            "n_eval": 26
+          },
+          "ugv_rgb": {
+            "roc_auc": 0.5797,
+            "r2": -0.2673,
+            "mae": 0.1794,
+            "pearson_r": -0.0314,
+            "n_eval": 26
+          }
+        },
+        "random": {
+          "uav_rgb": {
+            "roc_auc": 0.5942,
+            "r2": -0.8044,
+            "mae": 0.2419,
+            "pearson_r": 0.0903,
+            "n_eval": 26
+          },
+          "ugv_rgb": {
+            "roc_auc": 0.2899,
+            "r2": -1.4876,
+            "mae": 0.2677,
+            "pearson_r": -0.3491,
+            "n_eval": 26
+          }
+        }
+      },
+      "cross_site_slip_neural_multiseed": {
+        "mid_ffm_pq8_uav": {
+          "roc_auc_mean": 0.6473,
+          "roc_auc_std": 0.0068,
+          "r2_mean": -1.2553,
+          "mae_mean": 0.2474
+        },
+        "mid_ffm_pq8_all": {
+          "roc_auc_mean": 0.43,
+          "roc_auc_std": 0.0299,
+          "r2_mean": -0.9746,
+          "mae_mean": 0.2297
+        },
+        "mid_ffm_cont_uav": {
+          "roc_auc_mean": 0.6377,
+          "roc_auc_std": 0.0,
+          "r2_mean": -1.354,
+          "mae_mean": 0.2546
+        },
+        "shallow_probe_uav": {
+          "roc_auc_mean": 0.4106,
+          "roc_auc_std": 0.038,
+          "r2_mean": -0.5718,
+          "mae_mean": 0.2164
+        },
+        "final_probe_uav": {
+          "roc_auc_mean": 0.4734,
+          "roc_auc_std": 0.038,
+          "r2_mean": -1.3868,
+          "mae_mean": 0.2662
+        },
+        "random_probe_uav": {
+          "roc_auc_mean": 0.4058,
+          "roc_auc_std": 0.0118,
+          "r2_mean": -1.5119,
+          "mae_mean": 0.2488
+        }
+      },
+      "crossview_retrieval_90deg": {
+        "pure_feature_only_no_anchor": {
+          "mid_ffm_pq8": {
+            "recall_at_1": 0.1026,
+            "recall_at_5": 0.2692,
+            "mrr": 0.2253
+          },
+          "mid_ffm_cont": {
+            "recall_at_1": 0.1026,
+            "recall_at_5": 0.2821,
+            "mrr": 0.2095
+          },
+          "raw_mid_cosine": {
+            "recall_at_1": 0.0769,
+            "recall_at_5": 0.3462,
+            "mrr": 0.2071
+          },
+          "raw_shallow_cosine": {
+            "recall_at_1": 0.1154,
+            "recall_at_5": 0.3846,
+            "mrr": 0.2751
+          },
+          "raw_final_cosine": {
+            "recall_at_1": 0.0385,
+            "recall_at_5": 0.1154,
+            "mrr": 0.1364
+          },
+          "raw_random_cosine": {
+            "recall_at_1": 0.0,
+            "recall_at_5": 0.2308,
+            "mrr": 0.1159
+          }
+        },
+        "indep_uav_gps_anchored_retrieval": {
+          "uav_vs_ugv_gps_sep_m": {
+            "min": 1.57,
+            "median": 6.29,
+            "max": 55.34
+          },
+          "anchor_only": {
+            "recall_at_1": 0.5385,
+            "recall_at_5": 0.8846,
+            "mrr": 0.7006
+          },
+          "mid_ffm_pq8_anchored": {
+            "recall_at_1": 0.5257,
+            "recall_at_5": 0.9103,
+            "mrr": 0.696
+          },
+          "raw_mid_anchored": {
+            "recall_at_1": 0.5385,
+            "recall_at_5": 0.9231,
+            "mrr": 0.7179
+          },
+          "raw_shallow_anchored": {
+            "recall_at_1": 0.5769,
+            "recall_at_5": 0.9231,
+            "mrr": 0.7287
+          },
+          "raw_random_anchored": {
+            "recall_at_1": 0.1538,
+            "recall_at_5": 0.8462,
+            "mrr": 0.3902
+          }
+        },
+        "gate2_indep_gps_anchors_seed0": {
+          "gate": "Gate 2: Extreme Cross-View (0-120 deg) & Altitude Retrieval",
+          "evaluable": true,
+          "passed": false,
+          "threshold_90_120_ratio": 2.0,
+          "observed_90_120_recall5_ratio": 1.0,
+          "observed_90_120_minus_anchor_only_r5_pp": 0.0,
+          "pq8_packet_bytes_total": 520,
+          "overall": {
+            "count": 26,
+            "anchored_fcf_pq8": {
+              "recall@1": 0.5385,
+              "recall@5": 0.8846
+            },
+            "anchor_only_control": {
+              "recall@1": 0.5385,
+              "recall@5": 0.8846
+            },
+            "fcf_pq8_feat_only": {
+              "recall@1": 0.0769,
+              "recall@5": 0.2692
+            },
+            "pure_2d_shallow_proj": {
+              "recall@1": 0.1154,
+              "recall@5": 0.3846
+            },
+            "semantic_baseline": {
+              "recall@1": 0.3077,
+              "recall@5": 0.4615
+            },
+            "random_baseline": {
+              "recall@1": 0.0385,
+              "recall@5": 0.0769
+            }
+          },
+          "by_view_angle": {
+            "0-30_deg": {
+              "count": 0
+            },
+            "30-60_deg": {
+              "count": 0
+            },
+            "60-90_deg": {
+              "count": 22,
+              "anchored_fcf_pq8": {
+                "recall@1": 0.6364,
+                "recall@5": 1.0
+              },
+              "anchor_only_control": {
+                "recall@1": 0.6364,
+                "recall@5": 1.0
+              },
+              "fcf_pq8_feat_only": {
+                "recall@1": 0.0909,
+                "recall@5": 0.2273
+              },
+              "pure_2d_shallow_proj": {
+                "recall@1": 0.1364,
+                "recall@5": 0.4091
+              },
+              "semantic_baseline": {
+                "recall@1": 0.2727,
+                "recall@5": 0.4545
+              },
+              "random_baseline": {
+                "recall@1": 0.0455,
+                "recall@5": 0.0909
+              }
+            },
+            "90-120_deg": {
+              "count": 4,
+              "anchored_fcf_pq8": {
+                "recall@1": 0.0,
+                "recall@5": 0.25
+              },
+              "anchor_only_control": {
+                "recall@1": 0.0,
+                "recall@5": 0.25
+              },
+              "fcf_pq8_feat_only": {
+                "recall@1": 0.0,
+                "recall@5": 0.5
+              },
+              "pure_2d_shallow_proj": {
+                "recall@1": 0.0,
+                "recall@5": 0.25
+              },
+              "semantic_baseline": {
+                "recall@1": 0.5,
+                "recall@5": 0.5
+              },
+              "random_baseline": {
+                "recall@1": 0.0,
+                "recall@5": 0.0
+              }
+            }
+          },
+          "by_altitude": {
+            "25m": {
+              "count": 0
+            },
+            "40m": {
+              "count": 0
+            },
+            "55m": {
+              "count": 0
+            }
+          }
+        },
+        "chance_recall_at_5": 0.1923
+      }
+    },
+    "dinov2_b14": {
+      "available": false,
+      "reason": "PretrainedWeightsUnavailableError: Pretrained weights unavailable for 'dinov2_b14' (timm not installed and no `checkpoint_path`). Provide `checkpoint_path` or set `untrained_random=True`."
+    }
+  }
+}

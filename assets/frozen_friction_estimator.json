@@ -1,0 +1,34 @@
+{
+  "classes_mu": [
+    0.25,
+    0.5,
+    0.8
+  ],
+  "estimator_id": "disjoint_1dof_stribeck_coulomb_ode_fallback_v3",
+  "frozen_before_gate_1": true,
+  "parameter_provenance": "Loaded nominal hardware specs from configs/robots/sc2i_agv_4wd4ws.yaml (total_mass_kg=55.0, wheel_radius_m=0.1, max_wheel_torque_nm=35.0) plus explicit 1-DoF drivetrain/tire ODE assumptions without MuJoCo access: mass_jitter=+-3.0 kg, J_axle=0.032 kg*m^2, b_axle=0.15 N*m*s/rad, kv_servo=12.0 N*m*s/rad, Stribeck v_s in [0.045, 0.095] m/s, contact_eff in [0.88, 0.96].",
+  "prototypes": [
+    {
+      "mean_shear_torque_nm": 3.3082,
+      "mean_slip_rms": 0.47432,
+      "mu": 0.25,
+      "std_shear_torque_nm": 0.45,
+      "std_slip_rms": 0.04
+    },
+    {
+      "mean_shear_torque_nm": 6.62353,
+      "mean_slip_rms": 0.45522,
+      "mu": 0.5,
+      "std_shear_torque_nm": 0.45,
+      "std_slip_rms": 0.04
+    },
+    {
+      "mean_shear_torque_nm": 10.4819,
+      "mean_slip_rms": 0.43269,
+      "mu": 0.8,
+      "std_shear_torque_nm": 0.45,
+      "std_slip_rms": 0.04
+    }
+  ],
+  "training_domain": "Standalone_1DoF_Stribeck_Coulomb_ODE_Fallback"
+}

@@ -1,0 +1,3050 @@
+{
+  "benchmark": "Phase 1 Real-World AGT-CV 4-Backbone Sweep (Depth Sweet Spot + Low-Rank PQ-8 + Causal Episodic Recalibration)",
+  "provenance": "real_world_field_agt_cv_drexel_20260318_20260320",
+  "is_synthetic": false,
+  "independent_sensor_observations": true,
+  "execution_env": "colab_a100_worker",
+  "device": "cuda:0",
+  "gpu_name": "NVIDIA A100-SXM4-40GB",
+  "effective_nice": 0,
+  "elapsed_seconds": 77.94,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "epochs": 80,
+  "bundle_meta": {
+    "provenance": "real_world_field_agt_cv_drexel_20260318_20260320",
+    "is_synthetic": false,
+    "independent_sensor_observations": true,
+    "train_site": "agt_cv_site1_wissahickon",
+    "eval_site": "agt_cv_site2_fairmount",
+    "train_pairs": 24,
+    "eval_pairs": 26,
+    "lookahead_m": 3.5,
+    "crop_hw": [
+      96,
+      96
+    ],
+    "raw_window_hw": [
+      224,
+      224
+    ],
+    "train_only_median_threshold": 0.46,
+    "train_only_q75_threshold": 0.5466,
+    "leakage_audit": {
+      "counts": {
+        "train": 24,
+        "eval": 26
+      },
+      "unique_groups": 2,
+      "unique_runs": 2,
+      "unique_sites": 2,
+      "unique_embodiments": null,
+      "unique_source_frames": 100,
+      "leakage_free": true
+    }
+  },
+  "indep_uav_vs_ugv_gps_sep_m": {
+    "min": 1.57,
+    "median": 6.29,
+    "max": 55.34
+  },
+  "bandwidth_audit": {
+    "pq8_50_regions_bytes": 1000,
+    "pq8_50_regions_kb": 1.0,
+    "pq8_50_regions_kbps_at_5hz": 40.0,
+    "pq8_64_regions_bytes": 1280,
+    "pq8_64_regions_kb": 1.28,
+    "pq8_64_regions_kib": 1.25,
+    "int8_64_regions_bytes": 6784,
+    "int8_64_regions_kb": 6.78,
+    "int8_64_regions_kib": 6.62,
+    "int8_64_regions_kbps_at_5hz": 271.4,
+    "int8_reconstruction_mae": 0.0039221420884132385,
+    "pq8_actual_packet_bytes": 1000,
+    "int8_actual_packet_bytes": 6784,
+    "pq8_bit_exact_roundtrip": true,
+    "int8_wire_exact_roundtrip": true,
+    "within_target_envelope": true
+  },
+  "equal_byte_jpeg_baselines": {
+    "crops_per_frame_assumed": 16,
+    "jpeg_10kb_per_region_640b": {
+      "max_bytes_budget": 640,
+      "actual_eval_bytes_max": 640,
+      "roc_auc_mean": 0.7633,
+      "roc_auc_std": 0.0137,
+      "r2_mean": -1.6356,
+      "mae_mean": 0.2578
+    },
+    "jpeg_7kb_per_region_448b": {
+      "max_bytes_budget": 448,
+      "actual_eval_bytes_max": 448,
+      "roc_auc_mean": 0.7343,
+      "roc_auc_std": 0.0478,
+      "r2_mean": -1.3512,
+      "mae_mean": 0.2447
+    }
+  },
+  "backbones": {
+    "dinov2_b14": {
+      "available": true,
+      "resolved_arch": "dinov2_b14",
+      "input_mode": "rgb_3ch_matched_to_agtcv_rgb",
+      "elapsed_seconds": 19.6,
+      "backend_source": "timm:vit_base_patch14_dinov2.lvd142m",
+      "random_source": "timm:vit_base_patch14_dinov2.lvd142m_untrained_seed777",
+      "depth_indices": {
+        "shallow": 2,
+        "mid": 7,
+        "final": 11
+      },
+      "depth_fractions_actual": {
+        "shallow": 0.18181818181818182,
+        "mid": 0.6363636363636364,
+        "final": 1.0
+      },
+      "feature_dim": 1536,
+      "pq8_wire_roundtrip_verified": true,
+      "erank_diagnostics": {
+        "shallow": {
+          "train_erank": 31.04,
+          "eval_erank": 32.76,
+          "eval_uav_erank": 17.34
+        },
+        "mid": {
+          "train_erank": 38.25,
+          "eval_erank": 41.86,
+          "eval_uav_erank": 21.93
+        },
+        "final": {
+          "train_erank": 39.82,
+          "eval_erank": 43.33,
+          "eval_uav_erank": 22.51
+        },
+        "random": {
+          "train_erank": 8.35,
+          "eval_erank": 8.08,
+          "eval_uav_erank": 5.69
+        }
+      },
+      "depth_sweep_zero_shot_slip": {
+        "mid_ffm_pq8_uav": {
+          "roc_auc_mean": 0.4831,
+          "roc_auc_std": 0.0034,
+          "r2_mean": -0.9799,
+          "mae_mean": 0.2309
+        },
+        "mid_ffm_cont_uav": {
+          "roc_auc_mean": 0.4976,
+          "roc_auc_std": 0.0068,
+          "r2_mean": -0.9898,
+          "mae_mean": 0.2252
+        },
+        "pca_frozen_basis_pq8_uav": {
+          "roc_auc_mean": 0.4396,
+          "roc_auc_std": 0.0181,
+          "r2_mean": -0.8478,
+          "mae_mean": 0.2322
+        },
+        "pca_residual_lowrank_ffm_pq8_uav": {
+          "roc_auc_mean": 0.4783,
+          "roc_auc_std": 0.0118,
+          "r2_mean": -1.3136,
+          "mae_mean": 0.258
+        },
+        "shallow_probe_uav": {
+          "roc_auc_mean": 0.715,
+          "roc_auc_std": 0.0246,
+          "r2_mean": -2.1283,
+          "mae_mean": 0.3339
+        },
+        "mid_probe_uav": {
+          "roc_auc_mean": 0.4783,
+          "roc_auc_std": 0.0,
+          "r2_mean": -0.9762,
+          "mae_mean": 0.2369
+        },
+        "final_probe_uav": {
+          "roc_auc_mean": 0.6715,
+          "roc_auc_std": 0.0181,
+          "r2_mean": -0.3032,
+          "mae_mean": 0.1696
+        },
+        "random_probe_uav": {
+          "roc_auc_mean": 0.5604,
+          "roc_auc_std": 0.0831,
+          "r2_mean": -0.9658,
+          "mae_mean": 0.2235
+        }
+      },
+      "crossview_retrieval_90deg": {
+        "unconstrained_mlp_ffm_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0385,
+            "recall_at_5": 0.141,
+            "mrr": 0.1323
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.5641,
+            "recall_at_5": 0.859,
+            "mrr": 0.706
+          }
+        },
+        "pca_frozen_basis_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.1026,
+            "recall_at_5": 0.3205,
+            "mrr": 0.2376
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.4103,
+            "recall_at_5": 0.859,
+            "mrr": 0.6111
+          }
+        },
+        "pca_residual_lowrank_ffm_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0641,
+            "recall_at_5": 0.2949,
+            "mrr": 0.2039
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.5385,
+            "recall_at_5": 0.8718,
+            "mrr": 0.6922
+          }
+        },
+        "uncompressed_references": {
+          "raw_mid_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0769,
+              "recall_at_5": 0.4615,
+              "mrr": 0.2299
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9231,
+              "mrr": 0.7112
+            }
+          },
+          "raw_shallow_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0769,
+              "recall_at_5": 0.3846,
+              "mrr": 0.2237
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9231,
+              "mrr": 0.7081
+            }
+          },
+          "raw_final_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.1154,
+              "recall_at_5": 0.3462,
+              "mrr": 0.2497
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9231,
+              "mrr": 0.7118
+            }
+          },
+          "raw_random_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0,
+              "recall_at_5": 0.1923,
+              "mrr": 0.1185
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.1154,
+              "recall_at_5": 0.7692,
+              "mrr": 0.3513
+            }
+          }
+        },
+        "indep_gps_anchor_only_control": {
+          "recall_at_1": 0.5385,
+          "recall_at_5": 0.8846,
+          "mrr": 0.7006
+        }
+      },
+      "causal_episodic_recalibration": {
+        "unconstrained_mlp_ffm_pq8": {
+          "causal_ordering_verified": true,
+          "retriever_median_latency_ms": 0.1858,
+          "by_k": {
+            "k_0": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.674,
+                  "mae_mean": 0.2143,
+                  "roc_auc_mean": 0.4541,
+                  "bias_mean": -0.1432
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.9799,
+                  "mae_mean": 0.2309,
+                  "roc_auc_mean": 0.4831,
+                  "bias_mean": -0.1545
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.9799,
+                  "mae_mean": 0.2309,
+                  "roc_auc_mean": 0.4831,
+                  "bias_mean": -0.1545
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.6044,
+                  "mae_mean": 0.2322,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.1675
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -4.1162,
+                  "mae_mean": 0.2034,
+                  "roc_auc_mean": 0.3256,
+                  "bias_mean": -0.2003
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -5.446,
+                  "mae_mean": 0.2221,
+                  "roc_auc_mean": 0.3667,
+                  "bias_mean": -0.2171
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -5.446,
+                  "mae_mean": 0.2221,
+                  "roc_auc_mean": 0.3667,
+                  "bias_mean": -0.2171
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -3.228,
+                  "mae_mean": 0.2151,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.2151
+                }
+              }
+            },
+            "k_1": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.6624,
+                  "mae_mean": 0.1879,
+                  "roc_auc_mean": 0.5459,
+                  "bias_mean": -0.0538
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.9102,
+                  "mae_mean": 0.2207,
+                  "roc_auc_mean": 0.5072,
+                  "bias_mean": -0.1046
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.9102,
+                  "mae_mean": 0.2207,
+                  "roc_auc_mean": 0.5072,
+                  "bias_mean": -0.1046
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3917,
+                  "mae_mean": 0.1999,
+                  "roc_auc_mean": 0.558,
+                  "bias_mean": -0.1142
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.6987,
+                  "mae_mean": 0.1106,
+                  "roc_auc_mean": 0.6154,
+                  "bias_mean": -0.0639
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -3.8209,
+                  "mae_mean": 0.1844,
+                  "roc_auc_mean": 0.4923,
+                  "bias_mean": -0.1446
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.8209,
+                  "mae_mean": 0.1844,
+                  "roc_auc_mean": 0.4923,
+                  "bias_mean": -0.1446
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -1.3745,
+                  "mae_mean": 0.1497,
+                  "roc_auc_mean": 0.7,
+                  "bias_mean": -0.1434
+                }
+              }
+            },
+            "k_3": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.0403,
+                  "mae_mean": 0.1455,
+                  "roc_auc_mean": 0.8793,
+                  "bias_mean": -0.0553
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.3814,
+                  "mae_mean": 0.1852,
+                  "roc_auc_mean": 0.6377,
+                  "bias_mean": -0.0711
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.4731,
+                  "mae_mean": 0.1927,
+                  "roc_auc_mean": 0.6522,
+                  "bias_mean": -0.0671
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0663,
+                  "mae_mean": 0.1571,
+                  "roc_auc_mean": 0.8841,
+                  "bias_mean": -0.0764
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.1831,
+                  "mae_mean": 0.0938,
+                  "roc_auc_mean": 0.682,
+                  "bias_mean": -0.0451
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.1723,
+                  "mae_mean": 0.1511,
+                  "roc_auc_mean": 0.4308,
+                  "bias_mean": -0.089
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.5835,
+                  "mae_mean": 0.1608,
+                  "roc_auc_mean": 0.4051,
+                  "bias_mean": -0.0816
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.4106,
+                  "mae_mean": 0.1083,
+                  "roc_auc_mean": 0.7385,
+                  "bias_mean": -0.0806
+                }
+              }
+            },
+            "k_5": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.0861,
+                  "mae_mean": 0.151,
+                  "roc_auc_mean": 0.8938,
+                  "bias_mean": -0.0619
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.3612,
+                  "mae_mean": 0.1809,
+                  "roc_auc_mean": 0.686,
+                  "bias_mean": -0.0605
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.4768,
+                  "mae_mean": 0.191,
+                  "roc_auc_mean": 0.715,
+                  "bias_mean": -0.0537
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0605,
+                  "mae_mean": 0.1535,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0641
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.2043,
+                  "mae_mean": 0.0907,
+                  "roc_auc_mean": 0.6564,
+                  "bias_mean": -0.0417
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.009,
+                  "mae_mean": 0.1409,
+                  "roc_auc_mean": 0.4256,
+                  "bias_mean": -0.0662
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.5585,
+                  "mae_mean": 0.1555,
+                  "roc_auc_mean": 0.3846,
+                  "bias_mean": -0.0536
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1808,
+                  "mae_mean": 0.0962,
+                  "roc_auc_mean": 0.5846,
+                  "bias_mean": -0.05
+                }
+              }
+            },
+            "k_8": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.1491,
+                  "mae_mean": 0.1653,
+                  "roc_auc_mean": 0.8841,
+                  "bias_mean": -0.0711
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.4173,
+                  "mae_mean": 0.1957,
+                  "roc_auc_mean": 0.7053,
+                  "bias_mean": -0.0575
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.5619,
+                  "mae_mean": 0.2119,
+                  "roc_auc_mean": 0.7295,
+                  "bias_mean": -0.0497
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1293,
+                  "mae_mean": 0.1666,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0611
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.385,
+                  "mae_mean": 0.1061,
+                  "roc_auc_mean": 0.3744,
+                  "bias_mean": -0.0497
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.2045,
+                  "mae_mean": 0.1593,
+                  "roc_auc_mean": 0.2513,
+                  "bias_mean": -0.0588
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.8681,
+                  "mae_mean": 0.1819,
+                  "roc_auc_mean": 0.1744,
+                  "bias_mean": -0.044
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3278,
+                  "mae_mean": 0.1086,
+                  "roc_auc_mean": 0.3,
+                  "bias_mean": -0.0391
+                }
+              }
+            }
+          }
+        },
+        "pca_residual_lowrank_ffm_pq8": {
+          "causal_ordering_verified": true,
+          "retriever_median_latency_ms": 0.1844,
+          "by_k": {
+            "k_0": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -1.5241,
+                  "mae_mean": 0.2723,
+                  "roc_auc_mean": 0.4251,
+                  "bias_mean": -0.1857
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.3136,
+                  "mae_mean": 0.258,
+                  "roc_auc_mean": 0.4783,
+                  "bias_mean": -0.1866
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -1.3136,
+                  "mae_mean": 0.258,
+                  "roc_auc_mean": 0.4783,
+                  "bias_mean": -0.1866
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.6044,
+                  "mae_mean": 0.2322,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.1675
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -6.9818,
+                  "mae_mean": 0.2646,
+                  "roc_auc_mean": 0.3949,
+                  "bias_mean": -0.2604
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -6.7899,
+                  "mae_mean": 0.2537,
+                  "roc_auc_mean": 0.3692,
+                  "bias_mean": -0.2489
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -6.7899,
+                  "mae_mean": 0.2537,
+                  "roc_auc_mean": 0.3692,
+                  "bias_mean": -0.2489
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -3.228,
+                  "mae_mean": 0.2151,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.2151
+                }
+              }
+            },
+            "k_1": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.9176,
+                  "mae_mean": 0.2318,
+                  "roc_auc_mean": 0.4976,
+                  "bias_mean": -0.1158
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.132,
+                  "mae_mean": 0.2412,
+                  "roc_auc_mean": 0.5024,
+                  "bias_mean": -0.1255
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -1.132,
+                  "mae_mean": 0.2412,
+                  "roc_auc_mean": 0.5024,
+                  "bias_mean": -0.1255
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3917,
+                  "mae_mean": 0.1999,
+                  "roc_auc_mean": 0.558,
+                  "bias_mean": -0.1142
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -3.2427,
+                  "mae_mean": 0.1954,
+                  "roc_auc_mean": 0.4257,
+                  "bias_mean": -0.1557
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -4.3684,
+                  "mae_mean": 0.206,
+                  "roc_auc_mean": 0.441,
+                  "bias_mean": -0.1645
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -4.3684,
+                  "mae_mean": 0.206,
+                  "roc_auc_mean": 0.441,
+                  "bias_mean": -0.1645
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -1.3745,
+                  "mae_mean": 0.1497,
+                  "roc_auc_mean": 0.7,
+                  "bias_mean": -0.1434
+                }
+              }
+            },
+            "k_3": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.5714,
+                  "mae_mean": 0.2139,
+                  "roc_auc_mean": 0.5024,
+                  "bias_mean": -0.1235
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.3933,
+                  "mae_mean": 0.193,
+                  "roc_auc_mean": 0.5845,
+                  "bias_mean": -0.0868
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.6025,
+                  "mae_mean": 0.2123,
+                  "roc_auc_mean": 0.6039,
+                  "bias_mean": -0.0786
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0663,
+                  "mae_mean": 0.1571,
+                  "roc_auc_mean": 0.8841,
+                  "bias_mean": -0.0764
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.1264,
+                  "mae_mean": 0.1704,
+                  "roc_auc_mean": 0.4359,
+                  "bias_mean": -0.1441
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.013,
+                  "mae_mean": 0.1562,
+                  "roc_auc_mean": 0.4923,
+                  "bias_mean": -0.1081
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.9055,
+                  "mae_mean": 0.1815,
+                  "roc_auc_mean": 0.4257,
+                  "bias_mean": -0.0921
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.4106,
+                  "mae_mean": 0.1083,
+                  "roc_auc_mean": 0.7385,
+                  "bias_mean": -0.0806
+                }
+              }
+            },
+            "k_5": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.5293,
+                  "mae_mean": 0.2117,
+                  "roc_auc_mean": 0.5072,
+                  "bias_mean": -0.1196
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.3327,
+                  "mae_mean": 0.189,
+                  "roc_auc_mean": 0.599,
+                  "bias_mean": -0.0754
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.6031,
+                  "mae_mean": 0.215,
+                  "roc_auc_mean": 0.6377,
+                  "bias_mean": -0.0624
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0605,
+                  "mae_mean": 0.1535,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0641
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.1038,
+                  "mae_mean": 0.1662,
+                  "roc_auc_mean": 0.4051,
+                  "bias_mean": -0.1356
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.6579,
+                  "mae_mean": 0.1449,
+                  "roc_auc_mean": 0.4308,
+                  "bias_mean": -0.084
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.9539,
+                  "mae_mean": 0.1849,
+                  "roc_auc_mean": 0.3846,
+                  "bias_mean": -0.0636
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1808,
+                  "mae_mean": 0.0962,
+                  "roc_auc_mean": 0.5846,
+                  "bias_mean": -0.05
+                }
+              }
+            },
+            "k_8": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.5495,
+                  "mae_mean": 0.2127,
+                  "roc_auc_mean": 0.5024,
+                  "bias_mean": -0.1193
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.3618,
+                  "mae_mean": 0.198,
+                  "roc_auc_mean": 0.6232,
+                  "bias_mean": -0.059
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.6667,
+                  "mae_mean": 0.2245,
+                  "roc_auc_mean": 0.657,
+                  "bias_mean": -0.0555
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1293,
+                  "mae_mean": 0.1666,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0611
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.1662,
+                  "mae_mean": 0.1661,
+                  "roc_auc_mean": 0.3641,
+                  "bias_mean": -0.1337
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.7742,
+                  "mae_mean": 0.157,
+                  "roc_auc_mean": 0.2051,
+                  "bias_mean": -0.0595
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.1976,
+                  "mae_mean": 0.1964,
+                  "roc_auc_mean": 0.2359,
+                  "bias_mean": -0.0514
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3278,
+                  "mae_mean": 0.1086,
+                  "roc_auc_mean": 0.3,
+                  "bias_mean": -0.0391
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "dinov2_l14": {
+      "available": true,
+      "resolved_arch": "dinov2_l14",
+      "input_mode": "rgb_3ch_matched_to_agtcv_rgb",
+      "elapsed_seconds": 25.45,
+      "backend_source": "timm:vit_large_patch14_dinov2.lvd142m",
+      "random_source": "timm:vit_large_patch14_dinov2.lvd142m_untrained_seed777",
+      "depth_indices": {
+        "shallow": 4,
+        "mid": 15,
+        "final": 23
+      },
+      "depth_fractions_actual": {
+        "shallow": 0.17391304347826086,
+        "mid": 0.6521739130434783,
+        "final": 1.0
+      },
+      "feature_dim": 2048,
+      "pq8_wire_roundtrip_verified": true,
+      "erank_diagnostics": {
+        "shallow": {
+          "train_erank": 25.88,
+          "eval_erank": 27.21,
+          "eval_uav_erank": 15.31
+        },
+        "mid": {
+          "train_erank": 38.74,
+          "eval_erank": 42.71,
+          "eval_uav_erank": 22.35
+        },
+        "final": {
+          "train_erank": 39.74,
+          "eval_erank": 42.94,
+          "eval_uav_erank": 22.53
+        },
+        "random": {
+          "train_erank": 8.9,
+          "eval_erank": 8.7,
+          "eval_uav_erank": 6.01
+        }
+      },
+      "depth_sweep_zero_shot_slip": {
+        "mid_ffm_pq8_uav": {
+          "roc_auc_mean": 0.6184,
+          "roc_auc_std": 0.0326,
+          "r2_mean": -0.7425,
+          "mae_mean": 0.2092
+        },
+        "mid_ffm_cont_uav": {
+          "roc_auc_mean": 0.628,
+          "roc_auc_std": 0.0137,
+          "r2_mean": -0.7311,
+          "mae_mean": 0.2092
+        },
+        "pca_frozen_basis_pq8_uav": {
+          "roc_auc_mean": 0.5797,
+          "roc_auc_std": 0.1052,
+          "r2_mean": -0.871,
+          "mae_mean": 0.2269
+        },
+        "pca_residual_lowrank_ffm_pq8_uav": {
+          "roc_auc_mean": 0.6425,
+          "roc_auc_std": 0.0492,
+          "r2_mean": -1.0443,
+          "mae_mean": 0.2315
+        },
+        "shallow_probe_uav": {
+          "roc_auc_mean": 0.686,
+          "roc_auc_std": 0.0596,
+          "r2_mean": -1.2603,
+          "mae_mean": 0.252
+        },
+        "mid_probe_uav": {
+          "roc_auc_mean": 0.4928,
+          "roc_auc_std": 0.0205,
+          "r2_mean": -0.8511,
+          "mae_mean": 0.232
+        },
+        "final_probe_uav": {
+          "roc_auc_mean": 0.6377,
+          "roc_auc_std": 0.0,
+          "r2_mean": -0.2153,
+          "mae_mean": 0.1755
+        },
+        "random_probe_uav": {
+          "roc_auc_mean": 0.57,
+          "roc_auc_std": 0.0362,
+          "r2_mean": -1.4121,
+          "mae_mean": 0.2668
+        }
+      },
+      "crossview_retrieval_90deg": {
+        "unconstrained_mlp_ffm_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0128,
+            "recall_at_5": 0.2051,
+            "mrr": 0.1331
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.5385,
+            "recall_at_5": 0.8462,
+            "mrr": 0.6936
+          }
+        },
+        "pca_frozen_basis_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0897,
+            "recall_at_5": 0.3462,
+            "mrr": 0.2359
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.4872,
+            "recall_at_5": 0.8974,
+            "mrr": 0.67
+          }
+        },
+        "pca_residual_lowrank_ffm_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0769,
+            "recall_at_5": 0.2692,
+            "mrr": 0.2002
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.5,
+            "recall_at_5": 0.859,
+            "mrr": 0.6889
+          }
+        },
+        "uncompressed_references": {
+          "raw_mid_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.1154,
+              "recall_at_5": 0.5385,
+              "mrr": 0.2572
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9231,
+              "mrr": 0.7125
+            }
+          },
+          "raw_shallow_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0385,
+              "recall_at_5": 0.3077,
+              "mrr": 0.1878
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.8846,
+              "mrr": 0.7062
+            }
+          },
+          "raw_final_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0385,
+              "recall_at_5": 0.3462,
+              "mrr": 0.2047
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9231,
+              "mrr": 0.6995
+            }
+          },
+          "raw_random_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0,
+              "recall_at_5": 0.1538,
+              "mrr": 0.1165
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.1154,
+              "recall_at_5": 0.7692,
+              "mrr": 0.3582
+            }
+          }
+        },
+        "indep_gps_anchor_only_control": {
+          "recall_at_1": 0.5385,
+          "recall_at_5": 0.8846,
+          "mrr": 0.7006
+        }
+      },
+      "causal_episodic_recalibration": {
+        "unconstrained_mlp_ffm_pq8": {
+          "causal_ordering_verified": true,
+          "retriever_median_latency_ms": 0.1861,
+          "by_k": {
+            "k_0": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.4842,
+                  "mae_mean": 0.1985,
+                  "roc_auc_mean": 0.6184,
+                  "bias_mean": -0.1313
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.7425,
+                  "mae_mean": 0.2092,
+                  "roc_auc_mean": 0.6184,
+                  "bias_mean": -0.1387
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.7425,
+                  "mae_mean": 0.2092,
+                  "roc_auc_mean": 0.6184,
+                  "bias_mean": -0.1387
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.6044,
+                  "mae_mean": 0.2322,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.1675
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -3.5552,
+                  "mae_mean": 0.1881,
+                  "roc_auc_mean": 0.2384,
+                  "bias_mean": -0.1818
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -4.9808,
+                  "mae_mean": 0.2084,
+                  "roc_auc_mean": 0.2897,
+                  "bias_mean": -0.1868
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -4.9808,
+                  "mae_mean": 0.2084,
+                  "roc_auc_mean": 0.2897,
+                  "bias_mean": -0.1868
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -3.228,
+                  "mae_mean": 0.2151,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.2151
+                }
+              }
+            },
+            "k_1": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.6275,
+                  "mae_mean": 0.1949,
+                  "roc_auc_mean": 0.5604,
+                  "bias_mean": -0.0587
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.7141,
+                  "mae_mean": 0.2074,
+                  "roc_auc_mean": 0.6184,
+                  "bias_mean": -0.094
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.7141,
+                  "mae_mean": 0.2074,
+                  "roc_auc_mean": 0.6184,
+                  "bias_mean": -0.094
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3917,
+                  "mae_mean": 0.1999,
+                  "roc_auc_mean": 0.558,
+                  "bias_mean": -0.1142
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.7429,
+                  "mae_mean": 0.1249,
+                  "roc_auc_mean": 0.5692,
+                  "bias_mean": -0.0681
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -3.9812,
+                  "mae_mean": 0.1906,
+                  "roc_auc_mean": 0.441,
+                  "bias_mean": -0.1244
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.9812,
+                  "mae_mean": 0.1906,
+                  "roc_auc_mean": 0.441,
+                  "bias_mean": -0.1244
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -1.3745,
+                  "mae_mean": 0.1497,
+                  "roc_auc_mean": 0.7,
+                  "bias_mean": -0.1434
+                }
+              }
+            },
+            "k_3": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": 0.0279,
+                  "mae_mean": 0.1444,
+                  "roc_auc_mean": 0.8793,
+                  "bias_mean": -0.0538
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.2788,
+                  "mae_mean": 0.1755,
+                  "roc_auc_mean": 0.7439,
+                  "bias_mean": -0.0651
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.3569,
+                  "mae_mean": 0.181,
+                  "roc_auc_mean": 0.7584,
+                  "bias_mean": -0.0596
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0663,
+                  "mae_mean": 0.1571,
+                  "roc_auc_mean": 0.8841,
+                  "bias_mean": -0.0764
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.1818,
+                  "mae_mean": 0.0956,
+                  "roc_auc_mean": 0.6564,
+                  "bias_mean": -0.0416
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.5228,
+                  "mae_mean": 0.1598,
+                  "roc_auc_mean": 0.4308,
+                  "bias_mean": -0.0774
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.8891,
+                  "mae_mean": 0.1682,
+                  "roc_auc_mean": 0.4205,
+                  "bias_mean": -0.0688
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.4106,
+                  "mae_mean": 0.1083,
+                  "roc_auc_mean": 0.7385,
+                  "bias_mean": -0.0806
+                }
+              }
+            },
+            "k_5": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.0045,
+                  "mae_mean": 0.1474,
+                  "roc_auc_mean": 0.9034,
+                  "bias_mean": -0.0577
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.2537,
+                  "mae_mean": 0.1704,
+                  "roc_auc_mean": 0.7826,
+                  "bias_mean": -0.0529
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.3678,
+                  "mae_mean": 0.1776,
+                  "roc_auc_mean": 0.8019,
+                  "bias_mean": -0.046
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0605,
+                  "mae_mean": 0.1535,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0641
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.1913,
+                  "mae_mean": 0.0927,
+                  "roc_auc_mean": 0.5795,
+                  "bias_mean": -0.0369
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.3275,
+                  "mae_mean": 0.1491,
+                  "roc_auc_mean": 0.4051,
+                  "bias_mean": -0.0544
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.8636,
+                  "mae_mean": 0.1596,
+                  "roc_auc_mean": 0.4051,
+                  "bias_mean": -0.0419
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1808,
+                  "mae_mean": 0.0962,
+                  "roc_auc_mean": 0.5846,
+                  "bias_mean": -0.05
+                }
+              }
+            },
+            "k_8": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.0649,
+                  "mae_mean": 0.1606,
+                  "roc_auc_mean": 0.8889,
+                  "bias_mean": -0.0661
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.2892,
+                  "mae_mean": 0.1804,
+                  "roc_auc_mean": 0.8116,
+                  "bias_mean": -0.0489
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.4305,
+                  "mae_mean": 0.1913,
+                  "roc_auc_mean": 0.8116,
+                  "bias_mean": -0.04
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1293,
+                  "mae_mean": 0.1666,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0611
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.3942,
+                  "mae_mean": 0.1075,
+                  "roc_auc_mean": 0.3487,
+                  "bias_mean": -0.0447
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.4542,
+                  "mae_mean": 0.1614,
+                  "roc_auc_mean": 0.2667,
+                  "bias_mean": -0.0465
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.0964,
+                  "mae_mean": 0.1765,
+                  "roc_auc_mean": 0.2308,
+                  "bias_mean": -0.0302
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3278,
+                  "mae_mean": 0.1086,
+                  "roc_auc_mean": 0.3,
+                  "bias_mean": -0.0391
+                }
+              }
+            }
+          }
+        },
+        "pca_residual_lowrank_ffm_pq8": {
+          "causal_ordering_verified": true,
+          "retriever_median_latency_ms": 0.187,
+          "by_k": {
+            "k_0": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -1.1315,
+                  "mae_mean": 0.2411,
+                  "roc_auc_mean": 0.6425,
+                  "bias_mean": -0.1776
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.0443,
+                  "mae_mean": 0.2315,
+                  "roc_auc_mean": 0.6425,
+                  "bias_mean": -0.1681
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -1.0443,
+                  "mae_mean": 0.2315,
+                  "roc_auc_mean": 0.6425,
+                  "bias_mean": -0.1681
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.6044,
+                  "mae_mean": 0.2322,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.1675
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -6.6442,
+                  "mae_mean": 0.2495,
+                  "roc_auc_mean": 0.1487,
+                  "bias_mean": -0.2302
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -6.4734,
+                  "mae_mean": 0.2378,
+                  "roc_auc_mean": 0.159,
+                  "bias_mean": -0.2163
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -6.4734,
+                  "mae_mean": 0.2378,
+                  "roc_auc_mean": 0.159,
+                  "bias_mean": -0.2163
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -3.228,
+                  "mae_mean": 0.2151,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.2151
+                }
+              }
+            },
+            "k_1": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.579,
+                  "mae_mean": 0.2113,
+                  "roc_auc_mean": 0.599,
+                  "bias_mean": -0.1114
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.7346,
+                  "mae_mean": 0.2178,
+                  "roc_auc_mean": 0.628,
+                  "bias_mean": -0.1136
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.7346,
+                  "mae_mean": 0.2178,
+                  "roc_auc_mean": 0.628,
+                  "bias_mean": -0.1136
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3917,
+                  "mae_mean": 0.1999,
+                  "roc_auc_mean": 0.558,
+                  "bias_mean": -0.1142
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -3.042,
+                  "mae_mean": 0.1873,
+                  "roc_auc_mean": 0.1744,
+                  "bias_mean": -0.1394
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -4.4022,
+                  "mae_mean": 0.2042,
+                  "roc_auc_mean": 0.3282,
+                  "bias_mean": -0.1424
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -4.4022,
+                  "mae_mean": 0.2042,
+                  "roc_auc_mean": 0.3282,
+                  "bias_mean": -0.1424
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -1.3745,
+                  "mae_mean": 0.1497,
+                  "roc_auc_mean": 0.7,
+                  "bias_mean": -0.1434
+                }
+              }
+            },
+            "k_3": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.105,
+                  "mae_mean": 0.1881,
+                  "roc_auc_mean": 0.6667,
+                  "bias_mean": -0.1073
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.2044,
+                  "mae_mean": 0.1901,
+                  "roc_auc_mean": 0.6715,
+                  "bias_mean": -0.0804
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.38,
+                  "mae_mean": 0.1973,
+                  "roc_auc_mean": 0.7874,
+                  "bias_mean": -0.0706
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0663,
+                  "mae_mean": 0.1571,
+                  "roc_auc_mean": 0.8841,
+                  "bias_mean": -0.0764
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -1.9245,
+                  "mae_mean": 0.1696,
+                  "roc_auc_mean": 0.2051,
+                  "bias_mean": -0.1313
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.4733,
+                  "mae_mean": 0.1761,
+                  "roc_auc_mean": 0.3436,
+                  "bias_mean": -0.1005
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.2292,
+                  "mae_mean": 0.1894,
+                  "roc_auc_mean": 0.3282,
+                  "bias_mean": -0.0755
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.4106,
+                  "mae_mean": 0.1083,
+                  "roc_auc_mean": 0.7385,
+                  "bias_mean": -0.0806
+                }
+              }
+            },
+            "k_5": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.0828,
+                  "mae_mean": 0.184,
+                  "roc_auc_mean": 0.6715,
+                  "bias_mean": -0.0987
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.0838,
+                  "mae_mean": 0.1756,
+                  "roc_auc_mean": 0.6909,
+                  "bias_mean": -0.0654
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.3922,
+                  "mae_mean": 0.1956,
+                  "roc_auc_mean": 0.8309,
+                  "bias_mean": -0.0527
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0605,
+                  "mae_mean": 0.1535,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0641
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -1.8717,
+                  "mae_mean": 0.1664,
+                  "roc_auc_mean": 0.1949,
+                  "bias_mean": -0.1195
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.878,
+                  "mae_mean": 0.155,
+                  "roc_auc_mean": 0.3333,
+                  "bias_mean": -0.0769
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.1984,
+                  "mae_mean": 0.1838,
+                  "roc_auc_mean": 0.3282,
+                  "bias_mean": -0.0424
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1808,
+                  "mae_mean": 0.0962,
+                  "roc_auc_mean": 0.5846,
+                  "bias_mean": -0.05
+                }
+              }
+            },
+            "k_8": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.0979,
+                  "mae_mean": 0.1878,
+                  "roc_auc_mean": 0.686,
+                  "bias_mean": -0.0958
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.1246,
+                  "mae_mean": 0.1833,
+                  "roc_auc_mean": 0.7053,
+                  "bias_mean": -0.054
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.519,
+                  "mae_mean": 0.2142,
+                  "roc_auc_mean": 0.8309,
+                  "bias_mean": -0.0433
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1293,
+                  "mae_mean": 0.1666,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0611
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -1.922,
+                  "mae_mean": 0.1703,
+                  "roc_auc_mean": 0.1128,
+                  "bias_mean": -0.1138
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.0068,
+                  "mae_mean": 0.163,
+                  "roc_auc_mean": 0.2205,
+                  "bias_mean": -0.0575
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.7012,
+                  "mae_mean": 0.2075,
+                  "roc_auc_mean": 0.1692,
+                  "bias_mean": -0.0256
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3278,
+                  "mae_mean": 0.1086,
+                  "roc_auc_mean": 0.3,
+                  "bias_mean": -0.0391
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "clip_vit_b32": {
+      "available": true,
+      "resolved_arch": "clip_vit_b32",
+      "input_mode": "rgb_3ch_matched_to_agtcv_rgb",
+      "elapsed_seconds": 19.16,
+      "backend_source": "pure_pytorch_loaded:/content/u_physreuse_agtcv/cache/hf/local_openai_clip_vit_b32/pytorch_model.bin",
+      "random_source": "pure_pytorch_clip_b32_untrained_seed777",
+      "depth_indices": {
+        "shallow": 2,
+        "mid": 7,
+        "final": 11
+      },
+      "depth_fractions_actual": {
+        "shallow": 0.18181818181818182,
+        "mid": 0.6363636363636364,
+        "final": 1.0
+      },
+      "feature_dim": 1536,
+      "pq8_wire_roundtrip_verified": true,
+      "erank_diagnostics": {
+        "shallow": {
+          "train_erank": 35.99,
+          "eval_erank": 36.91,
+          "eval_uav_erank": 18.95
+        },
+        "mid": {
+          "train_erank": 38.8,
+          "eval_erank": 41.66,
+          "eval_uav_erank": 21.64
+        },
+        "final": {
+          "train_erank": 39.68,
+          "eval_erank": 42.44,
+          "eval_uav_erank": 21.83
+        },
+        "random": {
+          "train_erank": 28.31,
+          "eval_erank": 28.21,
+          "eval_uav_erank": 15.31
+        }
+      },
+      "depth_sweep_zero_shot_slip": {
+        "mid_ffm_pq8_uav": {
+          "roc_auc_mean": 0.628,
+          "roc_auc_std": 0.0068,
+          "r2_mean": -1.2253,
+          "mae_mean": 0.2446
+        },
+        "mid_ffm_cont_uav": {
+          "roc_auc_mean": 0.628,
+          "roc_auc_std": 0.0137,
+          "r2_mean": -1.3555,
+          "mae_mean": 0.2532
+        },
+        "pca_frozen_basis_pq8_uav": {
+          "roc_auc_mean": 0.5507,
+          "roc_auc_std": 0.0118,
+          "r2_mean": -1.0587,
+          "mae_mean": 0.2357
+        },
+        "pca_residual_lowrank_ffm_pq8_uav": {
+          "roc_auc_mean": 0.6618,
+          "roc_auc_std": 0.0448,
+          "r2_mean": -1.342,
+          "mae_mean": 0.2482
+        },
+        "shallow_probe_uav": {
+          "roc_auc_mean": 0.43,
+          "roc_auc_std": 0.0493,
+          "r2_mean": -0.6168,
+          "mae_mean": 0.2203
+        },
+        "mid_probe_uav": {
+          "roc_auc_mean": 0.57,
+          "roc_auc_std": 0.0068,
+          "r2_mean": -1.0708,
+          "mae_mean": 0.2461
+        },
+        "final_probe_uav": {
+          "roc_auc_mean": 0.4879,
+          "roc_auc_std": 0.0136,
+          "r2_mean": -1.5057,
+          "mae_mean": 0.2776
+        },
+        "random_probe_uav": {
+          "roc_auc_mean": 0.401,
+          "roc_auc_std": 0.0137,
+          "r2_mean": -1.4919,
+          "mae_mean": 0.2492
+        }
+      },
+      "crossview_retrieval_90deg": {
+        "unconstrained_mlp_ffm_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0385,
+            "recall_at_5": 0.2564,
+            "mrr": 0.1662
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.5128,
+            "recall_at_5": 0.8974,
+            "mrr": 0.6873
+          }
+        },
+        "pca_frozen_basis_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0641,
+            "recall_at_5": 0.2693,
+            "mrr": 0.1984
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.5641,
+            "recall_at_5": 0.8462,
+            "mrr": 0.6991
+          }
+        },
+        "pca_residual_lowrank_ffm_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.1026,
+            "recall_at_5": 0.2308,
+            "mrr": 0.2079
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.5257,
+            "recall_at_5": 0.8974,
+            "mrr": 0.6854
+          }
+        },
+        "uncompressed_references": {
+          "raw_mid_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0769,
+              "recall_at_5": 0.3462,
+              "mrr": 0.2071
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9231,
+              "mrr": 0.7179
+            }
+          },
+          "raw_shallow_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.1154,
+              "recall_at_5": 0.3846,
+              "mrr": 0.2751
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5769,
+              "recall_at_5": 0.9231,
+              "mrr": 0.7287
+            }
+          },
+          "raw_final_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0385,
+              "recall_at_5": 0.1154,
+              "mrr": 0.1364
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9231,
+              "mrr": 0.7018
+            }
+          },
+          "raw_random_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0,
+              "recall_at_5": 0.2308,
+              "mrr": 0.1159
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.1538,
+              "recall_at_5": 0.8462,
+              "mrr": 0.3902
+            }
+          }
+        },
+        "indep_gps_anchor_only_control": {
+          "recall_at_1": 0.5385,
+          "recall_at_5": 0.8846,
+          "mrr": 0.7006
+        }
+      },
+      "causal_episodic_recalibration": {
+        "unconstrained_mlp_ffm_pq8": {
+          "causal_ordering_verified": true,
+          "retriever_median_latency_ms": 0.1887,
+          "by_k": {
+            "k_0": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.7744,
+                  "mae_mean": 0.2253,
+                  "roc_auc_mean": 0.6184,
+                  "bias_mean": -0.1718
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.2253,
+                  "mae_mean": 0.2446,
+                  "roc_auc_mean": 0.628,
+                  "bias_mean": -0.1999
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -1.2253,
+                  "mae_mean": 0.2446,
+                  "roc_auc_mean": 0.628,
+                  "bias_mean": -0.1999
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.6044,
+                  "mae_mean": 0.2322,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.1675
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -3.943,
+                  "mae_mean": 0.2106,
+                  "roc_auc_mean": 0.4462,
+                  "bias_mean": -0.2074
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -5.3738,
+                  "mae_mean": 0.2317,
+                  "roc_auc_mean": 0.4462,
+                  "bias_mean": -0.2274
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -5.3738,
+                  "mae_mean": 0.2317,
+                  "roc_auc_mean": 0.4462,
+                  "bias_mean": -0.2274
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -3.228,
+                  "mae_mean": 0.2151,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.2151
+                }
+              }
+            },
+            "k_1": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.7052,
+                  "mae_mean": 0.1997,
+                  "roc_auc_mean": 0.5652,
+                  "bias_mean": -0.0594
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.1174,
+                  "mae_mean": 0.2286,
+                  "roc_auc_mean": 0.5362,
+                  "bias_mean": -0.1356
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -1.1174,
+                  "mae_mean": 0.2286,
+                  "roc_auc_mean": 0.5362,
+                  "bias_mean": -0.1356
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3917,
+                  "mae_mean": 0.1999,
+                  "roc_auc_mean": 0.558,
+                  "bias_mean": -0.1142
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.7171,
+                  "mae_mean": 0.1266,
+                  "roc_auc_mean": 0.5846,
+                  "bias_mean": -0.0631
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -3.8386,
+                  "mae_mean": 0.1891,
+                  "roc_auc_mean": 0.5231,
+                  "bias_mean": -0.1534
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.8386,
+                  "mae_mean": 0.1891,
+                  "roc_auc_mean": 0.5231,
+                  "bias_mean": -0.1534
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -1.3745,
+                  "mae_mean": 0.1497,
+                  "roc_auc_mean": 0.7,
+                  "bias_mean": -0.1434
+                }
+              }
+            },
+            "k_3": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.1239,
+                  "mae_mean": 0.1466,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0696
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.5821,
+                  "mae_mean": 0.1893,
+                  "roc_auc_mean": 0.7536,
+                  "bias_mean": -0.0931
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.6486,
+                  "mae_mean": 0.1939,
+                  "roc_auc_mean": 0.7391,
+                  "bias_mean": -0.0863
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0663,
+                  "mae_mean": 0.1571,
+                  "roc_auc_mean": 0.8841,
+                  "bias_mean": -0.0764
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.1864,
+                  "mae_mean": 0.0926,
+                  "roc_auc_mean": 0.6513,
+                  "bias_mean": -0.0439
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.137,
+                  "mae_mean": 0.1578,
+                  "roc_auc_mean": 0.5282,
+                  "bias_mean": -0.0897
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.501,
+                  "mae_mean": 0.165,
+                  "roc_auc_mean": 0.5026,
+                  "bias_mean": -0.0855
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.4106,
+                  "mae_mean": 0.1083,
+                  "roc_auc_mean": 0.7385,
+                  "bias_mean": -0.0806
+                }
+              }
+            },
+            "k_5": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.1906,
+                  "mae_mean": 0.155,
+                  "roc_auc_mean": 0.913,
+                  "bias_mean": -0.0806
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.5417,
+                  "mae_mean": 0.19,
+                  "roc_auc_mean": 0.7971,
+                  "bias_mean": -0.0785
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.6266,
+                  "mae_mean": 0.2002,
+                  "roc_auc_mean": 0.7874,
+                  "bias_mean": -0.0688
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0605,
+                  "mae_mean": 0.1535,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0641
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.2423,
+                  "mae_mean": 0.0943,
+                  "roc_auc_mean": 0.5385,
+                  "bias_mean": -0.0433
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.8809,
+                  "mae_mean": 0.1542,
+                  "roc_auc_mean": 0.5282,
+                  "bias_mean": -0.0615
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.3342,
+                  "mae_mean": 0.1676,
+                  "roc_auc_mean": 0.5231,
+                  "bias_mean": -0.0532
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1808,
+                  "mae_mean": 0.0962,
+                  "roc_auc_mean": 0.5846,
+                  "bias_mean": -0.05
+                }
+              }
+            },
+            "k_8": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.2559,
+                  "mae_mean": 0.1687,
+                  "roc_auc_mean": 0.913,
+                  "bias_mean": -0.0852
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.5178,
+                  "mae_mean": 0.1843,
+                  "roc_auc_mean": 0.8309,
+                  "bias_mean": -0.0671
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.6207,
+                  "mae_mean": 0.1968,
+                  "roc_auc_mean": 0.8116,
+                  "bias_mean": -0.0586
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1293,
+                  "mae_mean": 0.1666,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0611
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.4006,
+                  "mae_mean": 0.1089,
+                  "roc_auc_mean": 0.2564,
+                  "bias_mean": -0.0447
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.7105,
+                  "mae_mean": 0.1454,
+                  "roc_auc_mean": 0.4103,
+                  "bias_mean": -0.0407
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.2583,
+                  "mae_mean": 0.1627,
+                  "roc_auc_mean": 0.3846,
+                  "bias_mean": -0.033
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3278,
+                  "mae_mean": 0.1086,
+                  "roc_auc_mean": 0.3,
+                  "bias_mean": -0.0391
+                }
+              }
+            }
+          }
+        },
+        "pca_residual_lowrank_ffm_pq8": {
+          "causal_ordering_verified": true,
+          "retriever_median_latency_ms": 0.191,
+          "by_k": {
+            "k_0": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -1.5094,
+                  "mae_mean": 0.2688,
+                  "roc_auc_mean": 0.5652,
+                  "bias_mean": -0.2152
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.342,
+                  "mae_mean": 0.2482,
+                  "roc_auc_mean": 0.6618,
+                  "bias_mean": -0.1969
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -1.342,
+                  "mae_mean": 0.2482,
+                  "roc_auc_mean": 0.6618,
+                  "bias_mean": -0.1969
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.6044,
+                  "mae_mean": 0.2322,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.1675
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -6.1405,
+                  "mae_mean": 0.251,
+                  "roc_auc_mean": 0.4051,
+                  "bias_mean": -0.2349
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -5.3413,
+                  "mae_mean": 0.2266,
+                  "roc_auc_mean": 0.4667,
+                  "bias_mean": -0.2109
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -5.3413,
+                  "mae_mean": 0.2266,
+                  "roc_auc_mean": 0.4667,
+                  "bias_mean": -0.2109
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -3.228,
+                  "mae_mean": 0.2151,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.2151
+                }
+              }
+            },
+            "k_1": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.876,
+                  "mae_mean": 0.2254,
+                  "roc_auc_mean": 0.5604,
+                  "bias_mean": -0.1423
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.3,
+                  "mae_mean": 0.2507,
+                  "roc_auc_mean": 0.5169,
+                  "bias_mean": -0.134
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -1.3,
+                  "mae_mean": 0.2507,
+                  "roc_auc_mean": 0.5169,
+                  "bias_mean": -0.134
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3917,
+                  "mae_mean": 0.1999,
+                  "roc_auc_mean": 0.558,
+                  "bias_mean": -0.1142
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.6597,
+                  "mae_mean": 0.178,
+                  "roc_auc_mean": 0.4257,
+                  "bias_mean": -0.148
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -4.1018,
+                  "mae_mean": 0.2023,
+                  "roc_auc_mean": 0.5128,
+                  "bias_mean": -0.1444
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -4.1018,
+                  "mae_mean": 0.2023,
+                  "roc_auc_mean": 0.5128,
+                  "bias_mean": -0.1444
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -1.3745,
+                  "mae_mean": 0.1497,
+                  "roc_auc_mean": 0.7,
+                  "bias_mean": -0.1434
+                }
+              }
+            },
+            "k_3": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.6869,
+                  "mae_mean": 0.2008,
+                  "roc_auc_mean": 0.7923,
+                  "bias_mean": -0.1517
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.7753,
+                  "mae_mean": 0.2145,
+                  "roc_auc_mean": 0.7343,
+                  "bias_mean": -0.097
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.8084,
+                  "mae_mean": 0.2215,
+                  "roc_auc_mean": 0.7053,
+                  "bias_mean": -0.0855
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0663,
+                  "mae_mean": 0.1571,
+                  "roc_auc_mean": 0.8841,
+                  "bias_mean": -0.0764
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.5844,
+                  "mae_mean": 0.1688,
+                  "roc_auc_mean": 0.4872,
+                  "bias_mean": -0.1488
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.3996,
+                  "mae_mean": 0.1807,
+                  "roc_auc_mean": 0.523,
+                  "bias_mean": -0.0949
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.868,
+                  "mae_mean": 0.1857,
+                  "roc_auc_mean": 0.5436,
+                  "bias_mean": -0.0798
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.4106,
+                  "mae_mean": 0.1083,
+                  "roc_auc_mean": 0.7385,
+                  "bias_mean": -0.0806
+                }
+              }
+            },
+            "k_5": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.8253,
+                  "mae_mean": 0.2127,
+                  "roc_auc_mean": 0.8116,
+                  "bias_mean": -0.1624
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.7802,
+                  "mae_mean": 0.2157,
+                  "roc_auc_mean": 0.7971,
+                  "bias_mean": -0.0936
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.8447,
+                  "mae_mean": 0.2293,
+                  "roc_auc_mean": 0.7343,
+                  "bias_mean": -0.0669
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0605,
+                  "mae_mean": 0.1535,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0641
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.7484,
+                  "mae_mean": 0.1735,
+                  "roc_auc_mean": 0.4256,
+                  "bias_mean": -0.1469
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.1009,
+                  "mae_mean": 0.1708,
+                  "roc_auc_mean": 0.4923,
+                  "bias_mean": -0.0706
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.9181,
+                  "mae_mean": 0.1924,
+                  "roc_auc_mean": 0.4872,
+                  "bias_mean": -0.0463
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1808,
+                  "mae_mean": 0.0962,
+                  "roc_auc_mean": 0.5846,
+                  "bias_mean": -0.05
+                }
+              }
+            },
+            "k_8": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.8435,
+                  "mae_mean": 0.216,
+                  "roc_auc_mean": 0.8116,
+                  "bias_mean": -0.162
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.6843,
+                  "mae_mean": 0.2041,
+                  "roc_auc_mean": 0.8406,
+                  "bias_mean": -0.073
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.8275,
+                  "mae_mean": 0.2222,
+                  "roc_auc_mean": 0.7681,
+                  "bias_mean": -0.0547
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1293,
+                  "mae_mean": 0.1666,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0611
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.7601,
+                  "mae_mean": 0.1755,
+                  "roc_auc_mean": 0.3231,
+                  "bias_mean": -0.1434
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.5675,
+                  "mae_mean": 0.1531,
+                  "roc_auc_mean": 0.3538,
+                  "bias_mean": -0.0359
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.7994,
+                  "mae_mean": 0.1817,
+                  "roc_auc_mean": 0.4205,
+                  "bias_mean": -0.0232
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3278,
+                  "mae_mean": 0.1086,
+                  "roc_auc_mean": 0.3,
+                  "bias_mean": -0.0391
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "convnext_s_lwir": {
+      "available": true,
+      "resolved_arch": "convnext_small",
+      "input_mode": "rgb_3ch_matched_to_agtcv_rgb",
+      "elapsed_seconds": 12.66,
+      "backend_source": "timm:convnext_small",
+      "random_source": "timm:convnext_small_untrained_seed777",
+      "depth_indices": {
+        "shallow": 6,
+        "mid": 23,
+        "final": 35
+      },
+      "depth_fractions_actual": {
+        "shallow": 0.17142857142857143,
+        "mid": 0.6571428571428571,
+        "final": 1.0
+      },
+      "feature_dim": 768,
+      "pq8_wire_roundtrip_verified": true,
+      "erank_diagnostics": {
+        "shallow": {
+          "train_erank": 28.19,
+          "eval_erank": 29.29,
+          "eval_uav_erank": 16.59
+        },
+        "mid": {
+          "train_erank": 36.86,
+          "eval_erank": 40.77,
+          "eval_uav_erank": 21.56
+        },
+        "final": {
+          "train_erank": 41.39,
+          "eval_erank": 44.24,
+          "eval_uav_erank": 23.11
+        },
+        "random": {
+          "train_erank": 24.82,
+          "eval_erank": 21.97,
+          "eval_uav_erank": 12.68
+        }
+      },
+      "depth_sweep_zero_shot_slip": {
+        "mid_ffm_pq8_uav": {
+          "roc_auc_mean": 0.7174,
+          "roc_auc_std": 0.0156,
+          "r2_mean": -0.8022,
+          "mae_mean": 0.2246
+        },
+        "mid_ffm_cont_uav": {
+          "roc_auc_mean": 0.7198,
+          "roc_auc_std": 0.0068,
+          "r2_mean": -0.9137,
+          "mae_mean": 0.2348
+        },
+        "pca_frozen_basis_pq8_uav": {
+          "roc_auc_mean": 0.6184,
+          "roc_auc_std": 0.0652,
+          "r2_mean": -1.1158,
+          "mae_mean": 0.2512
+        },
+        "pca_residual_lowrank_ffm_pq8_uav": {
+          "roc_auc_mean": 0.6812,
+          "roc_auc_std": 0.0313,
+          "r2_mean": -0.8644,
+          "mae_mean": 0.2243
+        },
+        "shallow_probe_uav": {
+          "roc_auc_mean": 0.4348,
+          "roc_auc_std": 0.0313,
+          "r2_mean": -1.2247,
+          "mae_mean": 0.248
+        },
+        "mid_probe_uav": {
+          "roc_auc_mean": 0.6039,
+          "roc_auc_std": 0.0068,
+          "r2_mean": -1.506,
+          "mae_mean": 0.2925
+        },
+        "final_probe_uav": {
+          "roc_auc_mean": 0.4493,
+          "roc_auc_std": 0.0,
+          "r2_mean": -1.1735,
+          "mae_mean": 0.2779
+        },
+        "random_probe_uav": {
+          "roc_auc_mean": 0.5217,
+          "roc_auc_std": 0.0205,
+          "r2_mean": -0.9284,
+          "mae_mean": 0.2202
+        }
+      },
+      "crossview_retrieval_90deg": {
+        "unconstrained_mlp_ffm_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0256,
+            "recall_at_5": 0.2692,
+            "mrr": 0.1595
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.5385,
+            "recall_at_5": 0.8462,
+            "mrr": 0.6986
+          }
+        },
+        "pca_frozen_basis_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0897,
+            "recall_at_5": 0.3205,
+            "mrr": 0.2323
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.4872,
+            "recall_at_5": 0.9615,
+            "mrr": 0.657
+          }
+        },
+        "pca_residual_lowrank_ffm_pq8": {
+          "pure_feature": {
+            "recall_at_1": 0.0897,
+            "recall_at_5": 0.4102,
+            "mrr": 0.2447
+          },
+          "indep_gps_anchored": {
+            "recall_at_1": 0.5128,
+            "recall_at_5": 0.8846,
+            "mrr": 0.6683
+          }
+        },
+        "uncompressed_references": {
+          "raw_mid_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.1923,
+              "recall_at_5": 0.4231,
+              "mrr": 0.3227
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9231,
+              "mrr": 0.7056
+            }
+          },
+          "raw_shallow_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.1154,
+              "recall_at_5": 0.4231,
+              "mrr": 0.2428
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9231,
+              "mrr": 0.7087
+            }
+          },
+          "raw_final_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.1154,
+              "recall_at_5": 0.3846,
+              "mrr": 0.2448
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5385,
+              "recall_at_5": 0.9615,
+              "mrr": 0.7115
+            }
+          },
+          "raw_random_cosine": {
+            "pure_feature": {
+              "recall_at_1": 0.0,
+              "recall_at_5": 0.1923,
+              "mrr": 0.1258
+            },
+            "indep_gps_anchored": {
+              "recall_at_1": 0.5,
+              "recall_at_5": 0.8846,
+              "mrr": 0.6786
+            }
+          }
+        },
+        "indep_gps_anchor_only_control": {
+          "recall_at_1": 0.5385,
+          "recall_at_5": 0.8846,
+          "mrr": 0.7006
+        }
+      },
+      "causal_episodic_recalibration": {
+        "unconstrained_mlp_ffm_pq8": {
+          "causal_ordering_verified": true,
+          "retriever_median_latency_ms": 0.1886,
+          "by_k": {
+            "k_0": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.5606,
+                  "mae_mean": 0.2059,
+                  "roc_auc_mean": 0.7512,
+                  "bias_mean": -0.1482
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.8022,
+                  "mae_mean": 0.2246,
+                  "roc_auc_mean": 0.7174,
+                  "bias_mean": -0.173
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.8022,
+                  "mae_mean": 0.2246,
+                  "roc_auc_mean": 0.7174,
+                  "bias_mean": -0.173
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.6044,
+                  "mae_mean": 0.2322,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.1675
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -3.8243,
+                  "mae_mean": 0.1966,
+                  "roc_auc_mean": 0.3846,
+                  "bias_mean": -0.1939
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -4.9857,
+                  "mae_mean": 0.2237,
+                  "roc_auc_mean": 0.3461,
+                  "bias_mean": -0.2152
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -4.9857,
+                  "mae_mean": 0.2237,
+                  "roc_auc_mean": 0.3461,
+                  "bias_mean": -0.2152
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -3.228,
+                  "mae_mean": 0.2151,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.2151
+                }
+              }
+            },
+            "k_1": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.5295,
+                  "mae_mean": 0.1834,
+                  "roc_auc_mean": 0.57,
+                  "bias_mean": -0.0602
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.505,
+                  "mae_mean": 0.2034,
+                  "roc_auc_mean": 0.6184,
+                  "bias_mean": -0.1179
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.505,
+                  "mae_mean": 0.2034,
+                  "roc_auc_mean": 0.6184,
+                  "bias_mean": -0.1179
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3917,
+                  "mae_mean": 0.1999,
+                  "roc_auc_mean": 0.558,
+                  "bias_mean": -0.1142
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.9947,
+                  "mae_mean": 0.1127,
+                  "roc_auc_mean": 0.5641,
+                  "bias_mean": -0.0771
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -3.1588,
+                  "mae_mean": 0.1792,
+                  "roc_auc_mean": 0.4513,
+                  "bias_mean": -0.1443
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.1588,
+                  "mae_mean": 0.1792,
+                  "roc_auc_mean": 0.4513,
+                  "bias_mean": -0.1443
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -1.3745,
+                  "mae_mean": 0.1497,
+                  "roc_auc_mean": 0.7,
+                  "bias_mean": -0.1434
+                }
+              }
+            },
+            "k_3": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.0833,
+                  "mae_mean": 0.149,
+                  "roc_auc_mean": 0.6232,
+                  "bias_mean": -0.0581
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.1906,
+                  "mae_mean": 0.1678,
+                  "roc_auc_mean": 0.715,
+                  "bias_mean": -0.0815
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.2539,
+                  "mae_mean": 0.1746,
+                  "roc_auc_mean": 0.7778,
+                  "bias_mean": -0.0774
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0663,
+                  "mae_mean": 0.1571,
+                  "roc_auc_mean": 0.8841,
+                  "bias_mean": -0.0764
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.5377,
+                  "mae_mean": 0.0979,
+                  "roc_auc_mean": 0.6359,
+                  "bias_mean": -0.0613
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.9586,
+                  "mae_mean": 0.1448,
+                  "roc_auc_mean": 0.4257,
+                  "bias_mean": -0.0901
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.237,
+                  "mae_mean": 0.155,
+                  "roc_auc_mean": 0.4154,
+                  "bias_mean": -0.081
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.4106,
+                  "mae_mean": 0.1083,
+                  "roc_auc_mean": 0.7385,
+                  "bias_mean": -0.0806
+                }
+              }
+            },
+            "k_5": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.0483,
+                  "mae_mean": 0.1485,
+                  "roc_auc_mean": 0.8503,
+                  "bias_mean": -0.0616
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.1329,
+                  "mae_mean": 0.1598,
+                  "roc_auc_mean": 0.8164,
+                  "bias_mean": -0.0663
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.2485,
+                  "mae_mean": 0.1691,
+                  "roc_auc_mean": 0.8406,
+                  "bias_mean": -0.0622
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0605,
+                  "mae_mean": 0.1535,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0641
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.4216,
+                  "mae_mean": 0.0977,
+                  "roc_auc_mean": 0.5897,
+                  "bias_mean": -0.0514
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.6599,
+                  "mae_mean": 0.1336,
+                  "roc_auc_mean": 0.3897,
+                  "bias_mean": -0.0607
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.1278,
+                  "mae_mean": 0.1462,
+                  "roc_auc_mean": 0.3743,
+                  "bias_mean": -0.0496
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1808,
+                  "mae_mean": 0.0962,
+                  "roc_auc_mean": 0.5846,
+                  "bias_mean": -0.05
+                }
+              }
+            },
+            "k_8": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.0899,
+                  "mae_mean": 0.1573,
+                  "roc_auc_mean": 0.8503,
+                  "bias_mean": -0.0654
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.1701,
+                  "mae_mean": 0.169,
+                  "roc_auc_mean": 0.8454,
+                  "bias_mean": -0.0592
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.316,
+                  "mae_mean": 0.183,
+                  "roc_auc_mean": 0.8454,
+                  "bias_mean": -0.0552
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1293,
+                  "mae_mean": 0.1666,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0611
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.4581,
+                  "mae_mean": 0.1016,
+                  "roc_auc_mean": 0.441,
+                  "bias_mean": -0.0465
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -1.7061,
+                  "mae_mean": 0.1406,
+                  "roc_auc_mean": 0.2769,
+                  "bias_mean": -0.0429
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -2.3156,
+                  "mae_mean": 0.1597,
+                  "roc_auc_mean": 0.2103,
+                  "bias_mean": -0.033
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3278,
+                  "mae_mean": 0.1086,
+                  "roc_auc_mean": 0.3,
+                  "bias_mean": -0.0391
+                }
+              }
+            }
+          }
+        },
+        "pca_residual_lowrank_ffm_pq8": {
+          "causal_ordering_verified": true,
+          "retriever_median_latency_ms": 0.1872,
+          "by_k": {
+            "k_0": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.7733,
+                  "mae_mean": 0.2124,
+                  "roc_auc_mean": 0.7536,
+                  "bias_mean": -0.1542
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.8644,
+                  "mae_mean": 0.2243,
+                  "roc_auc_mean": 0.6812,
+                  "bias_mean": -0.1503
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.8644,
+                  "mae_mean": 0.2243,
+                  "roc_auc_mean": 0.6812,
+                  "bias_mean": -0.1503
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.6044,
+                  "mae_mean": 0.2322,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.1675
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -4.9683,
+                  "mae_mean": 0.2101,
+                  "roc_auc_mean": 0.441,
+                  "bias_mean": -0.2008
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -5.425,
+                  "mae_mean": 0.2292,
+                  "roc_auc_mean": 0.3795,
+                  "bias_mean": -0.197
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -5.425,
+                  "mae_mean": 0.2292,
+                  "roc_auc_mean": 0.3795,
+                  "bias_mean": -0.197
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -3.228,
+                  "mae_mean": 0.2151,
+                  "roc_auc_mean": 0.5,
+                  "bias_mean": -0.2151
+                }
+              }
+            },
+            "k_1": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.4197,
+                  "mae_mean": 0.1888,
+                  "roc_auc_mean": 0.57,
+                  "bias_mean": -0.1019
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.7076,
+                  "mae_mean": 0.2251,
+                  "roc_auc_mean": 0.6329,
+                  "bias_mean": -0.1031
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.7076,
+                  "mae_mean": 0.2251,
+                  "roc_auc_mean": 0.6329,
+                  "bias_mean": -0.1031
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3917,
+                  "mae_mean": 0.1999,
+                  "roc_auc_mean": 0.558,
+                  "bias_mean": -0.1142
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.1674,
+                  "mae_mean": 0.1506,
+                  "roc_auc_mean": 0.5385,
+                  "bias_mean": -0.128
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -4.0336,
+                  "mae_mean": 0.2124,
+                  "roc_auc_mean": 0.4308,
+                  "bias_mean": -0.1347
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -4.0336,
+                  "mae_mean": 0.2124,
+                  "roc_auc_mean": 0.4308,
+                  "bias_mean": -0.1347
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -1.3745,
+                  "mae_mean": 0.1497,
+                  "roc_auc_mean": 0.7,
+                  "bias_mean": -0.1434
+                }
+              }
+            },
+            "k_3": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.3316,
+                  "mae_mean": 0.1859,
+                  "roc_auc_mean": 0.657,
+                  "bias_mean": -0.1192
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.4241,
+                  "mae_mean": 0.1973,
+                  "roc_auc_mean": 0.715,
+                  "bias_mean": -0.0991
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.4579,
+                  "mae_mean": 0.198,
+                  "roc_auc_mean": 0.7826,
+                  "bias_mean": -0.0686
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0663,
+                  "mae_mean": 0.1571,
+                  "roc_auc_mean": 0.8841,
+                  "bias_mean": -0.0764
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.1594,
+                  "mae_mean": 0.1501,
+                  "roc_auc_mean": 0.5743,
+                  "bias_mean": -0.1358
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.6731,
+                  "mae_mean": 0.1754,
+                  "roc_auc_mean": 0.4667,
+                  "bias_mean": -0.1124
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.2494,
+                  "mae_mean": 0.1922,
+                  "roc_auc_mean": 0.4462,
+                  "bias_mean": -0.079
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.4106,
+                  "mae_mean": 0.1083,
+                  "roc_auc_mean": 0.7385,
+                  "bias_mean": -0.0806
+                }
+              }
+            },
+            "k_5": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.4227,
+                  "mae_mean": 0.1881,
+                  "roc_auc_mean": 0.7247,
+                  "bias_mean": -0.1187
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.4024,
+                  "mae_mean": 0.1947,
+                  "roc_auc_mean": 0.7488,
+                  "bias_mean": -0.0846
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.5177,
+                  "mae_mean": 0.2029,
+                  "roc_auc_mean": 0.8164,
+                  "bias_mean": -0.0574
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.0605,
+                  "mae_mean": 0.1535,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0641
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.3679,
+                  "mae_mean": 0.1512,
+                  "roc_auc_mean": 0.5282,
+                  "bias_mean": -0.1294
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.5037,
+                  "mae_mean": 0.1688,
+                  "roc_auc_mean": 0.4615,
+                  "bias_mean": -0.0884
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.4166,
+                  "mae_mean": 0.1939,
+                  "roc_auc_mean": 0.4,
+                  "bias_mean": -0.0534
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1808,
+                  "mae_mean": 0.0962,
+                  "roc_auc_mean": 0.5846,
+                  "bias_mean": -0.05
+                }
+              }
+            },
+            "k_8": {
+              "full_causal_stream_n26": {
+                "experience_store_retriever": {
+                  "r2_mean": -0.4072,
+                  "mae_mean": 0.1855,
+                  "roc_auc_mean": 0.7391,
+                  "bias_mean": -0.1115
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -0.3629,
+                  "mae_mean": 0.1854,
+                  "roc_auc_mean": 0.8164,
+                  "bias_mean": -0.0606
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -0.5553,
+                  "mae_mean": 0.196,
+                  "roc_auc_mean": 0.8309,
+                  "bias_mean": -0.0524
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.1293,
+                  "mae_mean": 0.1666,
+                  "roc_auc_mean": 0.8986,
+                  "bias_mean": -0.0611
+                }
+              },
+              "shared_full_history_cohort_t8_25_n18": {
+                "experience_store_retriever": {
+                  "r2_mean": -2.2571,
+                  "mae_mean": 0.1461,
+                  "roc_auc_mean": 0.441,
+                  "bias_mean": -0.1175
+                },
+                "ffm_plus_episodic_residual": {
+                  "r2_mean": -2.2633,
+                  "mae_mean": 0.1552,
+                  "roc_auc_mean": 0.1795,
+                  "bias_mean": -0.0504
+                },
+                "ffm_plus_online_mean_bias": {
+                  "r2_mean": -3.5254,
+                  "mae_mean": 0.1832,
+                  "roc_auc_mean": 0.2718,
+                  "bias_mean": -0.0406
+                },
+                "blind_running_mean_control": {
+                  "r2_mean": -0.3278,
+                  "mae_mean": 0.1086,
+                  "roc_auc_mean": 0.3,
+                  "bias_mean": -0.0391
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "colab_session_name": "u_physreuse_a100_b2"
+}

@@ -1,0 +1,125 @@
+{
+  "manifest_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/scenes/cross_umwelt_offroad_v1.scene.json",
+  "bandwidth_ledger": {
+    "num_regions": 64,
+    "int8_kb_per_frame": 6.62,
+    "int8_kbps_at_5hz": 271.4,
+    "pq8_kb_per_frame": 1.25,
+    "pq8_kbps_at_5hz": 51.2
+  },
+  "memory_footprint": {
+    "record_bytes": 296,
+    "long_term_mb": 14.11,
+    "episodic_mb": 1.41
+  },
+  "embodiments": {
+    "sc2i_agv_4wd4ws": {
+      "xml_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/mjcf/cross_umwelt_sc2i_agv_4wd4ws.xml",
+      "nq": 11,
+      "nv": 10,
+      "nu": 4,
+      "chrono_soil_zones_attached": [
+        "trap2_zoneA_dry_crust",
+        "trap2_zoneB_saturated_mud",
+        "trap3_zoneA_compacted_gravel",
+        "trap3_zoneB_loose_scree",
+        "trap4_composite_drift_corridor"
+      ],
+      "pos_after_1s_xyz": [
+        0.4522,
+        -0.0005,
+        0.1333
+      ],
+      "imu_z_after_1s": 9.81
+    },
+    "go2_edu_scout": {
+      "xml_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/mjcf/cross_umwelt_go2_edu_scout.xml",
+      "nq": 19,
+      "nv": 18,
+      "nu": 12,
+      "chrono_soil_zones_attached": [
+        "trap2_zoneA_dry_crust",
+        "trap2_zoneB_saturated_mud",
+        "trap3_zoneA_compacted_gravel",
+        "trap3_zoneB_loose_scree",
+        "trap4_composite_drift_corridor"
+      ],
+      "pos_after_1s_xyz": [
+        -0.0,
+        0.0,
+        0.381
+      ],
+      "imu_z_after_1s": 9.81
+    },
+    "tracked_rover_light": {
+      "xml_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/mjcf/cross_umwelt_tracked_rover_light.xml",
+      "nq": 13,
+      "nv": 12,
+      "nu": 6,
+      "chrono_soil_zones_attached": [
+        "trap2_zoneA_dry_crust",
+        "trap2_zoneB_saturated_mud",
+        "trap3_zoneA_compacted_gravel",
+        "trap3_zoneB_loose_scree",
+        "trap4_composite_drift_corridor"
+      ],
+      "pos_after_1s_xyz": [
+        0.3137,
+        -0.0029,
+        0.0718
+      ],
+      "imu_z_after_1s": 9.81
+    },
+    "heavy_warthog_ugv_ood_extrap": {
+      "xml_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/mjcf/cross_umwelt_heavy_warthog_ugv_ood_extrap.xml",
+      "nq": 11,
+      "nv": 10,
+      "nu": 4,
+      "chrono_soil_zones_attached": [
+        "trap2_zoneA_dry_crust",
+        "trap2_zoneB_saturated_mud",
+        "trap3_zoneA_compacted_gravel",
+        "trap3_zoneB_loose_scree",
+        "trap4_composite_drift_corridor"
+      ],
+      "pos_after_1s_xyz": [
+        0.5583,
+        -0.0,
+        0.3176
+      ],
+      "imu_z_after_1s": 9.81
+    },
+    "heavy_b2_quadruped_ood_extrap": {
+      "xml_path": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/mjcf/cross_umwelt_heavy_b2_quadruped_ood_extrap.xml",
+      "nq": 19,
+      "nv": 18,
+      "nu": 12,
+      "chrono_soil_zones_attached": [
+        "trap2_zoneA_dry_crust",
+        "trap2_zoneB_saturated_mud",
+        "trap3_zoneA_compacted_gravel",
+        "trap3_zoneB_loose_scree",
+        "trap4_composite_drift_corridor"
+      ],
+      "pos_after_1s_xyz": [
+        0.0,
+        0.0,
+        0.6535
+      ],
+      "imu_z_after_1s": 9.81
+    }
+  },
+  "renders": {
+    "uav_nadir_lwir_16bit": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/renders/uav_nadir_lwir_16bit.png",
+    "uav_nadir_lwir_preview": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/renders/uav_nadir_lwir_preview.png",
+    "mujoco_uav_nadir_rgb": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/renders/mujoco_uav_nadir_rgb.png",
+    "mujoco_ugv_fpv_rgb": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/renders/mujoco_ugv_fpv_rgb.png",
+    "mujoco_overview_iso": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/renders/mujoco_overview_iso.png",
+    "mujoco_hero_closeup": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/renders/mujoco_hero_closeup.png"
+  },
+  "blender_scripts_verified": [
+    "/mnt/nas/zhiweiw/projects/embodied_sim/blender/scene_manifest_schema.py",
+    "/mnt/nas/zhiweiw/projects/embodied_sim/blender/import_u_physreuse_scene.py",
+    "/mnt/nas/zhiweiw/projects/embodied_sim/blender/export_mjcf_compatible_meshes.py"
+  ]
+}

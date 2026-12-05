@@ -1,0 +1,29 @@
+# Surface Clutter & Aerodynamic Density-Mass Association
+clutter_classes:
+  dry_leaves:
+    mass_range_kg: [0.005, 0.02]
+    drag_coeff_cd: 1.35
+    frontal_area_m2: 0.012
+    surface_friction_override: null
+    traversable_all_ground: true
+  wet_leaf_mat:
+    mass_range_kg: [0.015, 0.04]
+    drag_coeff_cd: 0.45
+    surface_friction_override_mu: [0.20, 0.30]
+    can_conceal_dense_rock: true
+  light_debris_carton_plastic:
+    mass_range_kg: [0.05, 0.80]
+    drag_coeff_cd: 1.15
+    frontal_area_m2: 0.06
+    wind_visible_motion_threshold_mps: 3.5
+  dense_rock_rubble:
+    mass_range_kg: [3.0, 20.0]
+    drag_coeff_cd: 0.95
+    frontal_area_m2: 0.05
+    stationary_under_10mps_gust: true
+    ground_hazard: {agv_underbody_or_yaw: high, humanoid_trip: critical, go2_step_over: medium}
+  metameric_density_pair:
+    # Identical visual mesh & MDL texture: hollow foam/cardboard shell vs dense ballasted rock/box
+    light_shell_mass_kg: 0.25
+    dense_solid_mass_kg: 12.0
+    test_conditions: [windy_exposed, calm_or_leeward_shadow]

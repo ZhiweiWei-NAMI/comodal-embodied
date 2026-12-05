@@ -1,0 +1,37 @@
+# Persistent Google Colab GPU Provisioning & Google Drive Mount Policy
+# STRICT REQUIREMENT: ONLY request GPUs >= A100 40GB (e.g. H100 / A100). NEVER accept < A100 (T4 / L4 / V100 / P100).
+session_name: u_physreuse_a100
+conda_env_bin: /mnt/nas/zhiweiw/envs/conda/colab_py312/bin
+proxy_env_script: /home/zhiweiw/.config/proxy/env.sh
+
+gpu_policy:
+  # Ordered preference: strongest eligible GPU first, strictly >= A100 40GB
+  # H100 (80GB HBM3), G4 (RTX PRO 6000 Blackwell 96GB), A100 (40GB/80GB HBM2e)
+  preferred_gpus:
+    - H100
+    - G4
+    - A100
+  forbidden_gpu_patterns:
+    - T4
+    - L4
+    - V100
+    - P100
+    - K80
+    - P4
+  min_vram_mib: 38000  # A100 40GB reports ~40536–40960 MiB; H100 ~81559 MiB; G4 ~97887 MiB
+  reject_and_stop_on_downgrade: true
+
+gdrive:
+  mount_point: /content/drive
+  workspace_subdir: MyDrive/u_physreuse_workspace
+  attempt_mount_on_connect: true
+
+retry_and_reporting:
+  base_interval_s: 30
+  max_backoff_s: 180
+  keepalive_interval_s: 300
+  status_file: /mnt/nas/zhiweiw/scratch/logs/colab_daemon/status.json
+  events_jsonl: /mnt/nas/zhiweiw/scratch/logs/colab_daemon/events.jsonl
+  alerts_log: /mnt/nas/zhiweiw/scratch/logs/colab_daemon/alerts.log
+  oauth_inbox_file: /mnt/nas/zhiweiw/scratch/logs/colab_daemon/oauth_code.txt
+  gdrive_auth_inbox_file: /mnt/nas/zhiweiw/scratch/logs/colab_daemon/gdrive_auth_code.txt

@@ -1,0 +1,91 @@
+# =====================================================================
+# U-PhysReuse / SC2I Embodied Sim (.gitignore)
+# Keeps all source code, configs, docs, experiment reports, tables, and
+# camera-ready figures; excludes heavyweight checkpoints, meshes, raw
+# renders, datasets, caches, temporary artifacts, and secrets.
+# =====================================================================
+
+# Python & IDE / OS junk
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+*.swp
+*.tmp
+=
+=_st
+
+# Heavyweight model weights, checkpoints, numeric arrays, archives
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.bin
+*.onnx
+*.npz
+*.npy
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.rar
+*.7z
+
+# Heavyweight 3D scenes, meshes, textures, HDRIs, videos
+*.blend
+*.blend1
+*.glb
+*.gltf
+*.usd
+*.usda
+*.usdc
+*.obj
+*.mtl
+*.stl
+*.STL
+*.dae
+*.fbx
+*.hdr
+*.exr
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Heavyweight asset directories (keep reports, figures, and hero PNGs only)
+assets/tienkung_urdf/
+assets/skies/
+assets/pbr_textures/
+assets/robots/
+assets/chrono_tables/
+assets/mjcf/
+assets/usd/
+assets/u_physreuse/checkpoints/
+assets/u_physreuse/external_env/
+assets/u_physreuse/external_robots/
+assets/u_physreuse/mjcf/
+assets/u_physreuse/textures/
+assets/u_physreuse/meshes/
+assets/u_physreuse/scenes/
+assets/u_physreuse/blender/
+assets/u_physreuse/renders/*
+!assets/u_physreuse/renders/fig_4traps_rgb_vs_lwir_plate.png
+!assets/u_physreuse/renders/fig_robot_cohort_lineup.png
+
+# Secrets, tokens, credentials, local caches
+.env
+.env.*
+*credentials*
+*secret*
+*token*.json
+*.pem
+*.key
+id_ed25519*
+id_rsa*

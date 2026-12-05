@@ -1,0 +1,51 @@
+# Robot 3: Omnidirectional 4WD4WS Wheeled AGV (SC2I Existing x5; 2 deployed: Scout #1 + Same-Morphology Control #2)
+robot_id: sc2i_agv_4wd4ws
+role: [contact_scout, same_morphology_control, wheeled_recipient]
+hardware_counterpart:
+  model: "SC2I Sunny Optical 4WD4WS Omnidirectional AGV + Compact IPC + Embedded AI Compute"
+  count_in_sim: 2
+  time_sync: "SC2I Hardware Time-Sync Box"
+kinematics_dynamics:
+  # Full 4-steer + 4-drive rigid-body joint model (NO planar kinematic base)
+  steer_joints: [fl_steer, fr_steer, rl_steer, rr_steer]
+  wheel_joints: [fl_wheel, fr_wheel, rl_wheel, rr_wheel]
+  # Nominal values pending hardware measurement in calibration_real/
+  wheelbase_m: 0.65
+  track_width_m: 0.52
+  wheel_radius_m: 0.10
+  wheel_width_m: 0.06
+  total_mass_kg: 55.0
+  max_steer_rate_rad_s: 2.5
+  max_wheel_torque_nm: 35.0
+control:
+  physics_hz: 200
+  inner_servo_hz: 200
+  supervisory_hz: 50
+  telemetry_hz: 100
+  cmd_delay_s: 0.02
+sensors:
+  proprioception:
+    channels: [steer_enc_4, wheel_vel_enc_4, motor_current_4, body_imu_6dof]
+  ego_rgb_depth:
+    type: TiledCamera
+    resolution_wh: [640, 480]
+    hfov_deg: 87.0
+    mount_height_m: 0.65
+    render_schedule: [commitment]
+  lidar_32:
+    model: "SC2I 32-beam Mechanical LiDAR"
+    mount_height_m: 0.78
+  radar_4d_77ghz:
+    model: "SC2I 77GHz 4D Imaging Radar"
+    mount_height_m: 0.55
+    fog_rain_penetration: true
+    outputs: [xyz_sparse, doppler_vr, rcs_db]
+scout_maneuver:
+  stage_offset_before_patch_m: 0.10
+  phases:
+    - {vx_mps: 0.25, duration_s: 1.6}
+    - {vx_mps: 0.00, duration_s: 0.6}
+    - {vx_mps: -0.25, duration_s: 1.6}
+  accel_limit_mps2: 0.8
+  total_duration_s: 3.8
+recipient_actions: [direct_nominal, direct_slow, rigid_bypass]

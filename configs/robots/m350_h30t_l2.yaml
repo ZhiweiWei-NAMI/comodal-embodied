@@ -1,0 +1,38 @@
+# Robot 1: Aerial Multimodal Global Observer (SC2I DJI M350 RTK + Zenmuse H30T + Zenmuse L2 / Mavic 3E)
+robot_id: m350_h30t_l2
+role: aerial_global_observer
+hardware_counterpart:
+  primary: "DJI Matrice 350 RTK + Zenmuse H30T + Zenmuse L2"
+  lightweight_backup: "DJI Mavic 3 Enterprise (RTK)"
+  indoor_overhead_fallback: "SC2I Triggered Industrial Camera (fixed ceiling mount)"
+pose_model:
+  mode: prescribed_or_replayed_trajectory
+  nominal_altitude_m: 15.0
+  altitude_range_m: [12.0, 20.0]
+  nadir_anchor_xyz_m: [15.0, 0.0, 15.0]
+  indoor_ceiling_loss_of_aerial: true
+  rtk_position_noise_std_m: [0.02, 0.02, 0.04]
+  gimbal_attitude_noise_std_deg: [0.15, 0.15, 0.30]
+sensors:
+  rgb_wide:
+    type: TiledCamera
+    resolution_wh: [960, 720]
+    hfov_deg: 72.0
+    render_schedule: [pre_probe, post_probe, commitment]
+    wind_microburst:
+      enabled_when_wind_mps_gt: 1.0
+      frames: 3
+      dt_s: 0.5
+  thermal_lwir:
+    type: ThermalAOV
+    source_aov: PtSelfIllumination
+    resolution_wh: [640, 512]
+    hfov_deg: 61.0
+    gaussian_blur_sigma_px: 1.2
+    netd_noise_k: 0.05
+    real_calibration_ref: "Zenmuse H30T + GA3T (2026)"
+  lidar_3d:
+    type: RayCasterLidar
+    channels: 32
+    max_range_m: 60.0
+    rain_fog_attenuation: true

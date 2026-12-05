@@ -1,0 +1,34 @@
+# Resource & multi-user safety guardrails for bld (4x RTX 4090, 251GB RAM, 65GB /, 2.3TB NAS)
+server: bld
+gpu:
+  max_gpus_per_job: 1
+  min_free_vram_gb: 4.0
+  min_prelaunch_free_vram_mib: 4096
+  min_runtime_reserve_vram_mib: 1024
+  clone_scale_ladder: [1, 4, 8]
+  separate_vlm_process: true
+host_memory:
+  docker_memory_limit: "48g"
+  docker_memory_swap: "48g"
+  docker_shm_size: "4g"
+cpu:
+  mujoco_chrono_workers_initial: 4
+  mujoco_chrono_workers_max: 8
+  omp_num_threads: 1
+  nice_level: 10
+storage:
+  nas_root: "/mnt/nas/zhiweiw"
+  hot_cache_base: "/tmp/zhiweiw_ov_cache"
+  min_root_free_gb: 25
+  max_docker_delta_gb: 8
+  max_hot_cache_gb: 8
+  docker_log_max_size: "20m"
+  docker_log_max_file: "3"
+clocks:
+  physics_hz: 200
+  physics_sensitivity_hz: 400
+  policy_hz: 50
+  agv_inner_servo_hz: 200
+  telemetry_hz: 100
+  wind_microburst_frames: 3
+  wind_microburst_dt_s: 0.5

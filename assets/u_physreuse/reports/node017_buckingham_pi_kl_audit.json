@@ -1,0 +1,202 @@
+{
+  "node_id": "node_017_buckingham_pi_dimensionless_proprio",
+  "nice": 10,
+  "elapsed_sec": 19.09,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "unit_invariants": {
+    "unit_invariants_ok": true,
+    "orthogonal_init_sv_range": [
+      0.999999,
+      1.0
+    ],
+    "simnorm_l1_err": 4.8e-07,
+    "simnorm_l2_range": [
+      0.7971,
+      0.8202
+    ],
+    "simnorm_ilr_tangent_dim": 28,
+    "branch_a_grad_from_branch_b": 0,
+    "warthog_froude_max": 1.1653,
+    "warthog_pi_pressure": 1.76,
+    "warthog_power_char_w": 2202.34
+  },
+  "input_5ch_kl_audit": {
+    "quadruped_anymal_d_ood_id": {
+      "raw_fixed_scale": {
+        "kl_diag_target_to_ref": 3.379573,
+        "kl_diag_symmetric": 11.146323,
+        "kl_full_target_to_ref": 5.09564,
+        "mean_l2_shift": 3.122569,
+        "effective_cov_eps": 0.0072798631331197515
+      },
+      "buckingham_pi": {
+        "kl_diag_target_to_ref": 2.860621,
+        "kl_diag_symmetric": 6.473338,
+        "kl_full_target_to_ref": 6.282712,
+        "mean_l2_shift": 0.283923,
+        "effective_cov_eps": 8.025135134750057e-05
+      },
+      "kl_diag_reduction_pct": 15.36,
+      "kl_full_reduction_pct": -23.3
+    },
+    "heavy_warthog_ugv_ood_extrap": {
+      "raw_fixed_scale": {
+        "kl_diag_target_to_ref": 6.701061,
+        "kl_diag_symmetric": 31.611047,
+        "kl_full_target_to_ref": 9.017552,
+        "mean_l2_shift": 4.149839,
+        "effective_cov_eps": 0.0072798631331197515
+      },
+      "buckingham_pi": {
+        "kl_diag_target_to_ref": 7.137576,
+        "kl_diag_symmetric": 47.041001,
+        "kl_full_target_to_ref": 10.086899,
+        "mean_l2_shift": 0.570983,
+        "effective_cov_eps": 8.025135134750057e-05
+      },
+      "kl_diag_reduction_pct": -6.51,
+      "kl_full_reduction_pct": -11.86
+    },
+    "heavy_b2_quadruped_ood_extrap": {
+      "raw_fixed_scale": {
+        "kl_diag_target_to_ref": 4.623605,
+        "kl_diag_symmetric": 6.711907,
+        "kl_full_target_to_ref": 6.844038,
+        "mean_l2_shift": 2.376034,
+        "effective_cov_eps": 0.0072798631331197515
+      },
+      "buckingham_pi": {
+        "kl_diag_target_to_ref": 4.484884,
+        "kl_diag_symmetric": 23.830095,
+        "kl_full_target_to_ref": 8.730623,
+        "mean_l2_shift": 0.47185,
+        "effective_cov_eps": 8.025135134750057e-05
+      },
+      "kl_diag_reduction_pct": 3.0,
+      "kl_full_reduction_pct": -27.57
+    }
+  },
+  "latent_kl_audit_3seed_mean": {
+    "quadruped_anymal_d_ood_id": {
+      "regularization": "scale_relative_1e-3_mean_var_ref",
+      "same_encoder_buckingham_pi": {
+        "phi32_kl_full_raw": 39.1317,
+        "phi32_kl_full_pi": 37.6059,
+        "phi32_kl_full_reduction_pct": 3.9,
+        "phi32_mean_l2_raw": 0.6705,
+        "phi32_mean_l2_pi": 0.2576,
+        "phi32_mean_l2_reduction_pct": 61.57,
+        "phi32_kl_diag_raw": 14.3839,
+        "phi32_kl_diag_pi": 25.9551,
+        "phi32_kl_diag_reduction_pct": -80.45,
+        "cond48_kl_full_raw": 1190.3044,
+        "cond48_kl_full_pi": 1468.1314,
+        "cond48_kl_full_reduction_pct": -23.34,
+        "cond48_kl_diag_raw": 68.3292,
+        "cond48_kl_diag_pi": 77.0513,
+        "cond48_kl_diag_reduction_pct": -12.76
+      },
+      "spectral_simnorm_ilr28_tangent": {
+        "phi_ilr28_kl_full": 46.4456,
+        "phi_ilr28_kl_full_vs_raw_phi32_reduction_pct": -18.69,
+        "phi_ilr28_kl_diag": 17.9942,
+        "phi_ilr28_kl_diag_vs_raw_phi32_reduction_pct": -25.1,
+        "cond44_ilr_kl_full": 400.8086,
+        "cond44_ilr_kl_full_vs_raw_cond48_reduction_pct": 66.33,
+        "cond44_ilr_kl_diag": 59.4932,
+        "cond44_ilr_kl_diag_vs_raw_cond48_reduction_pct": 12.93
+      }
+    },
+    "heavy_warthog_ugv_ood_extrap": {
+      "regularization": "scale_relative_1e-3_mean_var_ref",
+      "same_encoder_buckingham_pi": {
+        "phi32_kl_full_raw": 87.5942,
+        "phi32_kl_full_pi": 32.1939,
+        "phi32_kl_full_reduction_pct": 63.25,
+        "phi32_mean_l2_raw": 0.5467,
+        "phi32_mean_l2_pi": 0.2232,
+        "phi32_mean_l2_reduction_pct": 59.17,
+        "phi32_kl_diag_raw": 9.4463,
+        "phi32_kl_diag_pi": 23.8495,
+        "phi32_kl_diag_reduction_pct": -152.48,
+        "cond48_kl_full_raw": 82320.1232,
+        "cond48_kl_full_pi": 27407.7639,
+        "cond48_kl_full_reduction_pct": 66.71,
+        "cond48_kl_diag_raw": 520.5407,
+        "cond48_kl_diag_pi": 218.3689,
+        "cond48_kl_diag_reduction_pct": 58.05
+      },
+      "spectral_simnorm_ilr28_tangent": {
+        "phi_ilr28_kl_full": 108.4546,
+        "phi_ilr28_kl_full_vs_raw_phi32_reduction_pct": -23.81,
+        "phi_ilr28_kl_diag": 16.8334,
+        "phi_ilr28_kl_diag_vs_raw_phi32_reduction_pct": -78.2,
+        "cond44_ilr_kl_full": 6691.323,
+        "cond44_ilr_kl_full_vs_raw_cond48_reduction_pct": 91.87,
+        "cond44_ilr_kl_diag": 186.0189,
+        "cond44_ilr_kl_diag_vs_raw_cond48_reduction_pct": 64.26
+      }
+    },
+    "heavy_b2_quadruped_ood_extrap": {
+      "regularization": "scale_relative_1e-3_mean_var_ref",
+      "same_encoder_buckingham_pi": {
+        "phi32_kl_full_raw": 93.4233,
+        "phi32_kl_full_pi": 63.3959,
+        "phi32_kl_full_reduction_pct": 32.14,
+        "phi32_mean_l2_raw": 0.5218,
+        "phi32_mean_l2_pi": 0.2728,
+        "phi32_mean_l2_reduction_pct": 47.71,
+        "phi32_kl_diag_raw": 6.7825,
+        "phi32_kl_diag_pi": 24.4946,
+        "phi32_kl_diag_reduction_pct": -261.14,
+        "cond48_kl_full_raw": 30307.854,
+        "cond48_kl_full_pi": 11937.3788,
+        "cond48_kl_full_reduction_pct": 60.61,
+        "cond48_kl_diag_raw": 311.4894,
+        "cond48_kl_diag_pi": 150.9907,
+        "cond48_kl_diag_reduction_pct": 51.53
+      },
+      "spectral_simnorm_ilr28_tangent": {
+        "phi_ilr28_kl_full": 73.5607,
+        "phi_ilr28_kl_full_vs_raw_phi32_reduction_pct": 21.26,
+        "phi_ilr28_kl_diag": 21.2316,
+        "phi_ilr28_kl_diag_vs_raw_phi32_reduction_pct": -213.03,
+        "cond44_ilr_kl_full": 2948.1773,
+        "cond44_ilr_kl_full_vs_raw_cond48_reduction_pct": 90.27,
+        "cond44_ilr_kl_diag": 126.6229,
+        "cond44_ilr_kl_diag_vs_raw_cond48_reduction_pct": 59.35
+      }
+    }
+  },
+  "anymal_d_id_task_check": {
+    "available": true,
+    "source_report": "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phase2_branch_a_decoupled_ood_eval.json",
+    "anymal_d_wm_loss_pi_decoupled": 0.522713,
+    "anymal_d_wm_loss_baseline": 0.522864,
+    "anymal_d_wm_loss_improved": true,
+    "anymal_d_b1_survival_pi_decoupled_pct": 66.67,
+    "anymal_d_b1_survival_baseline_pct": 66.67,
+    "anymal_d_zero_id_task_degradation": true
+  },
+  "pass_gate": {
+    "target": "Warthog zero-shot latent KL shift reduced >= 60% (scale-relative, same-encoder phi32 & ILR-44 cond) with zero ID degradation",
+    "same_encoder_warthog_phi32_kl_full_reduction_pct": 63.25,
+    "same_encoder_warthog_phi32_l2_reduction_pct": 59.17,
+    "same_encoder_warthog_cond48_kl_full_reduction_pct": 66.71,
+    "same_encoder_anymal_d_phi32_kl_full_reduction_pct": 3.9,
+    "same_encoder_anymal_d_phi32_l2_reduction_pct": 61.57,
+    "same_encoder_phi32_passed": true,
+    "simnorm_ilr44_warthog_cond_kl_full_reduction_pct": 91.87,
+    "simnorm_ilr44_warthog_cond_kl_diag_reduction_pct": 64.26,
+    "simnorm_ilr44_anymal_d_cond_kl_full_reduction_pct": 66.33,
+    "simnorm_ilr44_anymal_d_cond_kl_diag_reduction_pct": 12.93,
+    "simnorm_ilr28_warthog_phi_kl_full_reduction_pct_info": -23.81,
+    "simnorm_ilr44_cond_passed": true,
+    "anymal_d_id_task_passed": true,
+    "passed": true
+  }
+}

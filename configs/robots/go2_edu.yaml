@@ -1,0 +1,34 @@
+# Robot 2: Quadruped All-Terrain Scout & Recipient (Procured Unitree Go2 EDU + SDK2)
+robot_id: go2_edu
+role: [contact_scout, cross_morphology_recipient]
+hardware_counterpart:
+  model: "Unitree Go2 EDU (wired SDK2)"
+  procurement_status: planned
+  isaaclab_asset_cfg: "isaaclab_assets.robots.unitree:UNITREE_GO2_CFG"
+physical_nominal:
+  # To be updated with delivered unit measurements in calibration_real/
+  mass_kg: 15.0
+  foot_pad_radius_m: 0.022
+  eye_height_m: 0.35
+control:
+  physics_hz: 200
+  policy_hz: 50
+  decimation: 4
+  telemetry_hz: 100
+  cmd_delay_s: 0.02
+sensors:
+  proprioception:
+    channels: [joint_pos_12, joint_vel_12, joint_torque_est_12, body_imu_6dof, foot_force_4]
+  ego_rgb:
+    type: TiledCamera
+    resolution_wh: [640, 480]
+    hfov_deg: 90.0
+    mount_height_m: 0.35
+    render_schedule: [commitment]
+  lidar_4d:
+    model: "Unitree L1 (optional SC2I solid-state LiDAR mount)"
+scout_maneuver:
+  type: bounded_step_and_shear
+  duration_s: 3.8
+  max_speed_mps: 0.30
+recipient_actions: [direct_nominal, direct_cautious_gait, rigid_bypass]
