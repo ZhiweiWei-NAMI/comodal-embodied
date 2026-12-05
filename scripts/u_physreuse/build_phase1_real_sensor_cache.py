@@ -13,8 +13,12 @@ OSMesa (RGB) + calibrated physical pinhole-raycasted 16-bit centi-Kelvin LWIR ra
       * identical-topology `untrained_random=True` control (guarding against the historical
         RandViT shallow linear illusion documented in `docs/u_physreuse/handoff/SHALLOW_LEGACY_ASSETS.md`).
 
-Produces a verified, GO-eligible (`is_synthetic=False`, `independent_sensor_observations=True`)
-6-split `.npz` cache compatible with `scripts/u_physreuse/run_phase1_gates.py`, with zero writes to `/`.
+Produces a verified simulator-rendered sensor cache (`sensor_domain="sim_rendered_sensor"`,
+`is_real_world_field_data=False`, `is_synthetic=False` [legacy flag distinguishing rendered images
+from random Gaussian mock descriptors], `independent_sensor_observations=True`) across 6 splits
+compatible with `scripts/u_physreuse/run_phase1_gates.py`, with zero writes to `/`.
+NOTE: Both RGB (MuJoCo OSMesa) and LWIR (procedural radiometric thermal model) are simulation-rendered,
+NOT real-world field captures (real field datasets are evaluated separately in `run_real_lwir_m2p2_go_eval.py`).
 """
 
 from __future__ import annotations
@@ -892,6 +896,8 @@ def build_real_sensor_cache(
         data_provenance="mujoco332_osmesa_multiview_rgb_lwir_clip_vit_b32_v1",
         independent_sensor_observations=True,
         is_synthetic=False,
+        sensor_domain="sim_rendered_sensor",
+        is_real_world_field_data=False,
         crop_size_hw=crop_hw,
         sender_modality="uav_lwir",
     )

@@ -70,6 +70,27 @@ REQUIRED_CACHE_SPLITS: Tuple[str, ...] = (
     "random_eval",
 )
 
+VALID_SENSOR_DOMAINS: Tuple[str, ...] = (
+    "real_world_sensor",
+    "sim_rendered_sensor",
+    "random_mock",
+)
+
+
+def infer_sensor_domain(data_provenance: str, is_synthetic: bool, explicit_domain: Optional[str] = None) -> str:
+    """Classify sensor domain explicitly so simulator-rendered pixels are never conflated with field captures."""
+    if explicit_domain is not None and str(explicit_domain).strip() in VALID_SENSOR_DOMAINS:
+        return str(explicit_domain).strip()
+    if bool(is_synthetic):
+        return "random_mock"
+    prov_l = str(data_provenance).strip().lower()
+    if any(tok in prov_l for tok in ("mujoco", "osmesa", "isaac", "blender", "chrono", "sim")):
+        return "sim_rendered_sensor"
+    if any(tok in prov_l for tok in ("agtcv", "ga3t", "m2p2", "go_great_outdoors", "tartandrive", "goose", "real_field")):
+        return "real_world_sensor"
+    return "sim_rendered_sensor"
+
+
 # Ground-truth trap regimes aligned with configs/u_physreuse/scene_100x100_traps.yaml
 TRAP_PROFILES: Tuple[Dict[str, Any], ...] = (
     # Trap 1: tall_grass
@@ -365,6 +386,8 @@ def build_phase1_cache_bundle(
     data_provenance: str,
     independent_sensor_observations: bool,
     is_synthetic: bool = False,
+    sensor_domain: Optional[str] = None,
+    is_real_world_field_data: Optional[bool] = None,
     crop_size_hw: Tuple[int, int] = (64, 64),
     sender_modality: Optional[str] = "uav_lwir",
 ) -> Dict[str, Any]:
@@ -373,6 +396,14 @@ def build_phase1_cache_bundle(
         raise TypeError("independent_sensor_observations must be a bool")
     if not isinstance(is_synthetic, (bool, np.bool_)):
         raise TypeError("is_synthetic must be a bool")
+    resolved_domain = infer_sensor_domain(data_provenance, bool(is_synthetic), sensor_domain)
+    if resolved_domain not in VALID_SENSOR_DOMAINS:
+        raise ValueError(f"sensor_domain must be one of {VALID_SENSOR_DOMAINS}, got {resolved_domain!r}")
+    resolved_real_field = (
+        bool(is_real_world_field_data)
+        if is_real_world_field_data is not None
+        else (resolved_domain == "real_world_sensor")
+    )
 
     mid_tr_with_crops = attach_aerial_roi_crops(
         mid_train, crop_size_hw=crop_size_hw, sender_modality=sender_modality
@@ -392,6 +423,8 @@ def build_phase1_cache_bundle(
         "data_provenance": str(data_provenance),
         "independent_sensor_observations": bool(independent_sensor_observations),
         "is_synthetic": bool(is_synthetic),
+        "sensor_domain": resolved_domain,
+        "is_real_world_field_data": resolved_real_field,
     }
     return _validate_loaded_bundle(raw_bundle, sender_modality=sender_modality)
 
@@ -406,6 +439,13 @@ def save_cache_bundle(bundle: Dict[str, Any], cache_path: Path) -> Path:
     payload["data_provenance"] = bundle.get("data_provenance", "")
     payload["independent_sensor_observations"] = bundle.get("independent_sensor_observations", False)
     payload["is_synthetic"] = bundle.get("is_synthetic", True)
+    payload["sensor_domain"] = bundle.get(
+        "sensor_domain",
+        infer_sensor_domain(payload["data_provenance"], bool(payload["is_synthetic"])),
+    )
+    payload["is_real_world_field_data"] = bool(
+        bundle.get("is_real_world_field_data", payload["sensor_domain"] == "real_world_sensor")
+    )
 
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     if cache_path.suffix == ".pt":
@@ -636,6 +676,8 @@ def generate_synthetic_cross_umwelt_dataset(
         "data_provenance": "synthetic_smoke_only_direct_projection",
         "independent_sensor_observations": False,
         "is_synthetic": True,
+        "sensor_domain": "random_mock",
+        "is_real_world_field_data": False,
     }
 
 
@@ -756,6 +798,18 @@ def _validate_loaded_bundle(
     raw_prov = _unwrap_npz_value(raw.get("data_provenance", ""))
     raw_indep = _unwrap_npz_value(raw.get("independent_sensor_observations", False))
     raw_synth = _unwrap_npz_value(raw.get("is_synthetic", True))
+    raw_domain = _unwrap_npz_value(raw.get("sensor_domain", None))
+    resolved_domain = infer_sensor_domain(
+        str(raw_prov) if isinstance(raw_prov, str) else "",
+        bool(raw_synth) if isinstance(raw_synth, (bool, np.bool_)) else True,
+        str(raw_domain) if isinstance(raw_domain, str) else None,
+    )
+    raw_real_field = _unwrap_npz_value(raw.get("is_real_world_field_data", None))
+    resolved_real_field = (
+        bool(raw_real_field)
+        if isinstance(raw_real_field, (bool, np.bool_))
+        else (resolved_domain == "real_world_sensor")
+    )
 
     return {
         **batches,
@@ -763,6 +817,8 @@ def _validate_loaded_bundle(
         "data_provenance": raw_prov,
         "independent_sensor_observations": raw_indep,
         "is_synthetic": raw_synth,
+        "sensor_domain": resolved_domain,
+        "is_real_world_field_data": resolved_real_field,
     }
 
 
@@ -821,7 +877,12 @@ def _is_go_eligible_bundle(bundle: Dict[str, Any], from_cache_path: bool) -> Tup
             f"Cache data_provenance='{prov}' is empty or synthetic (SMOKE_ONLY); "
             "independent sensor observations required for Phase 1 GO.",
         )
-    return True, f"Verified independent sensor observations provenance: {prov}"
+    s_dom = bundle.get("sensor_domain", infer_sensor_domain(prov, False))
+    real_flag = bool(bundle.get("is_real_world_field_data", s_dom == "real_world_sensor"))
+    return (
+        True,
+        f"Verified sensor cache provenance: {prov} (sensor_domain={s_dom}, is_real_world_field_data={real_flag})",
+    )
 
 
 def run_phase1_diagnostics(
@@ -949,6 +1010,13 @@ def run_phase1_diagnostics(
         "phase": "U-PhysReuse Phase 1 Go/No-Go Diagnostic Gates",
         "data_source": data_source,
         "data_provenance": bundle.get("data_provenance", ""),
+        "sensor_domain": bundle.get("sensor_domain", "random_mock"),
+        "is_real_world_field_data": bool(bundle.get("is_real_world_field_data", False)),
+        "evidence_tier": (
+            "real_world_offline_prediction"
+            if bool(bundle.get("is_real_world_field_data", False))
+            else ("sim_rendered_representation_comm" if from_cache else "random_mock_smoke")
+        ),
         "go_eligible": go_eligible,
         "go_decision_reason": go_reason,
         "device": str(device),
