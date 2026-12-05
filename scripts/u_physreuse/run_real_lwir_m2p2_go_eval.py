@@ -441,6 +441,136 @@ def _fit_ridge_regression(
     return {"mae": round(mae, 4), "r2": round(r2, 4), "pred": pred.astype(np.float32)}
 
 
+
+
+def _compute_spearman_rho(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    """Rank-correlation metric for continuous traction-risk ordering."""
+    from scipy.stats import spearmanr
+
+    if len(y_true) < 3 or float(np.std(y_true)) < 1e-8 or float(np.std(y_pred)) < 1e-8:
+        return 0.0
+    rho, _ = spearmanr(y_true, y_pred)
+    return 0.0 if not math.isfinite(float(rho)) else float(rho)
+
+
+def _compute_ece_10bin(y_bin: np.ndarray, probs: np.ndarray, n_bins: int = 10) -> float:
+    """Expected Calibration Error (ECE) over `n_bins` equal-width probability intervals."""
+    yb = np.asarray(y_bin, dtype=np.float64).reshape(-1)
+    pr = np.clip(np.asarray(probs, dtype=np.float64).reshape(-1), 0.0, 1.0)
+    if yb.size == 0:
+        return 0.0
+    edges = np.linspace(0.0, 1.0, n_bins + 1)
+    ece = 0.0
+    n = float(yb.size)
+    for i in range(n_bins):
+        if i == n_bins - 1:
+            m = (pr >= edges[i]) & (pr <= edges[i + 1])
+        else:
+            m = (pr >= edges[i]) & (pr < edges[i + 1])
+        cnt = int(np.sum(m))
+        if cnt > 0:
+            ece += (cnt / n) * abs(float(np.mean(yb[m])) - float(np.mean(pr[m])))
+    return float(ece)
+
+
+def _extract_m2p2_action_features(m2_npz: Any, horizon_sec: float) -> np.ndarray:
+    """Build strictly causal (`tau <= t`) action conditioning features `[v_cmd, w_cmd, v_cmd^2, |v_cmd * w_cmd|, horizon_sec]`."""
+    if "action_summary" in m2_npz.files:
+        act = m2_npz["action_summary"].astype(np.float32)
+        v_c = act[:, 0]
+        w_c = act[:, 1]
+    else:
+        # Legacy bundles stored future-window v_cmd in m2_npz["v_cmd"]; strictly read causal past_proprio[:, 3] & [:, 1]!
+        v_c = m2_npz["past_proprio"][:, 3].astype(np.float32)
+        w_c = m2_npz["past_proprio"][:, 1].astype(np.float32)
+    h_col = np.full_like(v_c, float(horizon_sec))
+    return np.column_stack([v_c, w_c, v_c ** 2, np.abs(v_c * w_c), h_col]).astype(np.float32)
+
+
+def _eval_m2p2_action_conditioned_ablation(
+    v_lwir: np.ndarray,
+    past_proprio: np.ndarray,
+    act_feat: np.ndarray,
+    y_cont: np.ndarray,
+    y_bin: np.ndarray,
+    sites: np.ndarray,
+    tr_mask: np.ndarray,
+    ev_mask: np.ndarray,
+) -> Dict[str, Any]:
+    """Compare Vision-Only vs Proprio+Action-Only vs Vision+Proprio+Action on continuous R^2/MAE, Spearman, AUC, ECE & LOSO."""
+    prop_act = np.concatenate([past_proprio.astype(np.float32), act_feat], axis=1)
+    vis_prop_act = np.concatenate([v_lwir.astype(np.float32), prop_act], axis=1)
+
+    def _eval_split(x_tr: np.ndarray, x_ev: np.ndarray, yt_tr: np.ndarray, yt_ev: np.ndarray, yb_tr: np.ndarray, yb_ev: np.ndarray, alpha_reg: float) -> Dict[str, float]:
+        reg = _fit_ridge_regression(x_tr, yt_tr, x_ev, yt_ev, alpha=alpha_reg)
+        clf = _fit_ridge_classifier_auc(x_tr, yb_tr, x_ev, yb_ev)
+        # Fit 1-D Platt logistic calibration (slope + base-rate intercept) strictly on train predictions vs yb_tr
+        reg_tr = _fit_ridge_regression(x_tr, yt_tr, x_tr, yt_tr, alpha=alpha_reg)["pred"].astype(np.float64)
+        p_pos = float(np.clip(np.mean(yb_tr > 0.5), 0.02, 0.98))
+        base_logit = math.log(p_pos / (1.0 - p_pos))
+        mu_r, sd_r = float(np.mean(reg_tr)), max(float(np.std(reg_tr)), 1e-4)
+        z_tr_s = (reg_tr - mu_r) / sd_r
+        z_ev_s = (reg["pred"].astype(np.float64) - mu_r) / sd_r
+        a_pl, b_pl = 1.0, base_logit
+        yb_f = (yb_tr > 0.5).astype(np.float64)
+        for _ in range(8):
+            pr_t = 1.0 / (1.0 + np.exp(-np.clip(a_pl * z_tr_s + b_pl, -12.0, 12.0)))
+            wt = np.maximum(pr_t * (1.0 - pr_t), 1e-4)
+            g_a = float(np.sum((pr_t - yb_f) * z_tr_s)) + 0.1 * a_pl
+            g_b = float(np.sum(pr_t - yb_f))
+            h_aa = float(np.sum(wt * z_tr_s * z_tr_s)) + 0.1
+            h_ab = float(np.sum(wt * z_tr_s))
+            h_bb = float(np.sum(wt)) + 1e-4
+            det = max(h_aa * h_bb - h_ab * h_ab, 1e-6)
+            a_pl -= (h_bb * g_a - h_ab * g_b) / det
+            b_pl -= (-h_ab * g_a + h_aa * g_b) / det
+        prob_ev = 1.0 / (1.0 + np.exp(-np.clip(a_pl * z_ev_s + b_pl, -12.0, 12.0)))
+        return {
+            "r2": reg["r2"],
+            "mae": reg["mae"],
+            "spearman_rho": round(_compute_spearman_rho(yt_ev, reg["pred"]), 4),
+            "roc_auc": clf["roc_auc"],
+            "ece_10bin": round(_compute_ece_10bin(yb_ev, prob_ev), 4),
+        }
+
+    modalities = {
+        "vision_only_lwir": (v_lwir, 25.0),
+        "proprio_plus_action_only": (prop_act, 2.0),
+        "vision_plus_proprio_plus_action": (vis_prop_act, 25.0),
+    }
+    standard_split_res: Dict[str, Any] = {}
+    for m_name, (x_all, a_reg) in modalities.items():
+        standard_split_res[m_name] = _eval_split(
+            x_all[tr_mask], x_all[ev_mask],
+            y_cont[tr_mask], y_cont[ev_mask],
+            y_bin[tr_mask], y_bin[ev_mask],
+            alpha_reg=a_reg,
+        )
+
+    # Leave-One-Site-Out (LOSO) across all distinct M2P2 sites with >= 10 samples and both binary classes
+    loso_by_site: Dict[str, Any] = {}
+    unique_sites = sorted(set(sites.tolist()))
+    for held_site in unique_sites:
+        s_ev = sites == held_site
+        s_tr = ~s_ev
+        if int(s_ev.sum()) < 10 or int(s_tr.sum()) < 20 or len(np.unique(y_bin[s_ev])) < 2:
+            continue
+        loso_by_site[str(held_site)] = {
+            m_name: _eval_split(
+                x_all[s_tr], x_all[s_ev],
+                y_cont[s_tr], y_cont[s_ev],
+                y_bin[s_tr], y_bin[s_ev],
+                alpha_reg=a_reg,
+            )
+            for m_name, (x_all, a_reg) in modalities.items()
+        }
+
+    return {
+        "disjoint_train_to_eval_split": standard_split_res,
+        "leave_one_site_out": loso_by_site,
+    }
+
+
 def _simulate_lowlight_rgb(rgb_u8: np.ndarray, seed: int = 0, gain: float = 0.08, noise_std: float = 10.0) -> np.ndarray:
     """Physically realistic dusk/night/shadow low-light RGB sensor degradation (0-20 lx equivalent)."""
     rng = np.random.default_rng(seed)
@@ -885,6 +1015,17 @@ def run_evaluation(
             outcome_window_sec=m2_outcome_window_sec,
             seed=int(seeds[0]),
         )
+        m2_act_feat = _extract_m2p2_action_features(m2, m2_horizon_sec)
+        m2_action_ablation = _eval_m2p2_action_conditioned_ablation(
+            v_lwir=f_m2_lwir["mid"],
+            past_proprio=m2["past_proprio"],
+            act_feat=m2_act_feat,
+            y_cont=m2["slip_risk_score"],
+            y_bin=m2["high_slip_label"],
+            sites=m2_sites,
+            tr_mask=m2_tr,
+            ev_mask=m2_ev,
+        )
 
         # --- Part B: GO: Great Outdoors Warthog 280 kg Wet vs Dry (Daylight + Synthetic Low-Light) ---
         go_depth_res: Dict[str, Any] = {}
@@ -960,11 +1101,14 @@ def run_evaluation(
             "status": "OK",
             "elapsed_sec": round(time.perf_counter() - t_bb, 2),
             "m2p2_husky_50kg": {
+                "task_definition": "continuous_proprioceptive_traction_risk_proxy_regression_and_ranking",
                 "by_depth": m2_depth_res,
+                "action_and_proprio_conditioning_ablation": m2_action_ablation,
                 "pq_codec_alignment": m2_pq_agg,
                 "causal_episodic_recal": m2_recal,
             },
             "go_warthog_280kg": {
+                "task_definition": "semantic_surface_wet_vs_dry_classification_only_not_direct_friction_or_policy_safety",
                 "by_depth": go_depth_res,
                 "pq_codec_alignment": go_pq_agg,
             },
@@ -996,7 +1140,16 @@ def run_evaluation(
     )
 
     report = {
-        "benchmark": "Stage 2 Branch C (node_026): Real LWIR Cross-Embodiment Field Validation (M2P2 Husky 50 kg + GO Warthog 280 kg)",
+        "benchmark": "Stage 2 Branch C (node_026): Real-World Offline Prediction & Calibration (M2P2 Husky Traction Proxy + GO Semantic Wet/Dry)",
+        "evidence_tier": "real_world_offline_prediction",
+        "sensor_domain": "real_world_sensor",
+        "is_real_world_field_data": True,
+        "cross_robot_closed_loop_policy_transfer_executed": False,
+        "evidence_boundary_note": (
+            "GO evaluates semantic wet/dry surface classification (water/puddle/mud vs dirt/grass/mulch/gravel) plus a "
+            "synthetic low-light RGB degradation stress test; M2P2 evaluates offline prediction of a proprioceptive slip/yaw/IMU "
+            "roughness proxy on Husky. Neither executes closed-loop Husky->Warthog policy transfer on physical robots."
+        ),
         "execution_env": "colab_a100_worker" if IS_COLAB_WORKER else "local_bld",
         "device": str(device),
         "gpu_name": torch.cuda.get_device_name(0) if device.type == "cuda" else None,

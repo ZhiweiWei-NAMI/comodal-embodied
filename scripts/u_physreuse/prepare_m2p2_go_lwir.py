@@ -907,8 +907,9 @@ def _parse_single_m2p2_bag(
 
         v_odom_mean = float(np.mean(np.abs(odom_arr[odom_m, 1]))) if int(odom_m.sum()) >= 2 else 0.0
         w_odom_mean = float(np.mean(odom_arr[odom_m, 2])) if int(odom_m.sum()) >= 2 else 0.0
-        v_cmd_mean = float(np.mean(np.abs(cmd_arr[cmd_m, 1]))) if int(cmd_m.sum()) >= 2 else v_odom_mean
-        w_cmd_mean = float(np.mean(cmd_arr[cmd_m, 2])) if int(cmd_m.sum()) >= 2 else w_odom_mean
+        # Future-window cmd_vel used ONLY as denominator fallback in target label construction (NEVER as input feature!)
+        v_cmd_future = float(np.mean(np.abs(cmd_arr[cmd_m, 1]))) if int(cmd_m.sum()) >= 2 else v_odom_mean
+        w_cmd_future = float(np.mean(cmd_arr[cmd_m, 2])) if int(cmd_m.sum()) >= 2 else w_odom_mean
         v_gnss_mean = float(np.mean(gnss_arr[gnss_m, 1])) if int(gnss_m.sum()) >= 2 else -1.0
 
         # Require actual physical motion (either wheel odom or RTK GNSS velocity >= min_cmd_speed)
@@ -921,14 +922,14 @@ def _parse_single_m2p2_bag(
         # 3) Fallback if GNSS absent: cmd_vel_out vs wheel-odom
         if v_odom_mean > 0.05 and v_gnss_mean >= 0.0:
             slip_long = abs(v_odom_mean - v_gnss_mean) / max(v_odom_mean, v_gnss_mean, 0.25)
-        elif v_cmd_mean > 0.05 and v_gnss_mean >= 0.0:
-            slip_long = abs(v_cmd_mean - v_gnss_mean) / max(v_cmd_mean, v_gnss_mean, 0.25)
+        elif v_cmd_future > 0.05 and v_gnss_mean >= 0.0:
+            slip_long = abs(v_cmd_future - v_gnss_mean) / max(v_cmd_future, v_gnss_mean, 0.25)
         else:
-            slip_long = abs(v_cmd_mean - v_odom_mean) / max(v_cmd_mean, 0.25)
+            slip_long = abs(v_cmd_future - v_odom_mean) / max(v_cmd_future, 0.25)
         slip_long = float(np.clip(slip_long, 0.0, 1.5))
 
         w_imu_mean = float(np.mean(imu_arr[imu_m, 1]))
-        ref_w = w_odom_mean if v_odom_mean > 0.05 else w_cmd_mean
+        ref_w = w_odom_mean if v_odom_mean > 0.05 else w_cmd_future
         slip_yaw = float(np.clip(abs(ref_w - w_imu_mean) / max(abs(ref_w), abs(w_imu_mean), 0.25), 0.0, 1.5))
 
         imu_ax_std = float(np.std(imu_arr[imu_m, 2]))
@@ -956,10 +957,30 @@ def _parse_single_m2p2_bag(
         except Exception:
             continue
 
+        # STRICTLY CAUSAL (`tau <= lt`) command & velocity for lookahead ROI alignment and action conditioning
+        # (ZERO reads of future [lt + lead_sec, lt + lead_sec + horizon_sec] realized GNSS/odom velocities!)
+        c_cmd_m = (cmd_arr[:, 0] >= lt - 0.50) & (cmd_arr[:, 0] <= lt) if len(cmd_arr) else np.zeros(0, dtype=bool)
+        causal_v_cmd = float(np.mean(np.abs(cmd_arr[c_cmd_m, 1]))) if int(c_cmd_m.sum()) >= 1 else past_v_cmd
+        causal_w_cmd = float(np.mean(cmd_arr[c_cmd_m, 2])) if int(c_cmd_m.sum()) >= 1 else past_w
+
+        v_causal_align = max(causal_v_cmd, past_v, 0.15)
+        t_mid = lead_sec + 0.5 * horizon_sec
+        est_contact_dist_m = float(v_causal_align * t_mid)
+        est_heading_shift_rad = float(causal_w_cmd * t_mid)
+        dist_norm = float(np.clip((est_contact_dist_m - 1.0) / 2.8, 0.0, 1.0))
+        row_center_frac = 0.72 - 0.16 * dist_norm
+        col_center_frac = float(np.clip(0.50 - 0.18 * est_heading_shift_rad, 0.32, 0.68))
+
+        # Apply identical causal row/col fractional shift to BOTH LWIR and RGB so cross-modal spatial co-location holds
+        y_lo, y_hi = max(0.36, row_center_frac - 0.16), min(0.92, row_center_frac + 0.16)
+        x_lo, x_hi = max(0.12, col_center_frac - 0.20), min(0.88, col_center_frac + 0.20)
         lH, lW = l_raw.shape[:2]
-        l_crop_raw = l_raw[int(round(lH * 0.56)) : int(round(lH * 0.88)), int(round(lW * 0.30)) : int(round(lW * 0.70))]
+        l_crop_raw = l_raw[int(round(lH * y_lo)) : int(round(lH * y_hi)), int(round(lW * x_lo)) : int(round(lW * x_hi))]
         l_patch = _resize_rgb_u8(_normalize_lwir_to_u8_rgb(l_crop_raw), patch_size)
-        r_patch = _extract_forward_ground_patch(r_raw, patch_size=patch_size)
+        r_patch = _extract_forward_ground_patch(r_raw, patch_size=patch_size, y_frac=(y_lo, y_hi), x_frac=(x_lo, x_hi))
+
+        # Exact 4-D schema matching ACTION_CONDITIONED_EXPERIENCE_DTYPE: [v_cmd_mps, yaw_rate_rps, duration_s, mode(0=wheeled)]
+        action_summary = np.array([causal_v_cmd, causal_w_cmd, float(horizon_sec), 0.0], dtype=np.float32)
 
         samples.append(
             {
@@ -972,8 +993,12 @@ def _parse_single_m2p2_bag(
                 "slip_long": slip_long,
                 "slip_yaw": slip_yaw,
                 "imu_roughness": imu_rough,
-                "v_cmd": v_cmd_mean,
+                "v_cmd": causal_v_cmd,
+                "w_cmd": causal_w_cmd,
                 "v_odom": v_odom_mean,
+                "w_odom": w_odom_mean,
+                "est_contact_dist_m": est_contact_dist_m,
+                "action_summary": action_summary,
                 "past_proprio": past_proprio,
             }
         )
@@ -1045,7 +1070,11 @@ def prepare_m2p2_husky(
     slip_yaw = np.array([s["slip_yaw"] for s in all_samples], dtype=np.float32)
     imu_roughness = np.array([s["imu_roughness"] for s in all_samples], dtype=np.float32)
     v_cmd = np.array([s["v_cmd"] for s in all_samples], dtype=np.float32)
+    w_cmd = np.array([s["w_cmd"] for s in all_samples], dtype=np.float32)
     v_odom = np.array([s["v_odom"] for s in all_samples], dtype=np.float32)
+    w_odom = np.array([s["w_odom"] for s in all_samples], dtype=np.float32)
+    est_contact_dist_m = np.array([s["est_contact_dist_m"] for s in all_samples], dtype=np.float32)
+    action_summary = np.stack([s["action_summary"] for s in all_samples], axis=0)
     past_proprio = np.stack([s["past_proprio"] for s in all_samples], axis=0)
 
     # Fit composite slip/traction risk z-score & binary threshold STRICTLY on Train Sites (zero leakage!)
@@ -1083,7 +1112,11 @@ def prepare_m2p2_husky(
             slip_risk_score=slip_risk_score,
             high_slip_label=high_slip_label,
             v_cmd=v_cmd,
+            w_cmd=w_cmd,
             v_odom=v_odom,
+            w_odom=w_odom,
+            est_contact_dist_m=est_contact_dist_m,
+            action_summary=action_summary,
             past_proprio=past_proprio,
             train_risk_threshold=np.array([risk_thresh], dtype=np.float32),
             lead_sec=np.array([lead_sec], dtype=np.float32),
