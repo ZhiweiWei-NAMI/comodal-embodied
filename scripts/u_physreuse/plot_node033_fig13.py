@@ -24,12 +24,16 @@ os.environ["MKL_NUM_THREADS"] = "1"
 os.environ["OPENBLAS_NUM_THREADS"] = "1"
 os.environ["NUMEXPR_NUM_THREADS"] = "1"
 
-for _d in (
-    "%s/tmp" % _SCRATCH_ROOT,
-    "%s/hf_cache" % _SCRATCH_ROOT,
-    "%s/mpl_cache" % _SCRATCH_ROOT,
-):
-    os.makedirs(_d, exist_ok=True)
+if os.path.isdir(_NAS_ROOT):
+    for _d in (
+        "%s/tmp" % _SCRATCH_ROOT,
+        "%s/hf_cache" % _SCRATCH_ROOT,
+        "%s/mpl_cache" % _SCRATCH_ROOT,
+    ):
+        os.makedirs(_d, exist_ok=True)
+else:
+    os.environ["MPLCONFIGDIR"] = "/tmp/mpl_cache_node033"
+    os.makedirs("/tmp/mpl_cache_node033", exist_ok=True)
 
 import argparse
 import json
@@ -44,8 +48,12 @@ import matplotlib.ticker as mticker
 import numpy as np
 from PIL import Image
 
-PROJECT_ROOT = Path("/mnt/nas/zhiweiw/projects/embodied_sim").resolve()
 NAS_ROOT = Path(_NAS_ROOT).resolve()
+PROJECT_ROOT = (
+    Path("/mnt/nas/zhiweiw/projects/embodied_sim").resolve()
+    if Path("/mnt/nas/zhiweiw/projects/embodied_sim").exists()
+    else Path(__file__).resolve().parents[2]
+)
 
 DEFAULT_NODE033_JSON = PROJECT_ROOT / "assets" / "u_physreuse" / "reports" / "node033_webp_avif_baselines.json"
 DEFAULT_NODE016_JSON = PROJECT_ROOT / "assets" / "u_physreuse" / "reports" / "phase1_pareto_ablation_a100.json"
@@ -80,11 +88,14 @@ def _enforce_nice_ge_10() -> int:
 
 def _require_nas_path(path: Path) -> Path:
     resolved = path.resolve()
-    try:
-        resolved.relative_to(NAS_ROOT)
-    except ValueError as exc:
-        raise ValueError("Refusing non-NAS path (zero / writes policy): %s" % resolved) from exc
-    return resolved
+    allowed = [NAS_ROOT] if NAS_ROOT.exists() else [PROJECT_ROOT, Path("/tmp").resolve()]
+    for root in allowed:
+        try:
+            resolved.relative_to(root)
+            return resolved
+        except ValueError:
+            continue
+    raise ValueError("Refusing path outside allowed roots %s: %s" % (allowed, resolved))
 
 
 def _load_json(path: Path) -> Dict[str, Any]:
@@ -420,7 +431,7 @@ def _plot_panel_b(ax: Any, part_a: Dict[str, Any]) -> None:
     ax.set_xticklabels(["0.16", "0.5", "1", "2", "5", "10", "20", "50"])
     ax.set_xlabel("Wire Bandwidth (KB / frame, log scale)", fontsize=9.5, fontweight="bold")
     ax.set_ylabel("CPU Compute Latency (ms / 8-crop frame, log)", fontsize=9.5, fontweight="bold")
-    ax.set_title("(b) Receiver Compute Latency vs Bandwidth", fontsize=10.5, fontweight="bold", pad=8)
+    ax.set_title("(b) Component Rx Decode+CLIP vs PQ Lookup Latency", fontsize=10.2, fontweight="bold", pad=8)
     ax.grid(True, which="both", linestyle="-", linewidth=0.45, alpha=0.35)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -519,9 +530,9 @@ def _plot_panel_c(ax: Any, part_b: Dict[str, Any], n24: Dict[str, Any]) -> None:
         ratio_pq16 = bpr_codec / 30.0
         scene50_kb = (25.0 * mean_2lane_b) / 1000.0
         callout_txt = (
-            "1-MTU codec: ~%.0f B/2 lanes (%.0f B/reg), %.1fx-%.1fx PQ-16/PQ-8\n"
-            "50-reg scene: %.1f KB (vs 1.0-1.5 KB PQ)"
-            % (mean_2lane_b, bpr_codec, ratio_pq16, ratio_pq8, scene50_kb)
+            "Measured 2-reg: ~%.0f B (%.0f B/reg) vs 40/60 B PQ-8/16 (58/60 vs 56/60 WebP)\n"
+            "Linear 50-reg extrap.: %.1f KB vs 1.0-1.5 KB PQ (not 50-reg closed-loop)"
+            % (mean_2lane_b, bpr_codec, scene50_kb)
         )
         ax.text(
             0.50,
@@ -590,7 +601,7 @@ def make_figure(
     n_seeds_b = int(part_b.get("num_seeds", len(part_b.get("seeds", []))))
     n_eps_b = int(part_b.get("total_episodes", 0))
     fig.suptitle(
-        "U-PhysReuse vs Strong Modern Codecs (JPEG, WebP, AVIF) & Decode-Then-CLIP-Mid (%d seeds, %d closed-loop episodes)"
+        "Sim-Rendered Codec & Closed-Loop Burst Comparison: PQ-8/16 vs 1-MTU WebP/JPEG/AVIF (%d eval seeds, %d episodes)"
         % (n_seeds_b, n_eps_b),
         fontsize=11.5,
         fontweight="bold",
