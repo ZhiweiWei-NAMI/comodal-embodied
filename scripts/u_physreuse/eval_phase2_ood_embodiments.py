@@ -160,18 +160,22 @@ def _ensure_mjcf_path(scene: UniversalSceneSpec, embodiment_id: str) -> Path:
 
 def _clone_store_empty_episodic(base_store: CrossEmbodimentExperienceStore) -> CrossEmbodimentExperienceStore:
     """Create a strictly isolated per-episode store sharing long-term priors with empty episodic buffer."""
+    is_ac = bool(getattr(base_store, "action_conditioned", False))
     cloned = CrossEmbodimentExperienceStore(
         long_term_capacity=len(base_store.memory.long_term),
         episodic_capacity=len(base_store.memory.episodic),
+        action_conditioned=is_ac,
     )
     n = base_store.active_long_term_count
     if n > 0:
         lt = base_store.memory.long_term[:n]
+        act_b = lt["action_summary"].astype(np.float32) if is_ac else None
         cloned.add_long_term_batch(
             lt["z_phys"].astype(np.float32),
             lt["mu"].astype(np.float32),
             lt["phi_hat"].astype(np.float32),
             lt["y_phys"].astype(np.float32),
+            action_summary=act_b,
         )
     cloned.warmup_index()
     return cloned

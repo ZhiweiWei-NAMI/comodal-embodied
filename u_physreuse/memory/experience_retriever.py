@@ -20,7 +20,13 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from u_physreuse.memory import CrossEmbodimentMemory, EXPERIENCE_DTYPE
+from u_physreuse.memory import (
+    ACTION_CONDITIONED_EXPERIENCE_DTYPE,
+    ACTION_SUMMARY_DIM,
+    CrossEmbodimentMemory,
+    EXPERIENCE_DTYPE,
+    upgrade_legacy_records_to_action_conditioned,
+)
 from u_physreuse.memory.proprio_dynamics import normalize_mu_16d
 
 _FP16_MAX: float = float(np.finfo(np.float16).max)  # 65504.0
@@ -61,15 +67,26 @@ class CrossEmbodimentExperienceStore:
         memory: Optional[CrossEmbodimentMemory] = None,
         long_term_capacity: int = 50_000,
         episodic_capacity: int = 5_000,
+        action_conditioned: bool = False,
     ) -> None:
         injected = memory is not None
         self.memory = memory or CrossEmbodimentMemory(
             long_term_capacity=long_term_capacity,
             episodic_capacity=episodic_capacity,
+            action_conditioned=action_conditioned,
         )
         assert EXPERIENCE_DTYPE.itemsize == 296
-        if self.memory.long_term.dtype != EXPERIENCE_DTYPE or self.memory.episodic.dtype != EXPERIENCE_DTYPE:
-            raise ValueError("Memory tier arrays must use EXPERIENCE_DTYPE (296-byte FP16 schema)")
+        assert ACTION_CONDITIONED_EXPERIENCE_DTYPE.itemsize == 304
+        valid_dtypes = (EXPERIENCE_DTYPE, ACTION_CONDITIONED_EXPERIENCE_DTYPE)
+        if (
+            self.memory.long_term.dtype not in valid_dtypes
+            or self.memory.episodic.dtype != self.memory.long_term.dtype
+        ):
+            raise ValueError(
+                "Memory tier arrays must both use EXPERIENCE_DTYPE (296 B) or ACTION_CONDITIONED_EXPERIENCE_DTYPE (304 B)"
+            )
+        self.record_dtype = self.memory.long_term.dtype
+        self.action_conditioned = bool(self.record_dtype == ACTION_CONDITIONED_EXPERIENCE_DTYPE)
         if len(self.memory.long_term) <= 0 or len(self.memory.episodic) <= 0:
             raise ValueError("Memory tier capacities must be positive")
         if self.memory.long_term_count < 0 or self.memory.episodic_count < 0:
@@ -89,7 +106,7 @@ class CrossEmbodimentExperienceStore:
                 or self.memory.long_term.flags.writeable
             )
         ):
-            lt_owned = np.array(self.memory.long_term, dtype=EXPERIENCE_DTYPE, copy=True)
+            lt_owned = np.array(self.memory.long_term, dtype=self.record_dtype, copy=True)
             lt_owned.flags.writeable = False
             self.memory.long_term = lt_owned
             self.memory._store_owned_lt_id = id(lt_owned)
@@ -107,7 +124,7 @@ class CrossEmbodimentExperienceStore:
                 or self.memory.episodic.flags.writeable
             )
         ):
-            ep_owned = np.array(self.memory.episodic, dtype=EXPERIENCE_DTYPE, copy=True)
+            ep_owned = np.array(self.memory.episodic, dtype=self.record_dtype, copy=True)
             ep_owned.flags.writeable = False
             self.memory.episodic = ep_owned
             self.memory._store_owned_ep_id = id(ep_owned)
@@ -129,7 +146,12 @@ class CrossEmbodimentExperienceStore:
         if active_count <= 0:
             return
         active = backing[:active_count]
-        for field_name in ("z_phys", "mu", "phi_hat", "y_phys"):
+        fields = (
+            ("z_phys", "mu", "phi_hat", "action_summary", "y_phys")
+            if "action_summary" in (backing.dtype.names or ())
+            else ("z_phys", "mu", "phi_hat", "y_phys")
+        )
+        for field_name in fields:
             vals = active[field_name]
             if not np.all(np.isfinite(vals)):
                 raise ValueError(f"Injected {tier_name} tier contains non-finite values in '{field_name}'")
@@ -218,15 +240,21 @@ class CrossEmbodimentExperienceStore:
         mu: np.ndarray,
         phi_hat: np.ndarray,
         y_phys: np.ndarray,
+        *,
+        record_dtype: np.dtype = EXPERIENCE_DTYPE,
+        action_summary: Optional[np.ndarray] = None,
     ) -> np.ndarray:
         z_16 = cls._validate_and_cast_field(z_phys, "z_phys", 96, batch=False)
         mu_16 = cls._validate_and_cast_field(mu, "mu", 16, batch=False)
         phi_16 = cls._validate_and_cast_field(phi_hat, "phi_hat", 32, batch=False)
         y_16 = cls._validate_and_cast_field(y_phys, "y_phys", 4, batch=False)
-        staged = np.empty((), dtype=EXPERIENCE_DTYPE)
+        staged = np.empty((), dtype=record_dtype)
         staged["z_phys"] = z_16
         staged["mu"] = mu_16
         staged["phi_hat"] = phi_16
+        if "action_summary" in (record_dtype.names or ()):
+            act_in = np.zeros(ACTION_SUMMARY_DIM, dtype=np.float32) if action_summary is None else action_summary
+            staged["action_summary"] = cls._validate_and_cast_field(act_in, "action_summary", ACTION_SUMMARY_DIM, batch=False)
         staged["y_phys"] = y_16
         return staged
 
@@ -237,17 +265,29 @@ class CrossEmbodimentExperienceStore:
         mu: np.ndarray,
         phi_hat: np.ndarray,
         y_phys: np.ndarray,
+        *,
+        record_dtype: np.dtype = EXPERIENCE_DTYPE,
+        action_summary: Optional[np.ndarray] = None,
     ) -> np.ndarray:
         z_16 = cls._validate_and_cast_field(z_phys, "z_phys", 96, batch=True)
         n = int(z_16.shape[0])
         mu_16 = cls._validate_and_cast_field(mu, "mu", 16, batch=True, expected_n=n)
         phi_16 = cls._validate_and_cast_field(phi_hat, "phi_hat", 32, batch=True, expected_n=n)
         y_16 = cls._validate_and_cast_field(y_phys, "y_phys", 4, batch=True, expected_n=n)
-        staged = np.empty(n, dtype=EXPERIENCE_DTYPE)
+        staged = np.empty(n, dtype=record_dtype)
         if n > 0:
             staged["z_phys"] = z_16
             staged["mu"] = mu_16
             staged["phi_hat"] = phi_16
+            if "action_summary" in (record_dtype.names or ()):
+                act_in = (
+                    np.zeros((n, ACTION_SUMMARY_DIM), dtype=np.float32)
+                    if action_summary is None
+                    else action_summary
+                )
+                staged["action_summary"] = cls._validate_and_cast_field(
+                    act_in, "action_summary", ACTION_SUMMARY_DIM, batch=True, expected_n=n
+                )
             staged["y_phys"] = y_16
         return staged
 
@@ -346,8 +386,11 @@ class CrossEmbodimentExperienceStore:
         mu: np.ndarray,
         phi_hat: np.ndarray,
         y_phys: np.ndarray,
+        action_summary: Optional[np.ndarray] = None,
     ) -> None:
-        staged = self._stage_record(z_phys, mu, phi_hat, y_phys)
+        staged = self._stage_record(
+            z_phys, mu, phi_hat, y_phys, record_dtype=self.record_dtype, action_summary=action_summary
+        )
         self._commit_single("lt", staged)
 
     def add_long_term_batch(
@@ -356,8 +399,11 @@ class CrossEmbodimentExperienceStore:
         mu: np.ndarray,
         phi_hat: np.ndarray,
         y_phys: np.ndarray,
+        action_summary: Optional[np.ndarray] = None,
     ) -> None:
-        staged = self._stage_batch(z_phys, mu, phi_hat, y_phys)
+        staged = self._stage_batch(
+            z_phys, mu, phi_hat, y_phys, record_dtype=self.record_dtype, action_summary=action_summary
+        )
         self._commit_batch("lt", staged)
 
     def update_long_term(
@@ -367,9 +413,12 @@ class CrossEmbodimentExperienceStore:
         mu: np.ndarray,
         phi_hat: np.ndarray,
         y_phys: np.ndarray,
+        action_summary: Optional[np.ndarray] = None,
     ) -> None:
         """Atomically update an existing active long-term record and bump cache version."""
-        staged = self._stage_record(z_phys, mu, phi_hat, y_phys)
+        staged = self._stage_record(
+            z_phys, mu, phi_hat, y_phys, record_dtype=self.record_dtype, action_summary=action_summary
+        )
         self._commit_single("lt", staged, overwrite_idx=int(index))
 
     def add_episodic(
@@ -378,8 +427,11 @@ class CrossEmbodimentExperienceStore:
         mu: np.ndarray,
         phi_hat: np.ndarray,
         y_phys: np.ndarray,
+        action_summary: Optional[np.ndarray] = None,
     ) -> None:
-        staged = self._stage_record(z_phys, mu, phi_hat, y_phys)
+        staged = self._stage_record(
+            z_phys, mu, phi_hat, y_phys, record_dtype=self.record_dtype, action_summary=action_summary
+        )
         self._commit_single("ep", staged)
 
     def add_episodic_batch(
@@ -388,8 +440,11 @@ class CrossEmbodimentExperienceStore:
         mu: np.ndarray,
         phi_hat: np.ndarray,
         y_phys: np.ndarray,
+        action_summary: Optional[np.ndarray] = None,
     ) -> None:
-        staged = self._stage_batch(z_phys, mu, phi_hat, y_phys)
+        staged = self._stage_batch(
+            z_phys, mu, phi_hat, y_phys, record_dtype=self.record_dtype, action_summary=action_summary
+        )
         self._commit_batch("ep", staged)
 
     def update_episodic(
@@ -399,10 +454,60 @@ class CrossEmbodimentExperienceStore:
         mu: np.ndarray,
         phi_hat: np.ndarray,
         y_phys: np.ndarray,
+        action_summary: Optional[np.ndarray] = None,
     ) -> None:
         """Atomically update an existing active episodic record and bump cache version."""
-        staged = self._stage_record(z_phys, mu, phi_hat, y_phys)
+        staged = self._stage_record(
+            z_phys, mu, phi_hat, y_phys, record_dtype=self.record_dtype, action_summary=action_summary
+        )
         self._commit_single("ep", staged, overwrite_idx=int(index))
+
+    def clone_filtered_or_permuted(
+        self,
+        *,
+        exclude_mu: Optional[np.ndarray] = None,
+        mu_tol: float = 1e-3,
+        permute_outcomes_seed: Optional[int] = None,
+        permute_morphology_seed: Optional[int] = None,
+    ) -> "CrossEmbodimentExperienceStore":
+        """Build a clean ablation store: filter out target-robot self experience or permute (mu, a) <-> y links."""
+        n_lt = self.active_long_term_count
+        recs = self.memory.long_term[:n_lt].copy()
+        if exclude_mu is not None and len(recs) > 0:
+            ex_mu = np.asarray(exclude_mu, dtype=np.float32).reshape(16)
+            dists = np.linalg.norm(recs["mu"].astype(np.float32) - ex_mu[None, :], axis=-1)
+            recs = recs[dists > float(mu_tol)]
+        if permute_outcomes_seed is not None and len(recs) > 1:
+            rng = np.random.default_rng(int(permute_outcomes_seed))
+            perm = rng.permutation(len(recs))
+            recs["y_phys"] = recs["y_phys"][perm]
+        if permute_morphology_seed is not None and len(recs) > 1:
+            rng = np.random.default_rng(int(permute_morphology_seed))
+            perm = rng.permutation(len(recs))
+            recs["mu"] = recs["mu"][perm]
+            recs["phi_hat"] = recs["phi_hat"][perm]
+            if "action_summary" in (recs.dtype.names or ()):
+                recs["action_summary"] = recs["action_summary"][perm]
+        out_store = CrossEmbodimentExperienceStore(
+            long_term_capacity=max(1, len(self.memory.long_term)),
+            episodic_capacity=max(1, len(self.memory.episodic)),
+            action_conditioned=self.action_conditioned,
+        )
+        if len(recs) > 0:
+            act_batch = (
+                recs["action_summary"].astype(np.float32)
+                if "action_summary" in (recs.dtype.names or ())
+                else None
+            )
+            out_store.add_long_term_batch(
+                recs["z_phys"].astype(np.float32),
+                recs["mu"].astype(np.float32),
+                recs["phi_hat"].astype(np.float32),
+                recs["y_phys"].astype(np.float32),
+                action_summary=act_batch,
+            )
+        out_store.warmup_index()
+        return out_store
 
     def _refresh_lt_cache(self) -> Optional[np.ndarray]:
         n = self.active_long_term_count
@@ -478,8 +583,8 @@ class CrossEmbodimentExperienceStore:
         lt_idx, lt_sims = self._topk_cosine(q_norm, lt_mat, k_long_term)
         ep_idx, ep_sims = self._topk_cosine(q_norm, ep_mat, k_episodic)
 
-        lt_recs = self.memory.long_term[lt_idx].copy() if len(lt_idx) > 0 else np.empty(0, dtype=EXPERIENCE_DTYPE)
-        ep_recs = self.memory.episodic[ep_idx].copy() if len(ep_idx) > 0 else np.empty(0, dtype=EXPERIENCE_DTYPE)
+        lt_recs = self.memory.long_term[lt_idx].copy() if len(lt_idx) > 0 else np.empty(0, dtype=self.record_dtype)
+        ep_recs = self.memory.episodic[ep_idx].copy() if len(ep_idx) > 0 else np.empty(0, dtype=self.record_dtype)
         dt_ms = (time.perf_counter() - t0) * 1000.0
         return RetrievalResult(
             lt_indices=lt_idx,
@@ -548,16 +653,26 @@ class MorphologyTransferHead(nn.Module):
         target_phi: np.ndarray,
         tau_surf: float = 0.15,
         tau_emb: float = 4.0,
+        rec_action: Optional[np.ndarray] = None,
+        target_action: Optional[np.ndarray] = None,
+        tau_action: float = 1.2,
     ) -> np.ndarray:
         if len(sims) == 0:
             return np.empty(0, dtype=np.float32)
         rec_mu_norm = normalize_mu_16d(rec_mu.astype(np.float32))
         d_mu2 = np.sum((rec_mu_norm - target_mu_norm[None, :]) ** 2, axis=-1)
         d_phi2 = np.sum((rec_phi.astype(np.float32) - target_phi[None, :]) ** 2, axis=-1)
-        # Surface similarity dominates; embodiment-dynamics similarity reweights compatible platforms
+        # Surface similarity dominates; embodiment-dynamics & executed-action similarity reweight neighbors
         surf_log = (np.clip(sims, -1.0, 1.0) - 1.0) / max(1e-4, tau_surf)
         emb_log = -(d_mu2 + 0.25 * d_phi2) / max(1e-4, tau_emb)
-        logits = surf_log + emb_log
+        act_log = np.zeros_like(surf_log)
+        if rec_action is not None and target_action is not None:
+            ra = np.asarray(rec_action, dtype=np.float32)
+            ta = np.asarray(target_action, dtype=np.float32).reshape(ACTION_SUMMARY_DIM)
+            scale = np.array([1.5, 1.0, 1.0, 1.0], dtype=np.float32)
+            d_act2 = np.sum(((ra - ta[None, :]) / scale[None, :]) ** 2, axis=-1)
+            act_log = -d_act2 / max(1e-4, float(tau_action))
+        logits = surf_log + emb_log + act_log
         logits -= float(np.max(logits))
         w = np.exp(logits).astype(np.float32)
         return w
@@ -584,6 +699,9 @@ class MorphologyTransferHead(nn.Module):
         rec_phi: torch.Tensor,
         rec_y: torch.Tensor,
         rec_logit_bias: Optional[torch.Tensor] = None,
+        rec_action: Optional[torch.Tensor] = None,
+        target_action: Optional[torch.Tensor] = None,
+        tau_action: float = 1.2,
     ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         """Shared differentiable learned transfer path used by both training and learned inference."""
         bsz, k, _ = rec_z.shape
@@ -599,9 +717,14 @@ class MorphologyTransferHead(nn.Module):
 
         pair_feat = torch.cat([zq_exp * rec_z, mub_exp, rec_mu_n, phi_exp, rec_phi, rec_y], dim=-1)
         attn_logits = self.attn_net(pair_feat).squeeze(-1)  # (B, K)
-        # Combine learned attention with physical cosine similarity prior (+ optional episodic boost)
+        # Combine learned attention with physical cosine similarity prior (+ optional action kernel + episodic boost)
         cos_sim_raw = F.cosine_similarity(zq_exp, rec_z, dim=-1)  # (B, K)
         logits = attn_logits + cos_sim_raw * 5.0
+        if rec_action is not None and target_action is not None:
+            act_scale = torch.tensor([1.5, 1.0, 1.0, 1.0], device=rec_action.device, dtype=rec_action.dtype).view(1, 1, ACTION_SUMMARY_DIM)
+            ta_exp = target_action.view(bsz, 1, ACTION_SUMMARY_DIM).expand(-1, k, -1)
+            d_act2 = torch.sum(((rec_action - ta_exp) / act_scale) ** 2, dim=-1)
+            logits = logits - d_act2 / max(1e-4, float(tau_action))
         if rec_logit_bias is not None:
             logits = logits + rec_logit_bias
         weights = F.softmax(logits, dim=-1)
@@ -632,6 +755,8 @@ class MorphologyTransferHead(nn.Module):
         rec_phi: torch.Tensor,
         rec_y: torch.Tensor,
         rec_logit_bias: Optional[torch.Tensor] = None,
+        rec_action: Optional[torch.Tensor] = None,
+        target_action: Optional[torch.Tensor] = None,
     ) -> Tuple[torch.Tensor, torch.Tensor]:
         """Differentiable PyTorch transfer forward over `(B, K, ...)` retrieved neighbors."""
         y_hat, sigma_unc, _ = self._forward_torch_core(
@@ -643,6 +768,8 @@ class MorphologyTransferHead(nn.Module):
             rec_phi=rec_phi,
             rec_y=rec_y,
             rec_logit_bias=rec_logit_bias,
+            rec_action=rec_action,
+            target_action=target_action,
         )
         return y_hat, sigma_unc
 
@@ -654,6 +781,7 @@ class MorphologyTransferHead(nn.Module):
         mu_b: np.ndarray,
         phi_hat: np.ndarray,
         apply_learned_residual: bool = False,
+        action_query: Optional[np.ndarray] = None,
     ) -> RiskPrediction:
         """Predict `(y_hat_phys, sigma_unc)` with episodic residual recalibration."""
         z_q = np.asarray(z_phys_far, dtype=np.float32).reshape(self.z_dim)
@@ -719,6 +847,12 @@ class MorphologyTransferHead(nn.Module):
             rec_mu_t = torch.from_numpy(recs_cat["mu"].astype(np.float32)).unsqueeze(0).to(device=device, dtype=dtype)
             rec_phi_t = torch.from_numpy(recs_cat["phi_hat"].astype(np.float32)).unsqueeze(0).to(device=device, dtype=dtype)
             rec_y_t = torch.from_numpy(recs_cat["y_phys"].astype(np.float32)).unsqueeze(0).to(device=device, dtype=dtype)
+            rec_act_t: Optional[torch.Tensor] = None
+            tgt_act_t: Optional[torch.Tensor] = None
+            if action_query is not None and "action_summary" in (recs_cat.dtype.names or ()):
+                aq_np = np.asarray(action_query, dtype=np.float32).reshape(1, ACTION_SUMMARY_DIM)
+                rec_act_t = torch.from_numpy(recs_cat["action_summary"].astype(np.float32)).unsqueeze(0).to(device=device, dtype=dtype)
+                tgt_act_t = torch.from_numpy(aq_np).to(device=device, dtype=dtype)
             bias_t: Optional[torch.Tensor] = None
             if episodic_recal and has_lt and self.episodic_boost != 1.0:
                 bias_t = torch.from_numpy(np.concatenate(bias_parts, axis=0)).unsqueeze(0).to(device=device, dtype=dtype)
@@ -735,6 +869,8 @@ class MorphologyTransferHead(nn.Module):
                     rec_phi=rec_phi_t,
                     rec_y=rec_y_t,
                     rec_logit_bias=bias_t,
+                    rec_action=rec_act_t,
+                    target_action=tgt_act_t,
                 )
             finally:
                 if was_training:
@@ -756,15 +892,25 @@ class MorphologyTransferHead(nn.Module):
                 query_latency_ms=retrieval.query_latency_ms,
             )
 
-        # 1. Cross-embodiment long-term baseline estimate (non-parametric kernel path)
+        act_q_vec: Optional[np.ndarray] = (
+            None if action_query is None else np.asarray(action_query, dtype=np.float32).reshape(ACTION_SUMMARY_DIM)
+        )
+        # 1. Cross-embodiment long-term baseline estimate (non-parametric kernel path, action-conditioned if available)
         y_lt = np.zeros(self.y_dim, dtype=np.float32)
         if has_lt:
+            lt_act = (
+                retrieval.lt_records["action_summary"]
+                if "action_summary" in (retrieval.lt_records.dtype.names or ())
+                else None
+            )
             w_lt = self._kernel_weights(
                 retrieval.lt_sims,
                 retrieval.lt_records["mu"],
                 retrieval.lt_records["phi_hat"],
                 mu_norm,
                 phi_vec,
+                rec_action=lt_act,
+                target_action=act_q_vec,
             )
             lt_w_sum = float(np.sum(w_lt))
             y_lt_mat = retrieval.lt_records["y_phys"].astype(np.float32)
@@ -773,12 +919,19 @@ class MorphologyTransferHead(nn.Module):
         # 2. Local episodic evaluation & residual recalibration when same-surface contacts exist
         ep_weight_share = 0.0
         if has_ep:
+            ep_act = (
+                ep_recs_used["action_summary"]
+                if "action_summary" in (ep_recs_used.dtype.names or ())
+                else None
+            )
             w_ep = self._kernel_weights(
                 ep_sims_used,
                 ep_recs_used["mu"],
                 ep_recs_used["phi_hat"],
                 mu_norm,
                 phi_vec,
+                rec_action=ep_act,
+                target_action=act_q_vec,
             )
             y_ep_mat = ep_recs_used["y_phys"].astype(np.float32)
             y_ep = np.sum(w_ep[:, None] * y_ep_mat, axis=0) / max(1e-6, float(np.sum(w_ep)))
@@ -859,6 +1012,7 @@ class CrossEmbodimentExperienceRetriever:
         mu_b: np.ndarray,
         phi_hat: np.ndarray,
         apply_learned_residual: bool = False,
+        action_query: Optional[np.ndarray] = None,
     ) -> Tuple[RiskPrediction, RetrievalResult]:
         ret = self.store.retrieve_topk(
             z_phys_far,
@@ -871,6 +1025,7 @@ class CrossEmbodimentExperienceRetriever:
             mu_b=mu_b,
             phi_hat=phi_hat,
             apply_learned_residual=apply_learned_residual,
+            action_query=action_query,
         )
         return pred, ret
 
@@ -912,10 +1067,36 @@ def _run_module_smoke() -> None:
     assert pred_recal.episodic_recalibrated
     assert pred_recal.y_hat_phys[0] > pred.y_hat_phys[0] + 0.25
 
+    # Verify 304-byte action-conditioned schema & action-sensitive risk differentiation
+    ac_store = CrossEmbodimentExperienceStore(long_term_capacity=64, episodic_capacity=16, action_conditioned=True)
+    assert ac_store.memory_footprint_mb()["record_bytes"] == 304
+    z_test = rng.normal(size=96).astype(np.float32)
+    mu_test = np.ones(16, dtype=np.float32) * 50.0
+    phi_test = np.zeros(32, dtype=np.float32)
+    ac_store.add_long_term(
+        z_test, mu_test, phi_test,
+        np.array([0.08, 0.4, 20.0, 0.05], dtype=np.float32),
+        action_summary=np.array([0.35, 0.0, 0.20, 0.0], dtype=np.float32),
+    )
+    ac_store.add_long_term(
+        z_test, mu_test, phi_test,
+        np.array([0.85, 3.2, 95.0, 0.92], dtype=np.float32),
+        action_summary=np.array([1.80, 0.95, 0.20, 0.0], dtype=np.float32),
+    )
+    ac_ret = CrossEmbodimentExperienceRetriever(store=ac_store, k_long_term=2, k_episodic=0)
+    pred_slow, _ = ac_ret.query_and_predict(
+        z_test, mu_test, phi_test, action_query=np.array([0.35, 0.0, 0.20, 0.0], dtype=np.float32)
+    )
+    pred_fast, _ = ac_ret.query_and_predict(
+        z_test, mu_test, phi_test, action_query=np.array([1.80, 0.95, 0.20, 0.0], dtype=np.float32)
+    )
+    assert pred_fast.y_hat_phys[3] > pred_slow.y_hat_phys[3] + 0.35
+
     print(
         f"[OK] experience_retriever smoke passed: footprint={fp}, "
         f"50k_median_query_ms={med_ms:.2f} ms, "
         f"slip_prior={pred.y_hat_phys[0]:.3f} -> slip_recal={pred_recal.y_hat_phys[0]:.3f}, "
+        f"action_cond_fail={pred_slow.y_hat_phys[3]:.3f}->{pred_fast.y_hat_phys[3]:.3f}, "
         f"sigma_unc={pred_recal.sigma_unc:.3f}"
     )
 
