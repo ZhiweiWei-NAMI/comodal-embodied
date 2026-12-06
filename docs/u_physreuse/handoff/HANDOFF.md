@@ -4,36 +4,20 @@
 
 - **Project**: **U-PhysReuse** — *Cross-Umwelt Sub-Semantic Physical Alignment & Embodiment-Conditioned Policy Reuse*
 - **Workspace Root**: `/home/zhiweiw/nas/projects/embodied_sim` (symlinked to `/mnt/nas/zhiweiw/projects/embodied_sim`)
-- **Last Updated**: `2026-12-06` (Realism-First Real-Physics V1 `node_034`–`node_037` Complete, 5-Round Astra PASS)
+- **Last Updated**: `2026-12-06` (`node_041a-v3` Chrono 10 SCM Unified VB ARD Student-$t$ GP Officially `PASS` by External Auditor Verdict #6; Advancing to `node_041b` Isaac Lab Multi-Source)
 - **Root Research Lineage**: `node_000_shallow_linear_illusion` (see [exploration_tree.md](file:///home/zhiweiw/nas/projects/embodied_sim/docs/u_physreuse/handoff/exploration_tree.md))
 
 ---
 
-## USER RECALL ON RETURN: Click Google Drive Consent URL for Active Colab A100 Pool (`2,529.30 CU` Balance)
+## Compute & Operational Status (`2026-12-06`)
 
-> **STAGE 1 (`node_000`–`node_016`) & STAGE 2 (`node_017`–`node_032`) `32/32` NODES 100% COMPLETE (`0 P0 / 0 P1` ASTRA CERTIFIED ACROSS ALL 4 BRANCHES)**:
-> - **Branch 1 (`u_physreuse_a100`, PID `3602343`) — LIVE `A100-40GB`**: **`NVIDIA A100-SXM4-40GB`** (`40,960 MiB`, endpoint `gpu-a100-s-ass1c0-1cqm7l4oca8wy`, `GPU_READY_GDRIVE_MOUNT_PENDING`) — serving Stage 2 Branch A & Branch C1 (`node_026`).
-> - **Branch 2 (`u_physreuse_a100_b2`, PID `3602344`) — LIVE `A100-40GB` (`80 GB` Total Pool VRAM!)**: **`NVIDIA A100-SXM4-40GB`** (`40,960 MiB`, endpoint `gpu-a100-s-ass1c0-2yf4vu4esdvfk`, `GPU_READY_GDRIVE_MOUNT_PENDING`) — serving Stage 2 Branch B & Branch C (`node_027` PASS, `node_029` PASS).
-> - **Local `bld` Single RTX 4090 Pinning**: Tier 2 Isaac Sim 4.5.0 RTX ray-traced rendering (`node_028`) is **strictly pinned to local `bld` single RTX 4090** (hardware RT Cores, `max_gpus_per_job: 1`, `>= 4 GB` free VRAM) and **NEVER dispatched to RT-core-less Colab A100/H100**.
-
-1. **Action when you return — Read the Live Auto-Refreshed Google Drive Consent URL**:
-   > **IMPORTANT**: Because the daemon periodically refreshes its REST Drive dry-run check, the OAuth `state.token` rotates automatically. **Always run `cat /mnt/nas/zhiweiw/scratch/logs/colab_daemon/gdrive_auth_url.txt` upon return** to open the freshest non-expired consent URL (then confirm mount via `touch /mnt/nas/zhiweiw/scratch/logs/colab_daemon/gdrive_auth_confirmed.txt`):
-   ```bash
-   cat /mnt/nas/zhiweiw/scratch/logs/colab_daemon/gdrive_auth_url.txt
-   # For Branch 2 once allocated:
-   cat /mnt/nas/zhiweiw/scratch/logs/colab_daemon/pool/u_physreuse_a100_b2/gdrive_auth_url.txt
-   ```
-2. **Immediate A100-40GB command for research workers** (usable RIGHT NOW without waiting for Drive):
-   ```bash
-   source ~/.config/proxy/env.sh && proxy_on
-   export HOME=/mnt/nas/zhiweiw/scratch/logs/colab_daemon/colab_home
-   export XDG_CONFIG_HOME=/mnt/nas/zhiweiw/scratch/logs/colab_daemon/colab_home/.config
-   export XDG_DATA_HOME=/mnt/nas/zhiweiw/scratch/logs/colab_daemon/colab_home/.local/share
-   export PYTHON_KEYRING_BACKEND=keyrings.alt.file.PlaintextKeyring
-   /mnt/nas/zhiweiw/envs/conda/colab_py312/bin/colab \
-     --config /mnt/nas/zhiweiw/scratch/logs/colab_daemon/colab_sessions.json \
-     --auth=oauth2 exec -s u_physreuse_a100 < your_script.py
-   ```
+> **COLAB CLOSED / LOCAL `bld` ACTIVE**: All Google Colab A100 sessions & daemons were explicitly shut down at user request (`0` active Colab sessions, `0` Colab daemons; Stage 2 + `node_033` bundles synced & SHA-256 verified on Google Drive). All Stage 3–4 execution runs locally on `bld` (`4× RTX 4090 24 GB`, strict `max_gpus_per_job: 1`, `>= 4 GB` free VRAM, CPU pools `4–8` workers with `nice -n 10` and `OMP_NUM_THREADS=1`, zero writes to `/`).
+>
+> **Active Calibration Note (`2026-12-06` External Audit — Verdict #6 `PASS` on `node_041a-v3`)**:
+> - **`node_041a-v3` (`PASS` — 528 Native Chrono 10.0.0 SCM Episodes, `AHA-028` & `AHA-029`)**: Zero-magic-number **Exact Scale-Mixture Variational Bayes (VB) ARD Student-$t$ GP (`u_physreuse/memory/student_t_ard_gp.py`)** with Buckingham-$\Pi$ natural log-ratio morphology, Rasmussen & Williams (2006) additive+interaction kernel, SI Expected Mission Time planner, and Csato & Opper (2002) online update passed both `gpt-6.2-astra` (`0 P0 / 0 P1`) and External Auditor Verdict #6 (`PASS`). On sole binary-divergent OOD `lowclear_95kg (n=12)`: `Ours_k0/k3 = 11/12 (91.7%, fail 8.3%, belly 230.7 -> 171.0 N, 431 B)` vs unmodified official `wild_visual_navigation` (`3d6d9d95`) `WVN_k0 = 6/12 (50.0%, 6.0× fail)` and online `WVN_k3 = 8/12 (66.7%, 4.0× fail, 600.4 N)`, `B2_WebP_CLIP = 7/12`, `B4_Mismatched_Morph = 4/12`, `B1_Permuted = 4/12`, `B5_Source_32B_Scalar = 3/12`, `B0_Blind = 0/12`, `B3_Uniform = 0/12`, at **`269×–274×` faster Rx (`9.03 ms` vs `2,477 ms`) & `9.9×` wire** (`480 B <= 1 MTU`) and **`3.00×` lower closed-loop `30%` Byzantine failure rate** (`23/24` vs Gaussian `21/24`).
+> - **`node_039` `CFM > Risk-MPC` (`+45.8 pp`) & `Memory × Controller (+25.0 pp)` RETRACTED**: Per-episode inspection proved `MatchedInputRiskMPCPlanner` failed `6/6` on `Warthog 280 kg` at `x = 9.00 m` (`safeV=True, natF=False`) due to an unmatched high-speed (`2.2 m/s`) lane-change tracking bias (`turn_speed_pen` vs `prog_cost`), while `ANYmal-D` tied `12/12`.
+> - **`node_040` Diagnostic Completed & Retired**: All 6 workers exited 0 (`5/6–6/6` vs `0/6` scratch), confirming episodic flooding; both `node_040` heuristics and the legacy universal-hazard MuJoCo corridor are permanently retired.
+> - **Immediate Active Milestone**: **`node_041b`** (Multi-Source Isaac Lab 2.1.0 PhysX 5 LOEO: `A1 + Go2 + ANYmal-C` -> unseen `G1-Flat / G1-Rough / H1-Rough / ANYmal-D` with exact Hof et al. 2005 XCoM threshold, footprint-aware VB ARD Student-$t$ GP, and unmodified official `WVN k=0/k=3`).
 
 ---
 

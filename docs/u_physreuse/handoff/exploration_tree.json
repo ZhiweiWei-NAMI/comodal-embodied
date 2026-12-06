@@ -1290,7 +1290,58 @@
         "sample_eff_scratch_n0_to_n16_sr": "0/6 (0%)",
         "pq8_vs_webp_episode_wire_kb": "27.4 KB vs 600.9 KB (21.9x)"
       },
-      "takeaway": "AHA-027 MODULE ISOLATION & EPISODIC FLOODING CATCH: Proves cross-embodiment outcome retrieval (+70.84 pp; Shuffled-Exp crashes -75.0 pp to 16.7%) and matched-input CFM+UCWM vs Risk-MPC (+91.7 pp on 280 kg Warthog, +25.0 pp Memory x Controller synergy) drive closed-loop gains; honestly confirms 2-lane completion parity among PQ-8 (91.7%), 1-MTU WebP (100%), and 32 B scalar wire (91.7%) (PQ-8 wins strictly on 21.9x wire traffic & Rx compute), exposes universal-hazard Shuffled-Morph parity (12/12), and catches catastrophic episodic buffer flooding under naive safe-contact self-writes (N_self=0 100% -> N_self=1..16 0%)."
+      "takeaway": "AHA-027 MODULE ISOLATION & EPISODIC FLOODING CATCH: Proves cross-embodiment outcome retrieval (+70.84 pp; Shuffled-Exp crashes -75.0 pp to 16.7%) and matched-input CFM+UCWM vs Risk-MPC (+91.7 pp on 280 kg Warthog, +25.0 pp Memory x Controller synergy; subsequently retracted due to unmatched Risk-MPC high-speed tracking bias) drive closed-loop gains; honestly confirms 2-lane completion parity among PQ-8 (91.7%), 1-MTU WebP (100%), and 32 B scalar wire (91.7%), exposes universal-hazard Shuffled-Morph parity (12/12), and catches catastrophic episodic buffer flooding under naive safe-contact self-writes (N_self=0 100% -> N_self=1..16 0%).",
+      "children": [
+        "node_040_diagnostic_episodic_flooding_fix",
+        "node_041a_chrono_vb_ard_student_t_gp"
+      ]
+    },
+    {
+      "id": "node_040_diagnostic_episodic_flooding_fix",
+      "short_id": "node_040",
+      "parent_id": "node_039_stage3_factorial_8cell_sample_efficiency",
+      "phase": "Stage 3 Diagnostic (Retired Legacy MuJoCo Corridor, 2026-12-06)",
+      "status": "superseded",
+      "model_route": "hydrogen R1 diagnostic -> permanently retired & superseded by UnifiedARDStudentTGP (node_041a/b)",
+      "hypothesis": "Gating episodic self-writes by cosine similarity and residual error eliminates the node_039 episodic buffer flooding collapse.",
+      "falsification_criterion": "With-prior sample efficiency remains collapsed at 0/6 for N_self >= 1.",
+      "outcome_summary": "DIAGNOSTIC CONFIRMED & PERMANENTLY RETIRED: All 6 workers completed (exit 0) recovering pooled with_cross_embodiment_prior from 0/6 (0%) to 5/6-6/6 (83.3%-100.0%) across N_self=0..16 vs 0/6 scratch, confirming episodic flooding was the root cause. Permanently superseded by zero-magic-number UnifiedARDStudentTGP (node_041a/b) and legacy MuJoCo corridor retired.",
+      "key_metrics": {
+        "with_prior_recovery_n0_to_n16": "5/6-6/6 (83.3%-100.0%) vs 0/6 in node_039",
+        "without_prior_scratch_n0_to_n16": "0/6 (0.0%)"
+      },
+      "children": []
+    },
+    {
+      "id": "node_041a_chrono_vb_ard_student_t_gp",
+      "short_id": "node_041a",
+      "parent_id": "node_037_chrono10_scm_real_deformable_soil_reuse",
+      "extra_parent_ids": [
+        "node_039_stage3_factorial_8cell_sample_efficiency"
+      ],
+      "phase": "Stage 4 Engine #1 — Zero-Magic-Number VB ARD Student-t GP on Native Project Chrono 10.0.0 SCMTerrain (2026-12-06)",
+      "status": "validated",
+      "model_route": "hydrogen R1 -> astra fast P0/P1 -> strict sol -> astra PASS (0 P0 / 0 P1) -> External Auditor Verdict #6 PASS",
+      "hypothesis": "A zero-magic-number Variational Bayes (VB) ARD Student-t GP with Buckingham-Pi natural log-ratio morphology, Rasmussen & Williams (2006) additive+interaction kernel k_za*(sigma_env^2 + sigma_int^2*k_mu), SI Expected Mission Time planner, and exact Csato & Opper (2002) online update beats unmodified official wild_visual_navigation (3d6d9d95, k=0 and online k=3), 1-MTU WebP+CLIP, mismatched-morphology, source-evaluated 32B scalar, permuted-outcome, uniform-conservative, and blind baselines while cutting closed-loop 30% uniform Byzantine poisoning failure rate >= 2x vs Gaussian GP.",
+      "falsification_criterion": "Fails if any Type-II ML GP fit hits a boundary clamp, if Ours_k0/k3 fails to cut failure rate >= 2x vs unmodified official WVN (k=0 & k=3) on morphology-divergent OOD lowclear_95kg, if B4_Mismatched_Morph or B5_Source_32B_Scalar matches Ours, or if Student-t GP fails to outperform Gaussian GP under closed-loop 30% Byzantine poisoning.",
+      "outcome_summary": "OFFICIALLY PASS BY EXTERNAL AUDITOR VERDICT #6 (2026-12-06, 528 native Chrono 10.0.0 SCMTerrain episodes: 480 primary 10-arm + 48 closed-loop 30% uniform Byzantine poisoning, 0 OOD sim_error_exit, 0 P0 / 0 P1 Astra PASS, AHA-028 & AHA-029): (1) 6/6 GP Type-II ML fits converged freely (max_abs_grad <= 5e-6, opt_success=True; gp_comp nu = 7.43/9.57/16.35, gp_slip nu = 4.31/2.96/4.03); (2) On sole binary-divergent OOD lowclear_95kg (n=12): Ours_k0 & Ours_k3 = 11/12 (91.7%, fail 8.3%, belly drag 230.7 -> 171.0 N, 431 B) vs unmodified official WVN_k0 = 6/12 (50.0%, 6.0x fail), WVN_k3 (online fine-tuned) = 8/12 (66.7%, 4.0x fail, 600.4 N = 3.51x belly drag), B2_WebP_CLIP = 7/12 (58.3%), B4_Mismatched_Morph = 4/12 (33.3%), B1_Permuted = 4/12 (33.3%), B5_Source_32B_Scalar = 3/12 (25.0%), B0_Blind = 0/12, B3_Uniform = 0/12 (0/47 all vehicles); (3) heavy_260kg (n=12): Ours_k3 = 12/12 (117.9 N, -90.1% belly drag vs Blind 11/12 1,196.7 N); light_22kg: Ours_k3 = 12/12 (0 N, 17.92 s) vs WVN_k3 = 11/12 (322.5 N); (4) End-to-end 24-cell Rx latency: PQ-8 + VB-GP = 9.03-9.20 ms/tick (480 B <= 1 MTU) vs Official WVN + WebP + CLIP = 2,466.6-2,477.5 ms/tick (4,472-4,804 B = 3x MTU) -> 269x-274x speedup & 9.9x wire compression; (5) From-scratch uniform Byzantine -3.0 poisoning: Closed-loop 30% OOD (n=24) Poison30_Ours_StudentT_GP = 23/24 (95.8%, 95kg 11/12) vs Poison30_Gaussian_GP = 21/24 (87.5%, 95kg 9/12) (3.00x lower failure rate); offline OOD MAE 20% = 2.07x (0.645 vs 1.335), 30% = 2.18x/2.65x on Seeds 0/2 and 1.01x on Seed 1 (unimodal 60/40 phase boundary, 3-seed mean 1.58x), 40% = 1.00x.",
+      "key_metrics": {
+        "total_episodes": 528,
+        "gp_free_convergence_6of6": "max_abs_grad <= 5e-6; gp_comp nu=[7.43,9.57,16.35], gp_slip nu=[4.31,2.96,4.03]",
+        "lowclear_95kg_n12": "Ours_k0/k3 11/12 (91.7%, 8.3% fail, 171 N) vs WVN_k0 6/12 (50%), WVN_k3 8/12 (66.7%, 600 N), WebP 7/12, B4_Morph 4/12, B1_Perm 4/12, B5_32B 3/12, B0/B3 0/12",
+        "heavy_260kg_n12": "Ours_k3 12/12 (117.9 N, -90.1% belly drag) vs Blind 11/12 (1,196.7 N)",
+        "rx_latency_and_wire": "9.03 ms / 480 B vs WVN+WebP+CLIP 2,477 ms / 4,472-4,804 B (269x-274x speedup, 9.9x wire)",
+        "byzantine_30pct_closed_loop_n24": "Student-t 23/24 (95.8%, fail 4.2%; 95kg 11/12) vs Gaussian 21/24 (87.5%, fail 12.5%; 95kg 9/12) -> 3.00x lower fail",
+        "byzantine_offline_mae_ratios": "20% 2.07x | 30% 1.58x (Seeds 0/2: 2.18x/2.65x, Seed 1 phase boundary: 1.01x) | 40% 1.00x"
+      },
+      "artifacts": [
+        "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/memory/student_t_ard_gp.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_node041_chrono_gp_benchmark.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/assets/u_physreuse/reports/node041_chrono_ard_student_t_gp_v3_report.json"
+      ],
+      "children": [
+        "node_041b_isaac_multisource_vb_ard_student_t_gp"
+      ]
     }
   ]
 }
