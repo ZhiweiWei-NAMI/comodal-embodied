@@ -1377,6 +1377,63 @@
       "children": [
         "node_042_real_world_4dataset_anti_simpson_benchmark"
       ]
+    },
+    {
+      "id": "node_042_real_world_4dataset_anti_simpson_benchmark",
+      "short_id": "node_042",
+      "parent_id": "node_041b_isaac_multisource_vb_ard_student_t_gp",
+      "extra_parent_ids": [
+        "node_034_stage3_m2p2_anti_simpson_audit"
+      ],
+      "phase": "Stage 4 Real-World Field Benchmark \u2014 4+1 Datasets x 2 Official Backbones x 3 Seeds (2026-12-07)",
+      "status": "partially_validated_tradeoff",
+      "model_route": "hydrogen R1 -> astra P0/P1 -> strict sol -> astra R2 -> strict sol -> External Auditor Verdict #12 CONDITIONAL PASS",
+      "hypothesis": "The exact same 100%-untouched zero-magic-number UnifiedARDStudentTGP + 20 B/patch PQ-8 outperforms 100% unmodified official ETH Zurich wild_visual_navigation (3d6d9d95) on both official DINOv2-ViT-S/14 (WVN default) and official CLIP-ViT-B/32 across 4+1 real-world outdoor robotics datasets under strict completed-outcome causality and anti-Simpson controls.",
+      "falsification_criterion": "Fails if Ours fails to beat within_bag_perm / TimeOnly_AllPast on real datasets, fails to achieve massive Rx speedup & wire compression, or hides negative R^2 / high-noise Byzantine / small-n boundaries.",
+      "outcome_summary": "CONDITIONAL PASS BY EXTERNAL AUDITOR VERDICT #12 (2026-12-07, AHA-033, student_t_ard_gp.py 100% untouched): (1) 24-patch CPU Rx Latency & Wire: 1.295 ms / 480 B vs WVN+WebP+DINOv2 4,086.81 ms / 5,014 B (3,155.8x speedup, 10.45x wire) & CLIP 1.243 ms vs 2,454.28 ms (1,974.4x); (2) GOOSE Cross-Embodiment (MuCAR-3 -> Spot / ALICE 24t): 4/4 WIN (DINOv2 ALICE 0.9938 vs 0.7781 [+21.57 pp], Spot 0.8748 vs 0.8309; CLIP Spot 0.9068 vs 0.7705 [+13.63 pp], ALICE 0.9278 vs 0.8313); (3) TartanDrive 2.0 within-run: DINOv2 k5 0.703 >> WVN 0.475 (+22.8 pp), both backbones beat Perm & TimeAll; (4) GO Warthog: LWIR<->RGB CKA peaks at mid 2/2 (0.491/0.370), DINOv2 day 0.9992 vs 0.9074, night RGB wins 2/2 (CLIP 0.890 vs 0.697); (5) 5.6x Warthog->Husky Night LWIR: CLIP within-site 0.7131 (main_campus 0.8750) beats Husky->Husky (0.627), action_only (0.580), WVN (0.494), TimeAll (0.254). Five permanent honest boundaries: M2P2 continuous R^2 strictly negative (-0.95..-3.08); M2P2 night RGB fails & DINOv2 LWIR (0.515) <= Perm (0.530)/action_only (0.580); AGT-CV (n=23) strong temporal confounding (TimeAll=0.870) & CLIP PQ-8 (0.623) < WVN (0.787); high-noise real telemetry 30% +3std Byzantine parity (0.86x-1.14x); GO LWIR DINOv2 -2.8 pp PQ-8 rate-distortion cost (0.936 vs 0.965).",
+      "key_metrics": {
+        "rx_latency_24patches_dinov2": "1.295 ms / 480 B vs Official WVN+WebP+DINOv2 4,086.81 ms / 5,014 B (3,155.8x speedup, 10.45x wire)",
+        "rx_latency_24patches_clip": "1.243 ms / 480 B vs Official WVN+WebP+CLIP 2,454.28 ms / 5,014 B (1,974.4x speedup, 10.45x wire)",
+        "goose_4of4_win": "DINOv2 ALICE 0.9938 vs 0.7781, Spot 0.8748 vs 0.8309 | CLIP Spot 0.9068 vs 0.7705, ALICE 0.9278 vs 0.8313",
+        "td2_within_run_dinov2": "Ours k5 0.703 vs WVN 0.475 (+22.8 pp), Perm 0.683, TimeAll 0.664",
+        "go_warthog": "CKA mid peak 2/2 (0.491/0.370); DINOv2 day 0.9992 vs 0.9074; CLIP night 0.8899 vs 0.6966; DINOv2 LWIR 0.9364 vs 0.9647",
+        "cross_robot_5p6x_lwir": "CLIP Warthog->Husky within-site AUC 0.7131 (main_campus 0.8750) vs Husky->Husky 0.627, action_only 0.580, WVN 0.494; DINOv2 0.4884",
+        "honest_negatives": "M2P2 R^2 negative (-0.95..-3.08); AGT-CV TimeAll=0.870 & CLIP PQ-8 0.623 < WVN 0.787; real high-noise Byz30 0.86x-1.14x"
+      },
+      "artifacts": [
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_node042_real_world_benchmark.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/assets/u_physreuse/reports/node042_real_world_4dataset_report.json"
+      ],
+      "children": [
+        "node_043_stage4_visual_proof_and_closure"
+      ]
+    },
+    {
+      "id": "node_043_stage4_visual_proof_and_closure",
+      "short_id": "node_043",
+      "parent_id": "node_042_real_world_4dataset_anti_simpson_benchmark",
+      "extra_parent_ids": [
+        "node_041b_isaac_multisource_vb_ard_student_t_gp"
+      ],
+      "phase": "Stage 4 Visual Proof, Unified Figure & Repo Consistency Closure (2026-12-07)",
+      "status": "validated",
+      "model_route": "hydrogen R1 visual/figure + repo-wide consistency audit (offline RL bloat pruned per Verdict #12)",
+      "hypothesis": "Rendering synchronized 3D Isaac Sim 4.5 RTX humanoid proof (Official WVN vs B4 Mismatched Morph vs Ours) and a programmatic 300-DPI unified summary figure (fig16) plus synchronizing all top-level docs closes Stage 4 cleanly without unnecessary offline RL complexity.",
+      "falsification_criterion": "Fails if visual proof contradicts closed-loop benchmark outcomes or if top-level docs retain outdated overclaims.",
+      "outcome_summary": "VALIDATED (Verdict #12 Closure): Rendered genuine 3D RTX 3-way Unitree H1 humanoid proof (seed=0 course=1: Official WVN FELL, B4 go2_flat FELL, Ours PQ-8+VB-GP detours & REACHES GOAL with zero humanoid training data), generated 300-DPI 4-panel unified summary figure fig16 (780 KiB), and cleaned README.md, HANDOFF.md, exploration_tree.{json,md}, and aha_moments.md for 100% repo-wide consistency. Unnecessary IQL/Plain-BC/RW-CFM offline RL bloat formally rejected per Verdict #12.",
+      "key_metrics": {
+        "h1_3way_rtx_visual_proof": "fell=[True, True, False], goal=[False, False, True] (Official WVN FELL, B4 go2_flat FELL, Ours REACHED GOAL)",
+        "fig16_size_kib": 780.0,
+        "certified_stage4_episodes": 1104
+      },
+      "artifacts": [
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/render_node043_h1_3way_visual_proof.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/generate_stage4_summary_figure.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/assets/u_physreuse/demos/node043_h1_physx5_3way_wvn_b4_ours.gif",
+        "/home/zhiweiw/nas/projects/embodied_sim/assets/u_physreuse/demos/node043_h1_physx5_3way_storyboard.png",
+        "/home/zhiweiw/nas/projects/embodied_sim/assets/u_physreuse/figures/fig16_stage4_unified_real_physics_and_field.png"
+      ],
+      "children": []
     }
   ]
 }
