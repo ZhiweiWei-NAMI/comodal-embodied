@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.4.0",
+  "schema_version": "1.5.0",
   "project": "U-PhysReuse",
-  "updated_at_utc": "2026-12-05T03:33:00Z",
+  "updated_at_utc": "2026-12-06T03:25:00Z",
   "root_node_id": "node_000_shallow_linear_illusion",
   "tree_review_protocol": "MANDATORY: Whenever a new Aha Moment or falsification emerges, review the ENTIRE tree from node_000_shallow_linear_illusion downward before attaching new branches.",
   "accelerated_timeline": {
@@ -379,7 +379,8 @@
       ],
       "children": [
         "node_004_ucwm_cfm_embodiment_reuse",
-        "node_028_isaac45_local_rtx4090_4trap_renders"
+        "node_028_isaac45_local_rtx4090_4trap_renders",
+        "node_035_real_physics_phenomenon1_bifurcation"
       ]
     },
     {
@@ -847,7 +848,8 @@
       ],
       "children": [
         "node_027_tartandrive2_goose_ex_aux_field",
-        "node_029_three_domain_cka_shesha_transfer"
+        "node_029_three_domain_cka_shesha_transfer",
+        "node_034_m2p2_depth_neighbor_site_offset_audit"
       ]
     },
     {
@@ -1056,7 +1058,9 @@
         "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/stage2_urh_tables.md",
         "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/stage2_figures_manifest.json"
       ],
-      "children": [],
+      "children": [
+        "node_035_real_physics_phenomenon1_bifurcation"
+      ],
       "stage_transition": "planned -> validated"
     },
     {
@@ -1090,7 +1094,203 @@
         "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/node033_webp_avif_baselines.md",
         "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig13_node033_webp_avif_baselines.png"
       ],
+      "children": [
+        "node_036_isaac_lab_physx5_cross_embodiment_reuse",
+        "node_037_chrono10_scm_real_deformable_soil_reuse"
+      ]
+    },
+    {
+      "id": "node_034_m2p2_depth_neighbor_site_offset_audit",
+      "short_id": "node_034",
+      "parent_id": "node_026_real_lwir_m2p2_great_outdoors",
+      "extra_parent_ids": [],
+      "branch": "Stage 3 Realism-First Sprint (Track 3 Real-World M2P2 Attribution Audit)",
+      "title": "AHA FALSIFICATION / CALIBRATION (node_034, AHA-025): M2P2 Depth x Neighbor Attribution Audit Exposes LWIR Site-Offset Simpson's Paradox vs Genuine RGB-Mid Visual Matching (0.7522 AUC)",
+      "phase": "Stage 3 Realism-First Sprint (2026-12-06)",
+      "status": "validated",
+      "stage_transition": "active -> validated",
+      "compute_target": "Local bld CPU (CLIP-ViT-B/32, M2P2 Husky bundle)",
+      "model_route": "first-principles causal attribution probe",
+      "hypothesis": "Testing whether M2P2 k=5 causal episodic recalibration gain over k=0 arises from visual-feature neighbor matching or from site-level slip-rate baseline tracking (time-only running mean / within-bag permutation).",
+      "falsification_criterion": "Falsifies visual-matching claims on a modality if k=5 vision-proprio store fails to beat zero-vision time-only mean and within-bag permutation controls.",
+      "pass_gate": "Complete 2-modality (LWIR, RGB) x 3-depth (shallow, mid, final) x 8-estimator attribution audit with per-site breakdown.",
+      "outcome_summary": "VALIDATED & HONESTLY SCOPED (AHA-025, n=66 across main_campus & west_campus_1, 2.0s completed-outcome causality): On M2P2 night LWIR, k=5 vision-proprio (mid AUC 0.6361, MAE 0.4449) merely matches zero-vision k=5 time_only_mean (AUC 0.6332) and loses to within_bag_perm (AUC 0.6927-0.7200) due to site-offset Simpson's paradox (main_campus 2/23 pos vs west_campus_1 23/43 pos). By contrast, RGB mid achieves genuine visual matching (AUC 0.7522, MAE 0.4303), beating time_only_mean (0.6332), action_only_knn (0.6098), within_bag_perm (0.7268), RGB shallow (0.6683), and RGB final (0.6907).",
+      "key_metrics": {
+        "m2p2_lwir_mid_vs_controls": "k5_vp 0.6361 ~= time_only 0.6332 < within_bag_perm 0.6927 (site-offset Simpson's paradox)",
+        "m2p2_rgb_mid_vs_controls": "k5_vp 0.7522 (MAE 0.4303) > within_bag_perm 0.7268 > rgb_final 0.6907 > rgb_shallow 0.6683 > time_only 0.6332 > action_only 0.6098"
+      },
+      "artifacts": [
+        "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/stage3_m2p2_depth_neighbor_audit.json"
+      ],
       "children": []
+    },
+    {
+      "id": "node_035_real_physics_phenomenon1_bifurcation",
+      "short_id": "node_035",
+      "parent_id": "node_032_final_regression_astra_lock_release",
+      "extra_parent_ids": [
+        "node_003_mujoco_chrono_blender_sim"
+      ],
+      "branch": "Stage 3 Realism-First V1 (Standardized Real-Physics Phenomenon 1)",
+      "title": "Real-Physics Phenomenon 1 (node_035, 5-Round Astra PASS): Natural Multi-Embodiment Capability Bifurcation in Official Isaac Lab 2.1.0 PhysX 5 (5 Policies) & Native Project Chrono 10.0.0 SCMTerrain (4 Vehicles)",
+      "phase": "Stage 3 Realism-First V1 (2026-12-06)",
+      "status": "validated",
+      "stage_transition": "active -> validated",
+      "compute_target": "Local bld RTX 4090 (Isaac Lab 2.1.0 Docker) + Native C++ Chrono 10.0.0 (libChrono_vehicle.so)",
+      "model_route": "hydrogen R1 -> 5-round read-only gpt-6.2-astra P0/P1 audit & hardening",
+      "hypothesis": "Using exclusively industry-standard open-source physics engines (PhysX 5 with official NVIDIA pre-trained rsl_rl policies; Chrono 10.0.0 SCMTerrain with real Bekker-Wong sinkage and chassis belly-drag contact) with ZERO hardcoded failure thresholds and ZERO cheat forces reproduces natural embodiment- and action-conditioned physical capability bifurcation.",
+      "falsification_criterion": "Fails if different embodiments/policies exhibit uniform pass/fail outcomes across terrain/action regimes or if conservative low-speed traversal succeeds everywhere without physical trade-offs.",
+      "pass_gate": "Equal-exposure 6.0 s (30-step, 12.4 m patch) Chrono SCM 32-cell sweep + 5-policy Isaac Lab PhysX 5 friction/maneuver sweep + 0 P0/P1 Astra PASS + 300-DPI fig14.",
+      "outcome_summary": "VALIDATED & 0 P0 / 0 P1 ASTRA PASS (fig14 441 KiB, 300 DPI): (1) Engine #1 (Isaac Lab 2.1.0 PhysX 5, 5 official pre-trained articulated checkpoints across 12-37 DoF, 17.0-51.6 kg): on black ice (mu=0.06), Go2-Flat survives 100% fast_turn (slip 1.921 m/s) while G1-Flat/G1-Rough (37-DoF humanoids) and ANYmal-D-Flat (51.6 kg) fall 100% (0.57-0.92 s alive) even at slow_straight (0.45 m/s); on wet slick (mu=0.14), G1-Flat survives 100% slow_straight but falls 100% fast_turn, while G1-Rough survives 100% fast_turn. (2) Engine #2 (Native Chrono 10.0.0 SCMTerrain, 22-260 kg, equal 6.0 s in-patch exposure across 32/32 cells): on firm_dry_loam (v=0.6 m/s) all 4/4 vehicles clear with 0 N belly contact; on wet_swamp_bog at slow v=0.6 m/s ALL 4/4 vehicles suffer sustained belly high-centering (sink 14.16-24.13 cm, bellyFz 149-5,997 N, dx 0.59-1.26 m; 3/4 fully immobilized), directly falsifying uniform conservative braking; at v=1.4 m/s momentum, light_22kg (3.69 cm, 0 N) and medium_55kg (4.15 cm, 0 N) cross cleanly while heavy_260kg (15.42 cm, 328.3 N, 1,121 W) and lowclear_95kg (11.33 cm, 274.1 N) still belly-drag and must detour!",
+      "key_metrics": {
+        "isaac_mu006_bifurcation": "Go2-Flat 100% fast_turn (slip 1.921 m/s) vs G1-Flat/G1-Rough/ANYmal-D 0% survival (0.57-0.92 s alive) even at slow_straight",
+        "isaac_mu014_action_bifurcation": "G1-Flat 100% slow_straight vs 0% fast_turn; G1-Rough 100% fast_turn",
+        "chrono_bog_v06_uniform_braking_falsified": "4/4 vehicles belly high-centered (sink 14.16-24.13 cm, dx 0.59-1.26 m, bellyFz 149-5,997 N)",
+        "chrono_bog_v14_morphology_bifurcation": "light_22kg/medium_55kg clear (3.69-4.15 cm, 0 N) vs heavy_260kg/lowclear_95kg belly-drag (15.42/11.33 cm, 328/274 N)"
+      },
+      "artifacts": [
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/build_phenomenon1_report.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/real_sim/chrono_scm_vehicle.cpp",
+        "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/real_sim/chrono_scm_harness.py",
+        "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/phenomenon1_real_physics_bifurcation.json",
+        "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig14_real_physics_phenomenon1_bifurcation.png"
+      ],
+      "children": [
+        "node_036_isaac_lab_physx5_cross_embodiment_reuse",
+        "node_037_chrono10_scm_real_deformable_soil_reuse"
+      ]
+    },
+    {
+      "id": "node_036_isaac_lab_physx5_cross_embodiment_reuse",
+      "short_id": "node_036",
+      "parent_id": "node_035_real_physics_phenomenon1_bifurcation",
+      "extra_parent_ids": [
+        "node_033_webp_avif_strong_codec_baselines"
+      ],
+      "branch": "Stage 3 Realism-First V1 (Engine #1: Official Isaac Lab 2.1.0 PhysX 5)",
+      "title": "Engine #1 Closed-Loop Validation (node_036, 5-Round Astra PASS): 288 Real PhysX 5 Episodes (Go2-Flat -> G1-Flat / G1-Rough / ANYmal-D-Flat / Go2-Rough) Beat 1-MTU WebP (+25.0 pp @ 10.3x Fewer Bytes) & Blind (+36.1 pp)",
+      "phase": "Stage 3 Realism-First V1 (2026-12-06)",
+      "status": "validated",
+      "stage_transition": "active -> validated",
+      "compute_target": "Local bld Single RTX 4090 (Isaac Lab 2.1.0 PhysX 5 Docker, OMP_NUM_THREADS=1)",
+      "model_route": "hydrogen R1 -> 5-round read-only gpt-6.2-astra P0/P1 audit & hardening",
+      "hypothesis": "Experience collected solely by an official pre-trained Go2-Flat quadruped (17.0 kg, 12 DoF) encoded via frozen CLIP-ViT-B/32 mid-layer + Physics-Anchored FFM + bit-exact PQ-8 (120 B/frame) + 304 B action-conditioned store + Buckingham-Pi scaling transfers zero-shot to unseen disjoint articulated embodiments and policies (37-DoF G1-Flat/Rough humanoids, 51.6 kg ANYmal-D-Flat, cross-policy Go2-Rough) in full PhysX 5 contact dynamics with zero hardcoded failure rules.",
+      "falsification_criterion": "Fails if Ours_UPhysReuse_k0 fails to beat B0_Blind_Local, B1_Permuted_Exp, B3_Uniform_Conservative, and strict 1-MTU B2_WebP_CLIP on held-out OOD goal reach and natural fall rates under disjoint parity layouts (Overlap=0) and exact wire accounting.",
+      "pass_gate": "288 real PhysX 5 episodes (4 disjoint targets x 3 seeds x 4 unseen parity-disjoint courses x 6 arms), 0 nonfinite, 0 layout overlap, strict <= 240 B/tile (<= 1,500 B/frame) WebP, course-clustered 95% Bootstrap CIs, 3D RTX visual proof, & 0 P0/P1 Astra PASS.",
+      "outcome_summary": "VALIDATED & 5-ROUND 0 P0 / 0 P1 ASTRA PASS (288 real PhysX 5 episodes, 0 nonfinite, 0 train/eval layout overlap, scene-local LWIR AGC +-0.6 C drift, 3D Isaac Sim RTX storyboard & 3.1 MB GIF, fig15 631 KiB): On pooled held-out OOD embodiments (g1_flat + g1_rough + anymal_d_flat, n=36/arm, 12 unique courses, course-clustered 95% Bootstrap CI): Ours_UPhysReuse_k0 achieves 72.22% [66.67, 80.56] reach (26/36, 22.22% fall, 0.112 m/s slip, 120.0 B/frame = 60.36 B/active_tick) and Ours_UPhysReuse_k3 achieves 69.44% [66.67, 75.00] (25/36, 25.00% fall, faster t_succ 19.15 s vs 19.81 s, 120.37 B/frame), beating strict 1-MTU B2_WebP_CLIP (47.22% [33.33, 61.11], 52.78% fall, 1,234.21 B/frame = 10.3x larger!), B0_Blind_Local (36.11% [25.00, 47.22], 63.89% fall), B1_Permuted_Exp (13.89% [0.00, 30.56], 69.44% fall), and B3_Uniform_Conservative (13.89% [5.56, 22.22], 63.89% fall). Per embodiment (n=12): g1_flat 100.00% (0% fall) vs B2 83.33% / B0 25.00% / B3 0.00%; g1_rough 100.00% (0% fall, 0.106 m/s slip) vs B0 83.33% (0.196 m/s) / B2 58.33%; cross-policy go2_rough 75.00% vs B3 25.00% / B0,B1,B2 0.00% (honest k3 trade-off 33.33%); anymal_d_flat 16.67% k0 / 8.33% k3 vs 0.00% (100% fall) across all 4 baselines (honestly documenting pre-trained controller stability ceiling).",
+      "key_metrics": {
+        "pooled_ood_reach_cluster_ci95": "Ours_k0 72.22% [66.67, 80.56] & Ours_k3 69.44% [66.67, 75.00] > B2_WebP 47.22% [33.33, 61.11] > B0_Blind 36.11% > B1_Perm 13.89% & B3_Unif 13.89%",
+        "wire_bandwidth_reduction_vs_webp": "120.0 B/frame (60.36 B/active_tick) vs 1,234.21 B/frame (622.69 B/active_tick) = 10.3x smaller",
+        "humanoid_g1_flat_and_rough": "100.00% [75.75, 100.0] reach & 0.00% fall on BOTH G1-Flat (vs B0 25%, B2 83.3%) and G1-Rough (vs B0 83.3%, B2 58.3%)",
+        "cross_policy_go2_rough": "Ours_k0 75.00% [46.77, 91.11] (16.7% fall) vs B0/B1/B2 0.00% (91.7-100% fall); honest k3 trade-off 33.33%",
+        "anymal_d_flat_honest_ceiling": "Ours_k0 16.67% / Ours_k3 8.33% vs 0.00% (100% fall) across all 4 baselines"
+      },
+      "artifacts": [
+        "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/real_sim/isaac_hetero_nav.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/collect_isaac_source_rollouts.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/build_isaac_experience_bundle.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_isaac_real_physics_experiment.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_isaac_all_embodiments.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/render_isaac_visual_proof.py",
+        "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/isaac_real_physx_closed_loop_report.json",
+        "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/demos/isaac_g1_physx5_visual_proof.png",
+        "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/demos/isaac_g1_physx5_blind_vs_ours.gif",
+        "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig15_real_physics_closed_loop_results.png"
+      ],
+      "children": []
+    },
+    {
+      "id": "node_037_chrono10_scm_real_deformable_soil_reuse",
+      "short_id": "node_037",
+      "parent_id": "node_035_real_physics_phenomenon1_bifurcation",
+      "extra_parent_ids": [
+        "node_033_webp_avif_strong_codec_baselines"
+      ],
+      "branch": "Stage 3 Realism-First V1 (Engine #2: Native Project Chrono 10.0.0 SCMTerrain)",
+      "title": "Engine #2 Closed-Loop Validation (node_037, 5-Round Astra PASS, AHA-026): 216 Real Chrono 10.0.0 SCMTerrain Episodes (22/55 kg -> 260 kg / 95 kg / 22 kg) Achieve 87.50% OOD Reach (-65% Belly Drag, 9.8x Fewer Bytes vs WebP) & Falsify Uniform Braking (0.00%)",
+      "phase": "Stage 3 Realism-First V1 (2026-12-06)",
+      "status": "validated",
+      "stage_transition": "active -> validated",
+      "compute_target": "Local bld Native C++ Chrono 10.0.0 (libChrono_vehicle.so, SCMTerrain)",
+      "model_route": "hydrogen R1 -> 5-round read-only gpt-6.2-astra P0/P1 audit & hardening",
+      "hypothesis": "Shared experience collected solely by light_22kg and medium_55kg rovers in native Project Chrono 10.0.0 Bekker-Wong SCMTerrain (with real permanent ruts and chassis belly-drag contact, ZERO synthetic failure rules) transfers via PQ-8 + 304 B action-conditioned store + Buckingham-Pi scaling to unseen 260 kg heavy and 95 kg low-clearance vehicles, producing morphology-differentiated actions (light_22kg crosses bog with momentum while heavy/lowclear detour) that beat Blind, Permuted, Uniform Braking, and strict 1-MTU WebP+CLIP.",
+      "falsification_criterion": "Fails if Ours_UPhysReuse_k0 fails to beat B0/B1/B2/B3 on pooled held-out OOD reach, immobilization, and belly-drag force, or if uniform conservative braking matches morphology-differentiated reuse.",
+      "pass_gate": "216 native Chrono 10.0.0 SCMTerrain episodes (3 vehicles x 3 seeds x 4 unseen parity-disjoint courses x 6 arms), 0 nonfinite, 0% OOD corridor_oob & sim_error_exit, strict <= 240 B/patch (<= 1,500 B/frame) WebP, course-clustered 95% Bootstrap CIs, & 0 P0/P1 Astra PASS.",
+      "outcome_summary": "VALIDATED & 5-ROUND 0 P0 / 0 P1 ASTRA PASS (216 real Chrono 10.0.0 SCMTerrain episodes, 0 nonfinite, 0/144 OOD OOB & sim_error_exit, 3/216 sim_error_exit strictly isolated on light_22kg B0/B1, AHA-026, fig15 631 KiB): On pooled held-out OOD embodiments (heavy_260kg + lowclear_95kg, n=24/arm, 12 unique courses, course-clustered 95% Bootstrap CI): Ours_UPhysReuse_k0 achieves 87.50% [75.00, 100.00] reach (21/24, 12.50% immob, 14.27 cm sink, 328.0 N belly drag = -65.1% vs Blind, 120.0 B/tick), decisively beating strict 1-MTU B2_WebP_CLIP (70.83% [58.33, 83.33], 29.17% immob, 587.0 N belly drag, 1,173.8 B/tick = 9.8x larger!), Ours_UPhysReuse_k3 (66.67% [54.17, 79.17], honest lowclear_95kg write-back trade-off), B0_Blind_Local (45.83% [37.50, 50.00], 54.17% immob, 938.6 N), B1_Permuted_Exp (20.83% [8.33, 33.33], 79.17% immob), and B3_Uniform_Conservative (0.00% [0.00, 0.00], 95.83% natural bog immobilization, 1,368.2 N belly drag!). Per embodiment (n=12): heavy_260kg Ours_k0 100.00% vs B0 91.67% / B3 0.00%; lowclear_95kg Ours_k0 75.00% vs B2/k3 41.67% & B0/B1/B3 0.00%; Phenomenon 3 light_22kg Ours_k0 100.00% (4.50 cm sink) via momentum crossing vs B3_Uniform 8.33% (83.33% immob).",
+      "key_metrics": {
+        "pooled_ood_reach_cluster_ci95": "Ours_k0 87.50% [75.00, 100.00] > B2_WebP 70.83% [58.33, 83.33] > Ours_k3 66.67% > B0_Blind 45.83% > B1_Perm 20.83% > B3_Unif 0.00%",
+        "belly_drag_and_bandwidth_win": "328.0 N belly drag (-65.1% vs Blind 938.6 N, -76.0% vs B3 1,368.2 N) at 120.0 B/tick vs 1,173.8 B/tick WebP (9.8x smaller)",
+        "lowclear_95kg_breakthrough": "Ours_k0 75.00% [46.77, 91.11] (25% immob) vs B2/k3 41.67% & B0/B1/B3 0.00% (91.7-100% immob)",
+        "phenomenon3_uniform_braking_falsified": "B3_Uniform_Conservative = 0.00% OOD (95.83% immob) & 8.33% light_22kg vs Ours_k0 100.00% light_22kg (4.50 cm sink)"
+      },
+      "artifacts": [
+        "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/real_sim/chrono_scm_vehicle.cpp",
+        "/home/zhiweiw/nas/projects/embodied_sim/u_physreuse/real_sim/chrono_scm_harness.py",
+        "/home/zhiweiw/nas/projects/embodied_sim/scripts/u_physreuse/run_chrono_real_physics_experiment.py",
+        "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/reports/chrono_real_scm_closed_loop_report.json",
+        "/mnt/nas/zhiweiw/projects/embodied_sim/assets/u_physreuse/figures/fig15_real_physics_closed_loop_results.png"
+      ],
+      "children": []
+    },
+    {
+      "id": "node_038_stage3_m2p2_causal_action_loso",
+      "parent_id": "node_034_m2p2_depth_neighbor_site_offset_audit",
+      "phase": "Stage 3 Priority 2 (Real-World Causal Action-Conditioned M2P2)",
+      "status": "partially_validated_tradeoff",
+      "model_route": "d79baaf cross-audit -> astra fast P0/P1 -> strict sol -> astra PASS -> local CPU real ROS1 bag rebuild & eval",
+      "hypothesis": "Fixing M2P2 spatio-temporal causality (past-only RGB <= lt, action-aligned lookahead crop, commanded cmd_vel action_summary), bag-grouped inner CV, OOF Platt scaling, and fold-recomputed leak-free LOSO will test whether negative continuous physical-risk R^2 was an alignment artifact or a fundamental small-N cross-site baseline-shift bottleneck.",
+      "falsification_criterion": "Continuous R^2 remains negative across disjoint sites and leak-free LOSO folds even after strict lookahead and action conditioning.",
+      "evidence": [
+        "scripts/u_physreuse/prepare_m2p2_go_lwir.py",
+        "scripts/u_physreuse/run_real_lwir_m2p2_go_eval.py",
+        "assets/u_physreuse/reports/stage3_real_lwir_m2p2_causal_action_eval.json",
+        "assets/u_physreuse/reports/stage3_priority1_priority2_report.md"
+      ],
+      "key_metrics": {
+        "n_samples_causal": 209,
+        "train_to_eval_split": "118 -> 91",
+        "vision_only_r2": -0.9651,
+        "proprio_action_only_r2": -1.9027,
+        "vision_proprio_action_r2": -1.1082,
+        "vision_proprio_action_ece_10bin": 0.0577,
+        "loso_main_campus_tri_modal_auc": 0.6818,
+        "store_k5_recal_auc": 0.6361,
+        "go_lwir_wet_dry_auc": 0.9811
+      },
+      "takeaway": "HONEST NEGATIVE CONTINUOUS-R2 DIAGNOSTIC: Even under strictly causal lookahead crops and commanded cmd_vel action conditioning, linear ridge R^2 stays negative (-0.965 to -1.903) across disjoint M2P2 sites and all 4 leak-free LOSO folds; tri-modal fusion achieves best calibration (ECE 0.0577) and main_campus LOSO AUC (0.6818), confirming small-N site-shift rather than pure alignment lag limits zero-shot real-world continuous regression."
+    },
+    {
+      "id": "node_039_stage3_factorial_8cell_sample_efficiency",
+      "parent_id": "node_033_webp_avif_strong_codec_baselines",
+      "phase": "Stage 3 Priority 1 (2x2x2 Causal Factorial + Companions + Sample Efficiency)",
+      "status": "partially_validated_tradeoff",
+      "model_route": "d79baaf cross-audit -> astra fast P0/P1 -> strict sol -> astra PASS -> 3-seed 420-ep 200Hz MuJoCo+CLIP",
+      "hypothesis": "Under strictly matched sensing, 2.5 Hz live CLIP-ViT-B/32, Gilbert-Elliott 30% burst loss, and matched precomputed lane-risk controller inputs, a 2x2x2 factorial (PQ-8 vs 1-MTU WebP x No-Retrieval Parametric vs Cross-Embodiment-Only Memory x Matched-Input Risk-MPC vs CFM+UCWM) plus 5 companions and N_self=0..16 sample-efficiency curve isolates where closed-loop gains actually originate.",
+      "falsification_criterion": "Main effect of cross-embodiment memory or CFM+UCWM vs matched-input MPC is negligible, or Shuffled-Exp fails to degrade completion.",
+      "evidence": [
+        "scripts/u_physreuse/run_factorial_8cell_ablation.py",
+        "u_physreuse/memory/experience_retriever.py",
+        "assets/u_physreuse/reports/factorial_8cell_ablation_report.json",
+        "assets/u_physreuse/reports/stage3_priority1_priority2_report.md"
+      ],
+      "key_metrics": {
+        "total_episodes": 420,
+        "factorial_and_companion_episodes": 156,
+        "sample_efficiency_episodes": 264,
+        "main_effect_cross_emb_memory_pp": 70.84,
+        "main_effect_cfm_minus_mpc_pp": 20.84,
+        "interaction_memory_x_controller_pp": 25.0,
+        "main_effect_pq8_minus_webp1500b_pp": -4.17,
+        "warthog_cfm_vs_mpc_with_mem": "11/12 (91.7%) vs 0/12 (0.0%)",
+        "anymal_d_cfm_vs_mpc_with_mem": "12/12 (100%) vs 12/12 (100%)",
+        "companion_scalar_wire_cfm_sr_pct": 91.7,
+        "companion_permuted_outcomes_sr_pct": 16.7,
+        "companion_permuted_morphology_sr_pct": 100.0,
+        "sample_eff_prior_n0_to_n1_sr": "6/6 (100%) -> 0/6 (0%) [episodic flooding]",
+        "sample_eff_scratch_n0_to_n16_sr": "0/6 (0%)",
+        "pq8_vs_webp_episode_wire_kb": "27.4 KB vs 600.9 KB (21.9x)"
+      },
+      "takeaway": "AHA-027 MODULE ISOLATION & EPISODIC FLOODING CATCH: Proves cross-embodiment outcome retrieval (+70.84 pp; Shuffled-Exp crashes -75.0 pp to 16.7%) and matched-input CFM+UCWM vs Risk-MPC (+91.7 pp on 280 kg Warthog, +25.0 pp Memory x Controller synergy) drive closed-loop gains; honestly confirms 2-lane completion parity among PQ-8 (91.7%), 1-MTU WebP (100%), and 32 B scalar wire (91.7%) (PQ-8 wins strictly on 21.9x wire traffic & Rx compute), exposes universal-hazard Shuffled-Morph parity (12/12), and catches catastrophic episodic buffer flooding under naive safe-contact self-writes (N_self=0 100% -> N_self=1..16 0%)."
     }
   ]
 }

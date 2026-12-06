@@ -882,6 +882,9 @@ class _E2EArmBlindController:
         drift_detected: bool,
         drift_prob: float,
         rx_out: ReceiverTickOutput,
+        *,
+        matched_input_mode: bool = False,
+        precomputed_lane_risks: Optional[Sequence[Tuple[float, float, float]]] = None,
     ) -> Tuple[float, float, float, float, float, float]:
         """Compute `(v_cmd, yaw_rate_cmd, ugv_ctrl_hz, pred_fail_sel, sigma_eff_sel, lambda_gate)`."""
         t0 = time.perf_counter()
@@ -898,17 +901,19 @@ class _E2EArmBlindController:
 
         dec = rx_out.decoded
         n_reg = int(dec.z_phys.shape[0])
-        risk_tuples = self._eval_lanes_risk_batched(
-            y=y,
-            z=z,
-            yaw=yaw,
-            vx=vx,
-            vy=vy,
-            z_lanes=dec.z_phys,
-            phi_hat=phi_hat,
-            aoi_s=rx_out.aoi_s,
-            is_zeroed=dec.is_zeroed,
-        )
+        risk_tuples = precomputed_lane_risks
+        if risk_tuples is None:
+            risk_tuples = self._eval_lanes_risk_batched(
+                y=y,
+                z=z,
+                yaw=yaw,
+                vx=vx,
+                vy=vy,
+                z_lanes=dec.z_phys,
+                phi_hat=phi_hat,
+                aoi_s=rx_out.aoi_s,
+                is_zeroed=dec.is_zeroed,
+            )
         lane_evals: List[Tuple[float, float, float, float, float, np.ndarray]] = []
         for idx in range(n_reg):
             z_l = np.asarray(dec.z_phys[idx], dtype=np.float32)
@@ -965,6 +970,11 @@ class _E2EArmBlindController:
             r_guide = pred_fail_sel
         else:
             r_guide = 0.0
+
+        if matched_input_mode:
+            z = vx = vy = 0.0
+            z_sel = np.zeros_like(z_sel)
+            phi_hat = np.zeros_like(phi_hat)
 
         s0_t = torch.tensor(
             [[(self.goal_x - x) / 50.0, y / 10.0, z, 0.0, 0.0, yaw, vx, vy, 0.0, 0.0, 0.0, 0.0]],
@@ -1045,6 +1055,7 @@ def run_e2e_episode(
     control_dt: float = 0.05,
     custom_store: Optional[Any] = None,
     allow_episodic_writes: bool = True,
+    record_successful_contacts: bool = False,
 ) -> Dict[str, Any]:
     """Run one complete 88 m 200 Hz MuJoCo + Chrono 10.0.0 SCM episode through real CLIP + PQ wire + Phase 2 stack."""
     if causal_arm not in FIVE_ARM_CAUSAL_PROTOCOL:
@@ -1116,7 +1127,7 @@ def run_e2e_episode(
     safety_constraint_violation = False
     ep_natural_reasons: List[str] = []
     ep_safety_reasons: List[str] = []
-    stall_ticks = 0
+    stall_s = 0.0
     in_catastrophic_contact = False
     energy_mp = 0.0
     peak_slip = 0.0
@@ -1249,14 +1260,13 @@ def run_e2e_episode(
             for r in step_res.get("safety_violation_reasons", ()):
                 if r not in ep_safety_reasons:
                     ep_safety_reasons.append(r)
-        if v_cmd > 0.25 and step_dist < 0.02:
-            stall_ticks += 1
-            if stall_ticks >= 25:
-                natural_dynamics_failure = True
-                if "sustained_immobilization" not in ep_natural_reasons:
-                    ep_natural_reasons.append("sustained_immobilization")
-        else:
-            stall_ticks = 0
+        stall_s = base_bench._update_stall_duration(
+            stall_s, float(env.data.time) - sim_t, step_dist, v_cmd
+        )
+        if stall_s >= 2.0:
+            natural_dynamics_failure = True
+            if "sustained_immobilization" not in ep_natural_reasons:
+                ep_natural_reasons.append("sustained_immobilization")
 
         step_cat = bool(step_res["step_catastrophic"])
         if step_cat:
@@ -1307,8 +1317,9 @@ def run_e2e_episode(
                     obs_slip_eff = float(step_res["obs_slip"])
                     # Require true bog-down/traction loss (not ramp-exit suspension bounce) before writing fail=1.0
                     obs_fail_proxy = 1.0 if (obs_slip_eff > 0.85 and stall_r > 0.65 and v_cmd > 0.50) else 0.0
-                # Write only genuine physical failure/stall contact events so benign traction jitter never dilutes priors
-                if allow_episodic_writes and obs_fail_proxy > 0.5:
+                if record_successful_contacts and (step_res["step_natural_dynamics_failure"] or stall_s >= 2.0):
+                    obs_fail_proxy = 1.0
+                if allow_episodic_writes and (record_successful_contacts or obs_fail_proxy > 0.5):
                     y_obs = np.array(
                         [
                             obs_slip_eff,
@@ -1352,14 +1363,11 @@ def run_e2e_episode(
         "codec_mode": bridge.codec.codec_mode,
         "success": bool(success),
         "catastrophic": bool(catastrophic),
-        "natural_dynamics_failure": bool(
-            natural_dynamics_failure
-            or ((not success) and (not catastrophic) and sim_elapsed >= base_bench.EPISODE_SIM_HORIZON_S - 1e-3)
-        ),
-        "natural_failure_reasons": (
-            ep_natural_reasons + (["timeout"] if ((not success) and (not catastrophic) and sim_elapsed >= base_bench.EPISODE_SIM_HORIZON_S - 1e-3 and "timeout" not in ep_natural_reasons) else [])
-        ),
+        "natural_dynamics_failure": bool(natural_dynamics_failure),
+        "natural_failure_reasons": ep_natural_reasons,
+        "timed_out": bool(not success and not catastrophic and sim_elapsed >= base_bench.EPISODE_SIM_HORIZON_S - 1e-3),
         "safety_constraint_violation": bool(safety_constraint_violation),
+        "safety_rule_terminated": bool(catastrophic and safety_constraint_violation),
         "safety_violation_reasons": ep_safety_reasons,
         "progress_pct": round(progress_pct, 2),
         "final_x_m": round(final_x, 3),
@@ -1746,8 +1754,16 @@ def aggregate_seed_reports(
                 [100.0 if e["success"] else 0.0 for e in arm_eps], n_resamples=10_000, seed=2026
             ),
             "catastrophic_pct": _mean_std_ddof1(seed_cats),
-            "natural_dynamics_failure_pct": round(100.0 * n_nat_fail / max(1, len(arm_eps)), 2),
-            "safety_constraint_violation_pct": round(100.0 * n_safe_viol / max(1, len(arm_eps)), 2),
+            "natural_dynamics_failure_pct": (
+                round(100.0 * n_nat_fail / len(arm_eps), 2)
+                if arm_eps and all(isinstance(e.get("natural_dynamics_failure"), bool) for e in arm_eps)
+                else None
+            ),
+            "safety_constraint_violation_pct": (
+                round(100.0 * n_safe_viol / len(arm_eps), 2)
+                if arm_eps and all(isinstance(e.get("safety_constraint_violation"), bool) for e in arm_eps)
+                else None
+            ),
             "telemetry_peak_slip_mean": round(
                 float(np.mean([e.get("telemetry_peak_slip", e["peak_slip"]) for e in arm_eps])), 4
             ),
@@ -1978,9 +1994,13 @@ def _render_markdown_report(report: Dict[str, Any]) -> str:
     ]
     for arm, st in report["per_arm_pq8_summary"].items():
         wci = st["sr_wilson_ci95_pct"]
+        natural_fail = st.get("natural_dynamics_failure_pct", 0.0)
+        safety_viol = st.get("safety_constraint_violation_pct", 0.0)
+        natural_fail_text = "N/A" if natural_fail is None else f"{natural_fail:.2f}"
+        safety_viol_text = "N/A" if safety_viol is None else f"{safety_viol:.2f}"
         lines.append(
             f"| `{arm}` | `{st['sr_pct']['mean']:.2f} ± {st['sr_pct']['std']:.2f}` | `[{wci['ci95_lo']:.2f}, {wci['ci95_hi']:.2f}]` | "
-            f"`{st.get('natural_dynamics_failure_pct', 0.0):.2f}` | `{st.get('safety_constraint_violation_pct', 0.0):.2f}` | "
+            f"`{natural_fail_text}` | `{safety_viol_text}` | "
             f"`{st.get('telemetry_peak_slip_mean', 0.0):.3f}` | `{st.get('episode_return_mean', 0.0):.2f}` | "
             f"`{st['median_ugv_control_hz']['mean']:.1f}` | `{st['tx_kbps']['mean']:.2f}` |"
         )

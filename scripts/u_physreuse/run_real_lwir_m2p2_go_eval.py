@@ -348,38 +348,55 @@ def _unpaired_subspace_alignment(x: np.ndarray, y: np.ndarray, rank_k: int = 16)
     }
 
 
+def _bag_cv_folds(bags: np.ndarray) -> List[Tuple[np.ndarray, np.ndarray]]:
+    _, bag_index = np.unique(bags, return_inverse=True)
+    n_folds = min(3, len(np.unique(bag_index)))
+    if n_folds < 2:
+        return []
+    fold = bag_index % n_folds
+    return [(fold != f, fold == f) for f in range(n_folds)]
+
+
+def _standardize_ridge_features(x_tr: np.ndarray, x_ev: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    mu = x_tr.mean(axis=0, keepdims=True)
+    raw_sd = x_tr.std(axis=0, keepdims=True)
+    keep = raw_sd > 1e-4
+    sd = np.where(keep, raw_sd, 1.0)
+    return np.where(keep, (x_tr - mu) / sd, 0.0), np.where(keep, (x_ev - mu) / sd, 0.0)
+
+
 def _fit_ridge_classifier_auc(
     x_tr: np.ndarray,
     y_tr: np.ndarray,
     x_ev: np.ndarray,
     y_ev: np.ndarray,
     alphas: Sequence[float] = (0.1, 1.0, 10.0, 100.0),
+    train_bags: Optional[np.ndarray] = None,
 ) -> Dict[str, float]:
     """Deterministic L2-regularized ridge linear probe with internal train-only CV."""
-    mu = x_tr.mean(axis=0, keepdims=True)
-    raw_sd = x_tr.std(axis=0, keepdims=True)
-    # Never blow up near-constant/zero-padded features by dividing by 1e-6!
-    sd = np.where(raw_sd > 1e-4, raw_sd, 1.0)
-    xtr = np.where(raw_sd > 1e-4, (x_tr - mu) / sd, 0.0)
-    xev = np.where(raw_sd > 1e-4, (x_ev - mu) / sd, 0.0)
+    xtr, xev = _standardize_ridge_features(x_tr, x_ev)
+    if train_bags is None:
+        fold = np.arange(len(x_tr)) % 3
+        folds = [(fold != f, fold == f) for f in range(3)]
+    else:
+        folds = _bag_cv_folds(train_bags)
 
-    # Pick alpha via deterministic 3-fold train-only CV (zero eval leakage!)
-    n_tr = xtr.shape[0]
     best_alpha = float(alphas[1])
     best_cv = -1.0
-    folds = np.arange(n_tr) % 3
-    for alpha in alphas:
-        cv_aucs = []
-        for f in range(3):
-            va = folds == f
-            tr = ~va
-            if len(np.unique(y_tr[va])) < 2 or len(np.unique(y_tr[tr])) < 2:
-                continue
-            w, b = _solve_weighted_ridge(xtr[tr], y_tr[tr], float(alpha))
-            sc = xtr[va] @ w + b
-            cv_aucs.append(float(compute_roc_auc(y_tr[va], sc)))
-        if cv_aucs and float(np.mean(cv_aucs)) > best_cv:
-            best_cv = float(np.mean(cv_aucs))
+    cv_aucs = [[] for _ in alphas]
+    for tr, va in folds:
+        if len(np.unique(y_tr[va])) < 2 or len(np.unique(y_tr[tr])) < 2:
+            continue
+        if train_bags is None:
+            x_fit, x_val = xtr[tr], xtr[va]
+        else:
+            x_fit, x_val = _standardize_ridge_features(x_tr[tr], x_tr[va])
+        for alpha, aucs in zip(alphas, cv_aucs):
+            w, b = _solve_weighted_ridge(x_fit, y_tr[tr], float(alpha))
+            aucs.append(float(compute_roc_auc(y_tr[va], x_val @ w + b)))
+    for alpha, aucs in zip(alphas, cv_aucs):
+        if aucs and float(np.mean(aucs)) > best_cv:
+            best_cv = float(np.mean(aucs))
             best_alpha = float(alpha)
 
     w, b = _solve_weighted_ridge(xtr, y_tr, best_alpha)
@@ -421,11 +438,7 @@ def _fit_ridge_regression(
     y_ev: np.ndarray,
     alpha: float = 10.0,
 ) -> Dict[str, float]:
-    mu = x_tr.mean(axis=0, keepdims=True)
-    raw_sd = x_tr.std(axis=0, keepdims=True)
-    sd = np.where(raw_sd > 1e-4, raw_sd, 1.0)
-    xtr_n = np.where(raw_sd > 1e-4, (x_tr - mu) / sd, 0.0)
-    xev_n = np.where(raw_sd > 1e-4, (x_ev - mu) / sd, 0.0)
+    xtr_n, xev_n = _standardize_ridge_features(x_tr, x_ev)
     xtr = np.concatenate([xtr_n, np.ones((x_tr.shape[0], 1), dtype=np.float32)], axis=1).astype(np.float64)
     xev = np.concatenate([xev_n, np.ones((x_ev.shape[0], 1), dtype=np.float32)], axis=1).astype(np.float64)
     d = xtr.shape[1]
@@ -487,6 +500,27 @@ def _extract_m2p2_action_features(m2_npz: Any, horizon_sec: float) -> np.ndarray
     return np.column_stack([v_c, w_c, v_c ** 2, np.abs(v_c * w_c), h_col]).astype(np.float32)
 
 
+def _fit_platt(reg_tr: np.ndarray, yb_tr: np.ndarray) -> Tuple[float, float, float, float]:
+    p_pos = float(np.clip(np.mean(yb_tr > 0.5), 0.02, 0.98))
+    base_logit = math.log(p_pos / (1.0 - p_pos))
+    mu_r, sd_r = float(np.mean(reg_tr)), max(float(np.std(reg_tr)), 1e-4)
+    z_tr_s = (reg_tr - mu_r) / sd_r
+    a_pl, b_pl = 1.0, base_logit
+    yb_f = (yb_tr > 0.5).astype(np.float64)
+    for _ in range(8):
+        pr_t = 1.0 / (1.0 + np.exp(-np.clip(a_pl * z_tr_s + b_pl, -12.0, 12.0)))
+        wt = np.maximum(pr_t * (1.0 - pr_t), 1e-4)
+        g_a = float(np.sum((pr_t - yb_f) * z_tr_s)) + 0.1 * a_pl
+        g_b = float(np.sum(pr_t - yb_f))
+        h_aa = float(np.sum(wt * z_tr_s * z_tr_s)) + 0.1
+        h_ab = float(np.sum(wt * z_tr_s))
+        h_bb = float(np.sum(wt)) + 1e-4
+        det = max(h_aa * h_bb - h_ab * h_ab, 1e-6)
+        a_pl -= (h_bb * g_a - h_ab * g_b) / det
+        b_pl -= (-h_ab * g_a + h_aa * g_b) / det
+    return a_pl, b_pl, mu_r, sd_r
+
+
 def _eval_m2p2_action_conditioned_ablation(
     v_lwir: np.ndarray,
     past_proprio: np.ndarray,
@@ -496,41 +530,36 @@ def _eval_m2p2_action_conditioned_ablation(
     sites: np.ndarray,
     tr_mask: np.ndarray,
     ev_mask: np.ndarray,
+    bags: np.ndarray,
+    raw_components: Optional[np.ndarray],
 ) -> Dict[str, Any]:
     """Compare Vision-Only vs Proprio+Action-Only vs Vision+Proprio+Action on continuous R^2/MAE, Spearman, AUC, ECE & LOSO."""
     prop_act = np.concatenate([past_proprio.astype(np.float32), act_feat], axis=1)
     vis_prop_act = np.concatenate([v_lwir.astype(np.float32), prop_act], axis=1)
 
-    def _eval_split(x_tr: np.ndarray, x_ev: np.ndarray, yt_tr: np.ndarray, yt_ev: np.ndarray, yb_tr: np.ndarray, yb_ev: np.ndarray, alpha_reg: float) -> Dict[str, float]:
+    def _eval_split(x_tr: np.ndarray, x_ev: np.ndarray, yt_tr: np.ndarray, yt_ev: np.ndarray, yb_tr: np.ndarray, yb_ev: np.ndarray, train_bags: np.ndarray, alpha_reg: float) -> Dict[str, Any]:
+        clf = _fit_ridge_classifier_auc(x_tr, yb_tr, x_ev, yb_ev, train_bags=train_bags)
+        folds = _bag_cv_folds(train_bags)
+        reg_tr = np.empty(len(yt_tr), dtype=np.float64)
+        for tr, va in folds:
+            reg_tr[va] = _fit_ridge_regression(
+                x_tr[tr], yt_tr[tr], x_tr[va], yt_tr[va], alpha=alpha_reg,
+            )["pred"]
+        if folds:
+            a_pl, b_pl, mu_r, sd_r = _fit_platt(reg_tr, yb_tr)
+
         reg = _fit_ridge_regression(x_tr, yt_tr, x_ev, yt_ev, alpha=alpha_reg)
-        clf = _fit_ridge_classifier_auc(x_tr, yb_tr, x_ev, yb_ev)
-        # Fit 1-D Platt logistic calibration (slope + base-rate intercept) strictly on train predictions vs yb_tr
-        reg_tr = _fit_ridge_regression(x_tr, yt_tr, x_tr, yt_tr, alpha=alpha_reg)["pred"].astype(np.float64)
-        p_pos = float(np.clip(np.mean(yb_tr > 0.5), 0.02, 0.98))
-        base_logit = math.log(p_pos / (1.0 - p_pos))
-        mu_r, sd_r = float(np.mean(reg_tr)), max(float(np.std(reg_tr)), 1e-4)
-        z_tr_s = (reg_tr - mu_r) / sd_r
-        z_ev_s = (reg["pred"].astype(np.float64) - mu_r) / sd_r
-        a_pl, b_pl = 1.0, base_logit
-        yb_f = (yb_tr > 0.5).astype(np.float64)
-        for _ in range(8):
-            pr_t = 1.0 / (1.0 + np.exp(-np.clip(a_pl * z_tr_s + b_pl, -12.0, 12.0)))
-            wt = np.maximum(pr_t * (1.0 - pr_t), 1e-4)
-            g_a = float(np.sum((pr_t - yb_f) * z_tr_s)) + 0.1 * a_pl
-            g_b = float(np.sum(pr_t - yb_f))
-            h_aa = float(np.sum(wt * z_tr_s * z_tr_s)) + 0.1
-            h_ab = float(np.sum(wt * z_tr_s))
-            h_bb = float(np.sum(wt)) + 1e-4
-            det = max(h_aa * h_bb - h_ab * h_ab, 1e-6)
-            a_pl -= (h_bb * g_a - h_ab * g_b) / det
-            b_pl -= (-h_ab * g_a + h_aa * g_b) / det
-        prob_ev = 1.0 / (1.0 + np.exp(-np.clip(a_pl * z_ev_s + b_pl, -12.0, 12.0)))
+        prob_ev = None
+        if folds:
+            z_ev_s = (reg["pred"].astype(np.float64) - mu_r) / sd_r
+            prob_ev = 1.0 / (1.0 + np.exp(-np.clip(a_pl * z_ev_s + b_pl, -12.0, 12.0)))
         return {
             "r2": reg["r2"],
             "mae": reg["mae"],
             "spearman_rho": round(_compute_spearman_rho(yt_ev, reg["pred"]), 4),
-            "roc_auc": clf["roc_auc"],
-            "ece_10bin": round(_compute_ece_10bin(yb_ev, prob_ev), 4),
+            "roc_auc": round(float(compute_roc_auc(yb_ev, prob_ev)), 4) if prob_ev is not None else None,
+            "classifier_roc_auc": clf["roc_auc"],
+            "ece_10bin": round(_compute_ece_10bin(yb_ev, prob_ev), 4) if prob_ev is not None else None,
         }
 
     modalities = {
@@ -544,8 +573,16 @@ def _eval_m2p2_action_conditioned_ablation(
             x_all[tr_mask], x_all[ev_mask],
             y_cont[tr_mask], y_cont[ev_mask],
             y_bin[tr_mask], y_bin[ev_mask],
+            train_bags=bags[tr_mask],
             alpha_reg=a_reg,
         )
+
+    if raw_components is None:
+        return {
+            "disjoint_train_to_eval_split": standard_split_res,
+            "leave_one_site_out": {},
+            "loso_label_source": "unavailable_missing_raw_components",
+        }
 
     # Leave-One-Site-Out (LOSO) across all distinct M2P2 sites with >= 10 samples and both binary classes
     loso_by_site: Dict[str, Any] = {}
@@ -553,13 +590,23 @@ def _eval_m2p2_action_conditioned_ablation(
     for held_site in unique_sites:
         s_ev = sites == held_site
         s_tr = ~s_ev
-        if int(s_ev.sum()) < 10 or int(s_tr.sum()) < 20 or len(np.unique(y_bin[s_ev])) < 2:
+        if int(s_ev.sum()) < 10 or int(s_tr.sum()) < 20:
+            continue
+        train_components = raw_components[s_tr]
+        mu = train_components.mean(axis=0)
+        sd = np.maximum(train_components.std(axis=0), 1e-4)
+        z_long, z_yaw, z_rough = ((raw_components - mu) / sd).T
+        fold_cont = 0.50 * z_long + 0.25 * z_yaw + 0.25 * z_rough
+        threshold = np.percentile(fold_cont[s_tr], 65.0)
+        fold_bin = (fold_cont >= threshold).astype(np.int32)
+        if len(np.unique(fold_bin[s_ev])) < 2:
             continue
         loso_by_site[str(held_site)] = {
             m_name: _eval_split(
                 x_all[s_tr], x_all[s_ev],
-                y_cont[s_tr], y_cont[s_ev],
-                y_bin[s_tr], y_bin[s_ev],
+                fold_cont[s_tr], fold_cont[s_ev],
+                fold_bin[s_tr], fold_bin[s_ev],
+                train_bags=bags[s_tr],
                 alpha_reg=a_reg,
             )
             for m_name, (x_all, a_reg) in modalities.items()
@@ -568,6 +615,7 @@ def _eval_m2p2_action_conditioned_ablation(
     return {
         "disjoint_train_to_eval_split": standard_split_res,
         "leave_one_site_out": loso_by_site,
+        "loso_label_source": "fold_train_raw_components",
     }
 
 
@@ -591,6 +639,7 @@ def _eval_pq_codec_alignment(
     y_ev: np.ndarray,
     latent_dim: int = 96,
     seed: int = 0,
+    train_bags: Optional[np.ndarray] = None,
 ) -> Dict[str, Any]:
     """Low-rank PCA-residual PQ-8 (1.00 KB) & PQ-16 (1.50 KB) cross-modal LWIR->RGB alignment."""
     rng = np.random.default_rng(seed)
@@ -649,7 +698,7 @@ def _eval_pq_codec_alignment(
         dec_codes = np.frombuffer(raw_bytes, dtype=np.uint8).reshape(n_wire, m_sub)
         wire_ok = bool(len(raw_bytes) == n_wire * m_sub and np.array_equal(codes_ev[:n_wire], dec_codes))
 
-        probe = _fit_ridge_classifier_auc(z_tr_q, y_tr, z_ev_q, y_ev)
+        probe = _fit_ridge_classifier_auc(z_tr_q, y_tr, z_ev_q, y_ev, train_bags=train_bags)
         # Cross-modal retrieval R@5 (quantized LWIR -> RGB gallery on eval split)
         sim = z_ev_q @ z_r_ev.T
         n_ev = sim.shape[0]
@@ -882,6 +931,14 @@ def run_evaluation(
     m2_sites = m2["sites"]
     m2_bags = m2["bags"]
     m2_timestamps = m2["timestamps"]
+    raw_keys = ("slip_long", "slip_yaw", "imu_roughness")
+    m2_raw_components = np.column_stack([m2[key] for key in raw_keys]) if all(key in m2.files for key in raw_keys) else None
+    has_action_summary = "action_summary" in m2.files
+    action_source = (
+        str(m2["action_source"].item()) if has_action_summary and "action_source" in m2.files
+        else "action_summary" if has_action_summary else "legacy_past_proprio"
+    )
+    vision_crop_mode = str(m2["vision_crop_mode"].item()) if "vision_crop_mode" in m2.files else "legacy_unspecified"
     m2_lead_sec = float(m2["lead_sec"][0]) if "lead_sec" in m2.files else 0.5
     m2_horizon_sec = float(m2["horizon_sec"][0]) if "horizon_sec" in m2.files else 1.5
     m2_outcome_window_sec = m2_lead_sec + m2_horizon_sec
@@ -955,10 +1012,12 @@ def run_evaluation(
             p_l = _fit_ridge_classifier_auc(
                 f_m2_lwir[dk][m2_tr], m2["high_slip_label"][m2_tr],
                 f_m2_lwir[dk][m2_ev], m2["high_slip_label"][m2_ev],
+                train_bags=m2_bags[m2_tr],
             )
             p_r = _fit_ridge_classifier_auc(
                 f_m2_rgb[dk][m2_tr], m2["high_slip_label"][m2_tr],
                 f_m2_rgb[dk][m2_ev], m2["high_slip_label"][m2_ev],
+                train_bags=m2_bags[m2_tr],
             )
             reg_l = _fit_ridge_regression(
                 f_m2_lwir[dk][m2_tr], m2["slip_risk_score"][m2_tr],
@@ -976,8 +1035,8 @@ def run_evaluation(
                 "rgb_erank": round(_compute_erank(f_m2_rgb[dk][m2_ev]), 2),
             }
 
-        rm2_l_aucs = [_fit_ridge_classifier_auc(x[m2_tr], m2["high_slip_label"][m2_tr], x[m2_ev], m2["high_slip_label"][m2_ev])["roc_auc"] for x in rand_m2_lwir]
-        rm2_r_aucs = [_fit_ridge_classifier_auc(x[m2_tr], m2["high_slip_label"][m2_tr], x[m2_ev], m2["high_slip_label"][m2_ev])["roc_auc"] for x in rand_m2_rgb]
+        rm2_l_aucs = [_fit_ridge_classifier_auc(x[m2_tr], m2["high_slip_label"][m2_tr], x[m2_ev], m2["high_slip_label"][m2_ev], train_bags=m2_bags[m2_tr])["roc_auc"] for x in rand_m2_lwir]
+        rm2_r_aucs = [_fit_ridge_classifier_auc(x[m2_tr], m2["high_slip_label"][m2_tr], x[m2_ev], m2["high_slip_label"][m2_ev], train_bags=m2_bags[m2_tr])["roc_auc"] for x in rand_m2_rgb]
         m2_depth_res["untrained_random"] = {
             "lwir_auc_mean": round(float(np.mean(rm2_l_aucs)), 4),
             "lwir_auc_std": round(float(np.std(rm2_l_aucs, ddof=1)) if len(rm2_l_aucs) > 1 else 0.0, 4),
@@ -992,6 +1051,7 @@ def run_evaluation(
                 f_m2_lwir["mid"][m2_tr], f_m2_rgb["mid"][m2_tr], m2["high_slip_label"][m2_tr],
                 f_m2_lwir["mid"][m2_ev], f_m2_rgb["mid"][m2_ev], m2["high_slip_label"][m2_ev],
                 seed=int(s),
+                train_bags=m2_bags[m2_tr],
             )
             for s in seeds
         ]
@@ -1025,6 +1085,8 @@ def run_evaluation(
             sites=m2_sites,
             tr_mask=m2_tr,
             ev_mask=m2_ev,
+            bags=m2_bags,
+            raw_components=m2_raw_components,
         )
 
         # --- Part B: GO: Great Outdoors Warthog 280 kg Wet vs Dry (Daylight + Synthetic Low-Light) ---
@@ -1102,6 +1164,13 @@ def run_evaluation(
             "elapsed_sec": round(time.perf_counter() - t_bb, 2),
             "m2p2_husky_50kg": {
                 "task_definition": "continuous_proprioceptive_traction_risk_proxy_regression_and_ranking",
+                "action_source": action_source,
+                "vision_crop_mode": vision_crop_mode,
+                **(
+                    {"commanded_action_lookahead": True}
+                    if has_action_summary and vision_crop_mode == "causal_action_aligned_lookahead"
+                    else {}
+                ),
                 "by_depth": m2_depth_res,
                 "action_and_proprio_conditioning_ablation": m2_action_ablation,
                 "pq_codec_alignment": m2_pq_agg,

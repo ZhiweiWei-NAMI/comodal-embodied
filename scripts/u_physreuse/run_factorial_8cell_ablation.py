@@ -18,11 +18,11 @@ sensing, training data budget, actuator driver, action space, and 200 Hz MuJoCo 
          - `cfm_ucwm` (`ConfidenceGatedFlowGuidance`: DiT-CFM + frozen UC-WM guided ODE sampling)
 
   Diagnostic Companion Controls (`--include-companion-controls`):
-    - `scalar_risk_wire`: Transmit ONLY 2 FP16 numbers per region (`[pred_fail, wm_fail]`, `14 B/region` incl. 10 B anchor)
+    - `scalar_risk_wire`: Transmit 3 FP16 numbers per region (`[pred_fail, wm_fail, sigma_unc]`, `16 B/region` incl. 10 B anchor)
       (target-embodiment-aware sender upper bound) to test whether rich `96-D` physical latents add value beyond scalar hazard scores.
     - `permuted_outcomes`: Permute `(z, mu, a) <-> y_phys` in experience store to verify genuine experience grounding.
     - `permuted_morphology`: Permute `mu` across records to verify embodiment-conditioned transfer vs generic surface prior.
-    - `plain_bc_no_memory`: Plain behavior-cloning MLP controller without memory retrieval or UC-WM guidance.
+    - `handcoded_threshold`: Hand-coded goal-lane risk threshold controller using the parametric head.
 
   Cross-Embodiment Sample-Efficiency Curve (`--run-sample-efficiency`):
     - Evaluates unseen target embodiment (`heavy_warthog_ugv_ood_extrap`, `quadruped_anymal_d_ood_id`) across
@@ -84,7 +84,7 @@ COMPANION_CELLS: Tuple[Tuple[str, str, str, str], ...] = (
     ("companion_scalar_wire_cfm", "scalar_risk_wire", "cross_embodiment_only", "cfm_ucwm"),
     ("companion_permuted_outcomes", "pq8_latent", "permuted_outcomes", "cfm_ucwm"),
     ("companion_permuted_morphology", "pq8_latent", "permuted_morphology", "cfm_ucwm"),
-    ("companion_plain_bc_no_mem", "pq8_latent", "no_retrieval_parametric", "plain_bc"),
+    ("companion_handcoded_threshold_no_mem", "pq8_latent", "no_retrieval_parametric", "handcoded_threshold"),
 )
 
 SAMPLE_EFFICIENCY_TRIAL_BUDGETS: Tuple[int, ...] = (0, 1, 2, 4, 8, 16)
@@ -97,6 +97,13 @@ class FactorialCellSpec:
     memory_mode: str
     controller_mode: str
     is_primary_8cell: bool = True
+
+
+@dataclass(frozen=True)
+class _AerialPacket:
+    payload: Tuple[Any, ...]
+    wire_bytes: int
+    sent_timestamp_s: float
 
 
 def build_8cell_factorial_grid(include_companions: bool = True) -> List[FactorialCellSpec]:
@@ -168,8 +175,10 @@ def clopper_pearson_ci95_pct(k: int, n: int, alpha: float = 0.05) -> Dict[str, f
     }
 
 
-def pack_scalar_risk_wire(pred_fails: Sequence[float], wm_fails: Sequence[float], anchors_xyz: np.ndarray) -> bytes:
-    """Bit-exact compact baseline: 2x FP16 (`pred_fail`, `wm_fail`) + 10 B quantized anchor = 14 B/region."""
+def pack_scalar_risk_wire(
+    pred_fails: Sequence[float], wm_fails: Sequence[float], sigmas: Sequence[float], anchors_xyz: np.ndarray
+) -> bytes:
+    """Pack two risks and base uncertainty as FP16 plus a 10 B anchor per region."""
     anc = np.asarray(anchors_xyz, dtype=np.float32).reshape(-1, 3)
     n = anc.shape[0]
     buf = bytearray()
@@ -179,24 +188,26 @@ def pack_scalar_risk_wire(pred_fails: Sequence[float], wm_fails: Sequence[float]
         ax16 = np.float16(anc[i, 0]).tobytes()
         ay16 = np.float16(anc[i, 1]).tobytes()
         az16 = np.float16(anc[i, 2]).tobytes()
-        buf.extend(pf16 + wm16 + ax16 + ay16 + az16 + struct.pack("<HH", 100, 0))
+        buf.extend(pf16 + wm16 + ax16 + ay16 + az16 + struct.pack("<HH", 100, 0) + np.float16(sigmas[i]).tobytes())
     return bytes(buf)
 
 
-def unpack_scalar_risk_wire(payload: bytes) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    stride = 14
+def unpack_scalar_risk_wire(payload: bytes) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    stride = 16
     if len(payload) == 0 or len(payload) % stride != 0:
         raise ValueError(f"Invalid scalar wire payload length {len(payload)} (expected multiple of {stride})")
     n = len(payload) // stride
     pfs = np.zeros(n, dtype=np.float32)
     wms = np.zeros(n, dtype=np.float32)
+    sigmas = np.zeros(n, dtype=np.float32)
     xyz = np.zeros((n, 3), dtype=np.float32)
     mv = memoryview(payload)
     for i in range(n):
         sl = mv[i * stride : (i + 1) * stride]
         vals = np.frombuffer(sl[:10], dtype=np.float16).astype(np.float32)
         pfs[i], wms[i], xyz[i, 0], xyz[i, 1], xyz[i, 2] = vals[0], vals[1], vals[2], vals[3], vals[4]
-    return pfs, wms, xyz
+        sigmas[i] = np.frombuffer(sl[14:16], dtype=np.float16)[0]
+    return pfs, wms, sigmas, xyz
 
 
 def encode_2lane_webp_under_budget(patches_u8: np.ndarray, max_bytes: int = 1480) -> Tuple[bytes, int]:
@@ -282,7 +293,7 @@ def compute_main_effects_and_interactions(cell_summaries: Dict[str, Dict[str, An
             np.mean((vals[0, :, 1] - vals[0, :, 0]) - (vals[1, :, 1] - vals[1, :, 0]))
         )
         # 3-way interaction
-        int_3way = 0.5 * float(
+        int_3way = 0.25 * float(
             ((vals[0, 1, 1] - vals[0, 1, 0]) - (vals[0, 0, 1] - vals[0, 0, 0]))
             - ((vals[1, 1, 1] - vals[1, 1, 0]) - (vals[1, 0, 1] - vals[1, 0, 0]))
         )
@@ -310,10 +321,14 @@ def _fit_parametric_no_retrieval_head(store: Any, seed: int = 0) -> Any:
     recs = store.memory.long_term[:n_lt]
     z = recs["z_phys"].astype(np.float32)
     mu_n = normalize_mu_16d(recs["mu"].astype(np.float32))
+    has_action_summary = "action_summary" in (recs.dtype.names or ())
     phi = recs["phi_hat"].astype(np.float32)
+    # Legacy outcome-only records do not establish that phi_hat is pre-action.
+    if recs.dtype.itemsize == 296 and not has_action_summary:
+        phi.fill(0.0)
     act = (
         recs["action_summary"].astype(np.float32)
-        if "action_summary" in (recs.dtype.names or ())
+        if has_action_summary
         else np.zeros((n_lt, 4), dtype=np.float32)
     )
     y = recs["y_phys"].astype(np.float32)
@@ -408,11 +423,12 @@ def run_dry_synthetic_verification() -> Dict[str, Any]:
     assert sum(1 for c in cells if c.is_primary_8cell) == 8
     assert len(cells) == 13
 
-    # Verify scalar wire round-trip (14 B/region = 28 B for 2 lanes)
+    # Verify scalar wire round-trip (16 B/region = 32 B for 2 lanes)
     anc = np.array([[22.5, -3.5, 0.0], [22.5, 3.5, 0.0]], dtype=np.float32)
-    b_sc = pack_scalar_risk_wire([0.12, 0.84], [0.05, 0.96], anc)
-    assert len(b_sc) == 28
-    pfs, wms, xyz = unpack_scalar_risk_wire(b_sc)
+    b_sc = pack_scalar_risk_wire([0.12, 0.84], [0.05, 0.96], [0.18, 0.75], anc)
+    assert len(b_sc) == 32
+    pfs, wms, sigmas, xyz = unpack_scalar_risk_wire(b_sc)
+    assert np.allclose(sigmas, [0.18, 0.75], atol=2e-3)
     assert np.allclose(pfs, [0.12, 0.84], atol=2e-3) and np.allclose(wms, [0.05, 0.96], atol=2e-3)
     assert np.allclose(xyz[:, :2], anc[:, :2], atol=2e-2)
 
@@ -435,7 +451,12 @@ def run_dry_synthetic_verification() -> Dict[str, Any]:
     for c in cells:
         if not c.is_primary_8cell:
             continue
-        sr = 55.0
+        contrast_sign = (
+            (1 if c.comm_mode == "pq8_latent" else -1)
+            * (1 if c.memory_mode == "cross_embodiment_only" else -1)
+            * (1 if c.controller_mode == "cfm_ucwm" else -1)
+        )
+        sr = 55.0 + 3.0 * contrast_sign
         if c.comm_mode == "pq8_latent":
             sr += 4.0
         if c.memory_mode == "cross_embodiment_only":
@@ -457,6 +478,7 @@ def run_dry_synthetic_verification() -> Dict[str, Any]:
     assert abs(fx["sr_pct"]["main_effect_cross_emb_memory_minus_no_retrieval"] - 26.0) < 1e-6
     assert abs(fx["sr_pct"]["main_effect_cfm_ucwm_minus_risk_mpc"] - 10.0) < 1e-6
     assert abs(fx["sr_pct"]["interaction_memory_x_controller"] - 4.0) < 1e-6
+    assert abs(fx["sr_pct"]["interaction_3way"] - 6.0) < 1e-6
 
     synth_se = []
     for b in SAMPLE_EFFICIENCY_TRIAL_BUDGETS:
@@ -517,7 +539,7 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
     from u_physreuse.sim.universal_scene import UniversalSceneSpec
 
     e2e_mod._enforce_cpu_niceness(10)
-    torch.set_num_threads(1)
+    torch.set_num_threads(max(1, int(os.environ.get("NODE023_TORCH_THREADS", "1"))))
 
     train_seed = int(args.train_seed)
     eval_seeds = [int(s) for s in args.seeds]
@@ -565,7 +587,8 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
         adapter_checkpoint=pq8_ckpt,
         seed=train_seed,
     )
-    param_risk_head = _fit_parametric_no_retrieval_head(stack.experience_store, seed=train_seed)
+    filtered_stores: Dict[str, Any] = {}
+    param_risk_heads: Dict[str, Any] = {}
 
     scene = UniversalSceneSpec.load_json(e2e_mod.DEFAULT_SCENE_JSON)
     envs: Dict[str, CrossUmweltMuJoCoEnv] = {}
@@ -573,7 +596,9 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
         xml_path = base_bench._ensure_mjcf_path(scene, emb_id)
         envs[emb_id] = CrossUmweltMuJoCoEnv(xml_path, scene, embodiment_id=emb_id)
 
-    cells = build_8cell_factorial_grid(include_companions=bool(args.include_companion_controls))
+    cells = []
+    if not args.skip_factorial:
+        cells = build_8cell_factorial_grid(include_companions=bool(args.include_companion_controls))
     if args.only_cells:
         keep = set(args.only_cells)
         cells = [c for c in cells if c.cell_id in keep]
@@ -581,7 +606,9 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
     cell_summaries: Dict[str, Dict[str, Any]] = {}
     all_episodes: List[Dict[str, Any]] = []
 
+    vision_dt = 1.0 / args.vision_hz
     for cell in cells:
+        cell_start = time.monotonic()
         cell_eps: List[Dict[str, Any]] = []
         for s in eval_seeds:
             for lb in burst_lengths:
@@ -595,9 +622,7 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                     goal_x = base_bench._compute_corridor_goal_x(scene)
 
                     # Configure strictly isolated memory store for this cell
-                    if cell.memory_mode == "cross_embodiment_only":
-                        ep_store = stack.experience_store.clone_filtered_or_permuted(exclude_mu=mu_raw)
-                    elif cell.memory_mode == "permuted_outcomes":
+                    if cell.memory_mode == "permuted_outcomes":
                         ep_store = stack.experience_store.clone_filtered_or_permuted(
                             exclude_mu=mu_raw, permute_outcomes_seed=1000 + s
                         )
@@ -606,7 +631,11 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                             exclude_mu=mu_raw, permute_morphology_seed=2000 + s
                         )
                     else:
-                        ep_store = stack.experience_store.clone_filtered_or_permuted(exclude_mu=mu_raw)
+                        if emb_id not in filtered_stores:
+                            filtered_stores[emb_id] = stack.experience_store.clone_filtered_or_permuted(exclude_mu=mu_raw)
+                        ep_store = filtered_stores[emb_id]
+                    if cell.memory_mode == "no_retrieval_parametric" and emb_id not in param_risk_heads:
+                        param_risk_heads[emb_id] = _fit_parametric_no_retrieval_head(ep_store, seed=train_seed)
                     retriever = CrossEmbodimentExperienceRetriever(store=ep_store, k_long_term=16, k_episodic=0)
 
                     cfm_ctrl = e2e_mod._E2EArmBlindController(
@@ -651,9 +680,12 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                     sim_dt = float(env.model.opt.timestep)
                     ctrl_dt = 0.05
                     tx_dt = 0.20
-                    next_tx_t = next_ctrl_t = 0.0
+                    next_vision_t = next_tx_t = next_ctrl_t = 0.0
+                    latest_packet = None
+                    cached_capture_t = None
                     prev_pos = env.data.xpos[env.base_body_id].copy()
                     catastrophic = nat_fail = safe_viol = False
+                    stall_s = 0.0
                     total_dist = energy_mp = ep_return = tel_slip = tel_mz = 0.0
                     v_cmd = w_cmd = 0.0
 
@@ -662,7 +694,14 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                         pos = env.data.xpos[env.base_body_id]
                         x, y, z = float(pos[0]), float(pos[1]), float(pos[2])
 
-                        if sim_t + 1e-9 >= next_tx_t:
+                        vision_due = sim_t + 1e-9 >= next_vision_t
+                        ctrl_due = sim_t + 1e-9 >= next_ctrl_t
+                        if ctrl_due or (vision_due and cell.comm_mode == "scalar_risk_wire"):
+                            _, _, yaw = base_bench._quat_to_rpy(env.data.qpos[3:7])
+                            vx, vy = float(env.data.qvel[0]), float(env.data.qvel[1])
+                            _, phi_hat = conditioner.build_condition_vector(hist_buf.get_window())
+
+                        if vision_due:
                             look_x = min(x + 10.5, e2e_mod.SITE_FOV_X_BOUNDS[1] - 0.5)
                             anchors = np.array([[look_x, -3.5, 0.0], [look_x, 3.5, 0.0]], dtype=np.float32)
                             if cell.comm_mode == "pq8_latent":
@@ -673,14 +712,14 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                                     uav_altitude_m=35.0,
                                     rng_obs=rng_obs,
                                 )
-                                channel.send(sim_t, ("pq8", pkt), wire_bytes=pkt.wire_bytes)
+                                latest_packet = _AerialPacket(("pq8", pkt), pkt.wire_bytes, sim_t)
                             elif cell.comm_mode == "webp_1500b":
                                 patches = obs_eval.crop_lwir_patches_u8(anchors, uav_altitude_m=35.0, rng=rng_obs)
                                 wb, _ = encode_2lane_webp_under_budget(patches, max_bytes=1480)
                                 meta_b = pack_anchor_metadata(
                                     anchors, np.full(2, 2.0, dtype=np.float32), np.zeros(2, dtype=np.uint16)
                                 )
-                                channel.send(sim_t, ("webp", wb, meta_b), wire_bytes=len(wb) + len(meta_b))
+                                latest_packet = _AerialPacket(("webp", wb, meta_b), len(wb) + len(meta_b), sim_t)
                             elif cell.comm_mode == "scalar_risk_wire":
                                 pkt_tmp = bridge_pq8.encode_sender_packet(
                                     causal_arm="arm2_true_aligned",
@@ -691,18 +730,23 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                                 )
                                 dec_tmp = bridge_pq8.codec.decode_frame(pkt_tmp, bridge_pq8.codebook, num_regions=2)
                                 r_tups = cfm_ctrl._eval_lanes_risk_batched(
-                                    y=y, z=z, yaw=0.0, vx=1.0, vy=0.0,
-                                    z_lanes=dec_tmp.z_phys, phi_hat=np.zeros(32, dtype=np.float32),
+                                    y=y, z=z, yaw=yaw, vx=vx, vy=vy,
+                                    z_lanes=dec_tmp.z_phys, phi_hat=phi_hat,
                                     aoi_s=0.0, is_zeroed=False,
                                 )
-                                sc_b = pack_scalar_risk_wire([t[0] for t in r_tups], [t[1] for t in r_tups], anchors)
-                                channel.send(sim_t, ("scalar", sc_b), wire_bytes=len(sc_b))
+                                pfs, wms, sigmas = zip(*r_tups)
+                                sc_b = pack_scalar_risk_wire(pfs, wms, sigmas, dec_tmp.anchor_xyz)
+                                latest_packet = _AerialPacket(("scalar", sc_b), len(sc_b), sim_t)
+                            next_vision_t += vision_dt
+
+                        if sim_t + 1e-9 >= next_tx_t:
+                            if latest_packet is None:
+                                channel.advance_markov_slot(sim_t)
+                            else:
+                                channel.send(sim_t, latest_packet, wire_bytes=latest_packet.wire_bytes)
                             next_tx_t += tx_dt
 
-                        if sim_t + 1e-9 >= next_ctrl_t:
-                            _, _, yaw = base_bench._quat_to_rpy(env.data.qpos[3:7])
-                            vx, vy = float(env.data.qvel[0]), float(env.data.qvel[1])
-                            _, phi_hat = conditioner.build_condition_vector(hist_buf.get_window())
+                        if ctrl_due:
                             drift_st = drift_det.update(phi_hat)
                             rx = channel.receive_with_aoi(sim_t)
 
@@ -712,44 +756,47 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                                 is_zeroed = True
                                 scalar_override = None
                             else:
-                                kind = rx.payload[0]
                                 is_zeroed = False
-                                scalar_override = None
-                                if kind == "pq8":
-                                    dec = bridge_pq8.codec.decode_frame(
-                                        rx.payload[1], bridge_pq8.codebook, num_regions=2
-                                    )
-                                    z_lanes, anc_rx = dec.z_phys, dec.anchor_xyz
-                                elif kind == "webp":
-                                    dec_patches = decode_2lane_webp_patches(rx.payload[1], patch_size=obs_eval.patch_size)
-                                    with torch.no_grad():
-                                        z_lanes = bridge_pq8._extract_z_cont(dec_patches).detach().cpu().numpy().astype(np.float32)
-                                    anc_rx, _, _ = unpack_anchor_metadata(rx.payload[2], 2)
-                                else:
-                                    pfs_s, wms_s, anc_rx = unpack_scalar_risk_wire(rx.payload[1])
-                                    z_lanes = np.zeros((2, 96), dtype=np.float32)
-                                    scalar_override = (pfs_s, wms_s)
+                                # Each capture creates one packet. The channel copies it on receipt.
+                                if rx.sent_timestamp_s != cached_capture_t:
+                                    payload = rx.payload.payload
+                                    kind = payload[0]
+                                    scalar_override = None
+                                    if kind == "pq8":
+                                        dec = bridge_pq8.codec.decode_frame(
+                                            payload[1], bridge_pq8.codebook, num_regions=2
+                                        )
+                                        z_lanes, anc_rx = dec.z_phys, dec.anchor_xyz
+                                    elif kind == "webp":
+                                        dec_patches = decode_2lane_webp_patches(payload[1], patch_size=obs_eval.patch_size)
+                                        with torch.no_grad():
+                                            z_lanes = bridge_pq8._extract_z_cont(dec_patches).detach().cpu().numpy().astype(np.float32)
+                                        anc_rx, _, _ = unpack_anchor_metadata(payload[2], 2)
+                                    else:
+                                        pfs_s, wms_s, sigmas_s, anc_rx = unpack_scalar_risk_wire(payload[1])
+                                        z_lanes = np.zeros((2, 96), dtype=np.float32)
+                                        scalar_override = list(zip(pfs_s, wms_s, sigmas_s))
+                                    cached_observation = (z_lanes, anc_rx, scalar_override)
+                                    cached_capture_t = rx.sent_timestamp_s
+                                z_lanes, anc_rx, scalar_override = cached_observation
 
                             # Evaluate lane risks under selected memory condition
-                            if scalar_override is not None:
-                                su = float(compute_aoi_effective_sigma(0.18, aoi_s=rx.aoi_s, tau_grace=0.6, beta_aoi=0.22))
-                                lane_evals = [
-                                    (float(scalar_override[0][i]), float(scalar_override[1][i]), su, float(anc_rx[i, 0]), float(anc_rx[i, 1]))
-                                    for i in range(2)
-                                ]
-                            elif is_zeroed:
+                            if is_zeroed:
                                 lane_evals = [(0.15, 0.0, 0.75, float(anc_rx[i, 0]), float(anc_rx[i, 1])) for i in range(2)]
                             elif cell.memory_mode == "no_retrieval_parametric":
                                 act_q = np.tile(
                                     np.array([[nominal_vmax, 0.0, 0.20, 1.0 if is_quad else 0.0]], dtype=np.float32),
                                     (2, 1),
                                 )
+                                if not ep_store.action_conditioned:
+                                    act_q.fill(0.0)
+                                phi_q = np.zeros_like(phi_hat) if ep_store.record_dtype.itemsize == 296 else phi_hat
                                 x_q = np.concatenate(
-                                    [z_lanes, np.tile(mu_norm[None, :], (2, 1)), np.tile(phi_hat[None, :], (2, 1)), act_q],
+                                    [z_lanes, np.tile(mu_norm[None, :], (2, 1)), np.tile(phi_q[None, :], (2, 1)), act_q],
                                     axis=-1,
                                 )
                                 with torch.no_grad():
-                                    out_p = param_risk_head(torch.from_numpy(x_q))
+                                    out_p = param_risk_heads[emb_id](torch.from_numpy(x_q))
                                     pfs_p = torch.sigmoid(out_p[:, 3]).numpy()
                                     sus_p = torch.nn.functional.softplus(out_p[:, 4]).clamp(0.05, 1.50).numpy()
                                 su_effs = [
@@ -790,13 +837,20 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                                     for i in range(2)
                                 ]
                             else:
-                                r_tups = cfm_ctrl._eval_lanes_risk_batched(
-                                    y=y, z=z, yaw=yaw, vx=vx, vy=vy,
-                                    z_lanes=z_lanes, phi_hat=phi_hat, aoi_s=rx.aoi_s, is_zeroed=False,
-                                )
+                                # Both representations score with base uncertainty, then inflate it at receipt.
+                                r_tups = scalar_override
+                                if r_tups is None:
+                                    r_tups = cfm_ctrl._eval_lanes_risk_batched(
+                                        y=y, z=z, yaw=yaw, vx=vx, vy=vy,
+                                        z_lanes=z_lanes, phi_hat=phi_hat, aoi_s=0.0, is_zeroed=False,
+                                    )
                                 lane_evals = [
-                                    (r_tups[i][0], r_tups[i][1], r_tups[i][2], float(anc_rx[i, 0]), float(anc_rx[i, 1]))
-                                    for i in range(2)
+                                    (
+                                        float(pf), float(wm),
+                                        float(compute_aoi_effective_sigma(float(su), aoi_s=rx.aoi_s, tau_grace=0.6, beta_aoi=0.22)),
+                                        float(anc_rx[i, 0]), float(anc_rx[i, 1]),
+                                    )
+                                    for i, (pf, wm, su) in enumerate(r_tups)
                                 ]
 
                             if cell.controller_mode == "risk_mpc":
@@ -805,13 +859,13 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                                     drift_detected=drift_st.drift_detected, aoi_s=rx.aoi_s,
                                     is_zeroed=is_zeroed, lane_evals=lane_evals,
                                 )
-                            elif cell.controller_mode == "plain_bc":
+                            elif cell.controller_mode == "handcoded_threshold":
                                 goal_idx = int(np.argmin([abs(ev[4] - 3.5) for ev in lane_evals]))
                                 pf_g = lane_evals[goal_idx][0]
                                 v_cmd = 0.42 if pf_g >= 0.45 else 0.90 * nominal_vmax
                                 w_cmd = float(np.clip(2.0 * base_bench._wrap_angle(math.atan2(3.5 - y, 5.0) - yaw), -1.1, 1.1))
                             else:
-                                # Inject computed lane risks + z_lanes into arm-blind CFM+UCWM controller
+                                # Use the same lane risks and anchors supplied to MPC.
                                 from u_physreuse.eval.live_vision_pq_bridge import DecodedAerialObservation, ReceiverTickOutput
 
                                 dec_obj = DecodedAerialObservation(
@@ -837,27 +891,16 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                                     velocity_scale=compute_aoi_velocity_scale(rx.aoi_s, tau_grace=0.6) if rx.aoi_s is not None else 1.0,
                                     control_step_ms=0.1,
                                 )
-                                if cell.memory_mode == "no_retrieval_parametric" or scalar_override is not None:
-                                    # Override cfm_ctrl._eval_lanes_risk_batched output for this tick so controller_mode is isolated cleanly
-                                    orig_fn = cfm_ctrl._eval_lanes_risk_batched
-                                    cfm_ctrl._eval_lanes_risk_batched = lambda *_, **__: [(ev[0], ev[1], ev[2]) for ev in lane_evals]  # type: ignore
-                                    try:
-                                        v_cmd, w_cmd, _, _, _, _ = cfm_ctrl.act(
-                                            x=x, y=y, z=z, vx=vx, vy=vy, yaw=yaw,
-                                            phi_hat=phi_hat, drift_detected=drift_st.drift_detected,
-                                            drift_prob=drift_st.drift_prob, rx_out=rx_wrap,
-                                        )
-                                    finally:
-                                        cfm_ctrl._eval_lanes_risk_batched = orig_fn  # type: ignore
-                                else:
-                                    v_cmd, w_cmd, _, _, _, _ = cfm_ctrl.act(
-                                        x=x, y=y, z=z, vx=vx, vy=vy, yaw=yaw,
-                                        phi_hat=phi_hat, drift_detected=drift_st.drift_detected,
-                                        drift_prob=drift_st.drift_prob, rx_out=rx_wrap,
-                                    )
+                                v_cmd, w_cmd, _, _, _, _ = cfm_ctrl.act(
+                                    x=x, y=y, z=z, vx=vx, vy=vy, yaw=yaw,
+                                    phi_hat=phi_hat, drift_detected=drift_st.drift_detected,
+                                    drift_prob=drift_st.drift_prob, rx_out=rx_wrap,
+                                    matched_input_mode=True,
+                                    precomputed_lane_risks=[(ev[0], ev[1], ev[2]) for ev in lane_evals],
+                                )
                             next_ctrl_t += ctrl_dt
 
-                        next_ev = min(next_tx_t, next_ctrl_t, base_bench.EPISODE_SIM_HORIZON_S)
+                        next_ev = min(next_vision_t, next_tx_t, next_ctrl_t, base_bench.EPISODE_SIM_HORIZON_S)
                         substeps = max(1, int(round((next_ev - sim_t) / sim_dt)))
                         step_res = base_bench._step_mujoco_tick(
                             env=env, scene=scene, driver=driver, v_cmd=v_cmd, w_cmd=w_cmd,
@@ -866,12 +909,16 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                         )
                         new_pos = env.data.xpos[env.base_body_id].copy()
                         step_dx = float(new_pos[0] - prev_pos[0])
-                        total_dist += math.hypot(step_dx, float(new_pos[1] - prev_pos[1]))
+                        step_dist = math.hypot(step_dx, float(new_pos[1] - prev_pos[1]))
+                        total_dist += step_dist
+                        stall_s = base_bench._update_stall_duration(
+                            stall_s, float(env.data.time) - sim_t, step_dist, v_cmd
+                        )
                         prev_pos = new_pos
                         energy_mp += float(step_res["tick_power_j"]) / max(1.0, base_mass_kg)
                         tel_slip = max(tel_slip, float(step_res["obs_slip"]))
                         tel_mz = max(tel_mz, float(step_res["obs_mz"]))
-                        nat_fail = nat_fail or bool(step_res.get("step_natural_dynamics_failure", False))
+                        nat_fail = nat_fail or bool(step_res.get("step_natural_dynamics_failure", False)) or stall_s >= 2.0
                         safe_viol = safe_viol or bool(step_res.get("step_safety_constraint_violation", False))
                         catastrophic = catastrophic or bool(step_res["step_catastrophic"])
                         ep_return += step_dx - 2.0 * float(step_res["score_slip"]) - (10.0 if catastrophic else 0.0)
@@ -892,8 +939,13 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                         "embodiment_id": emb_id,
                         "success": bool(success),
                         "catastrophic": bool(catastrophic),
-                        "natural_dynamics_failure": bool(nat_fail or (not success and not catastrophic)),
+                        "natural_dynamics_failure": bool(nat_fail),
+                        "timed_out": bool(
+                            not success and not catastrophic
+                            and float(env.data.time) >= base_bench.EPISODE_SIM_HORIZON_S - 1e-3
+                        ),
                         "safety_constraint_violation": bool(safe_viol),
+                        "safety_rule_terminated": bool(catastrophic and safe_viol),
                         "final_x_m": round(final_x, 3),
                         "total_distance_m": round(total_dist, 3),
                         "telemetry_peak_slip": round(tel_slip, 4),
@@ -929,6 +981,11 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
             "tx_wire_bytes_mean": round(float(np.mean([e["tx_wire_bytes_total"] for e in cell_eps])), 1),
         }
 
+        print(
+            f"[factorial] {cell.cell_id} {n_succ}/{n_ep} successes ({time.monotonic() - cell_start:.1f}s)",
+            file=sys.stderr, flush=True,
+        )
+
     sample_efficiency_summary: Optional[Dict[str, Any]] = None
     if bool(args.run_sample_efficiency):
         se_records: List[Dict[str, Any]] = []
@@ -941,6 +998,7 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
             nominal_vmax = min(2.2, max(1.3, float(mu_raw[7]) * 0.65))
             goal_x = base_bench._compute_corridor_goal_x(scene)
             for s in eval_seeds:
+                seed_start = time.monotonic()
                 for has_prior in (True, False):
                     if has_prior:
                         seq_store = stack.experience_store.clone_filtered_or_permuted(exclude_mu=mu_raw)
@@ -958,8 +1016,9 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                             ep_se = e2e_mod.run_e2e_episode(
                                 env=env, scene=scene, bridge=bridge_pq8, stack=stack, guider=guider,
                                 embodiment_id=emb_id, causal_arm="arm2_true_aligned",
-                                griffin_cfg=e2e_mod._griffin_config_for_name("nominal_35m", seed=e2e_mod._stable_seed(s, emb_id, "eval", trial_idx)),
+                                griffin_cfg=e2e_mod._griffin_config_for_name("nominal_35m", seed=e2e_mod._stable_seed(s, emb_id, "eval")),
                                 seed=s, drift_enabled=True,
+                                vision_hz=args.vision_hz,
                                 custom_store=seq_store,
                                 allow_episodic_writes=False,
                             )
@@ -982,9 +1041,15 @@ def run_live_mujoco_8cell_ablation(args: argparse.Namespace) -> Dict[str, Any]:
                                 griffin_cfg=e2e_mod._griffin_config_for_name("nominal_35m", seed=e2e_mod._stable_seed(s, emb_id, "interact", trial_idx)),
                                 seed=s + 100 * (trial_idx + 1),
                                 drift_enabled=True,
+                                vision_hz=args.vision_hz,
                                 custom_store=seq_store,
                                 allow_episodic_writes=True,
+                                record_successful_contacts=True,
                             )
+                print(
+                    f"[sample-efficiency] {emb_id} seed={s} done ({time.monotonic() - seed_start:.1f}s)",
+                    file=sys.stderr, flush=True,
+                )
         sample_efficiency_summary = compute_sample_efficiency_curve(se_records)
 
     effects = compute_main_effects_and_interactions(cell_summaries)
@@ -1036,7 +1101,12 @@ def _parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         type=str,
         default=str(PROJECT_ROOT / "assets" / "u_physreuse" / "reports" / "factorial_8cell_ablation_report.json"),
     )
-    return p.parse_args(argv)
+    p.add_argument("--vision-hz", type=float, default=12.0, help="Aerial capture and encoding rate in Hz.")
+    p.add_argument("--skip-factorial", action="store_true", help="Skip factorial and companion cells.")
+    args = p.parse_args(argv)
+    if not math.isfinite(args.vision_hz) or args.vision_hz <= 0.0:
+        p.error("--vision-hz must be finite and positive")
+    return args
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:

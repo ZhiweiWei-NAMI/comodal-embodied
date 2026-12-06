@@ -882,16 +882,8 @@ def _parse_single_m2p2_bag(
     for lt, lbytes in lwir_frames:
         if lt - last_kept_t < min_dt_sample:
             continue
-        r_idx = int(np.searchsorted(rgb_times, lt))
-        best_r = -1
-        best_rdt = 0.25
-        for cand in (r_idx - 1, r_idx):
-            if 0 <= cand < len(rgb_times):
-                rdt = abs(float(rgb_times[cand]) - lt)
-                if rdt <= best_rdt:
-                    best_rdt = rdt
-                    best_r = cand
-        if best_r < 0:
+        best_r = int(np.searchsorted(rgb_times, lt, side="right")) - 1
+        if best_r < 0 or not 0.0 <= lt - float(rgb_times[best_r]) <= 0.25:
             continue
 
         # Future traversal window [t + lead_sec, t + lead_sec + horizon_sec]
@@ -1117,6 +1109,8 @@ def prepare_m2p2_husky(
             w_odom=w_odom,
             est_contact_dist_m=est_contact_dist_m,
             action_summary=action_summary,
+            action_source=np.array("causal_cmd_vel_with_past_proprio_fallback"),
+            vision_crop_mode=np.array("causal_action_aligned_lookahead"),
             past_proprio=past_proprio,
             train_risk_threshold=np.array([risk_thresh], dtype=np.float32),
             lead_sec=np.array([lead_sec], dtype=np.float32),

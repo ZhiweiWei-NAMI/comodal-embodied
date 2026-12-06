@@ -1162,6 +1162,12 @@ class _MuJoCoActuatorDriver:
 # Shared 200 Hz MuJoCo Physics Substep & Failure/Energy Scorer (Arms + Baselines)
 # ---------------------------------------------------------------------------
 
+def _update_stall_duration(stall_s: float, elapsed_s: float, distance_m: float, cmd_speed: float) -> float:
+    if cmd_speed > 0.25 and distance_m < elapsed_s * 0.15 * max(cmd_speed, 0.25):
+        return stall_s + elapsed_s
+    return 0.0
+
+
 def _step_mujoco_tick(
     env: CrossUmweltMuJoCoEnv,
     scene: UniversalSceneSpec,
@@ -1481,7 +1487,7 @@ def _run_u_physreuse_episode(
     safety_constraint_violation = False
     ep_natural_reasons: List[str] = []
     ep_safety_reasons: List[str] = []
-    stall_ticks = 0
+    stall_s = 0.0
     in_catastrophic_contact = False
     energy_mp = 0.0
     peak_slip = 0.0
@@ -1667,14 +1673,11 @@ def _run_u_physreuse_episode(
             for r in step_out.get("safety_violation_reasons", ()):
                 if r not in ep_safety_reasons:
                     ep_safety_reasons.append(r)
-        if v_cmd > 0.25 and step_dist < 0.02:
-            stall_ticks += 1
-            if stall_ticks >= 25:
-                natural_dynamics_failure = True
-                if "sustained_immobilization" not in ep_natural_reasons:
-                    ep_natural_reasons.append("sustained_immobilization")
-        else:
-            stall_ticks = 0
+        stall_s = _update_stall_duration(stall_s, float(env.data.time) - sim_t, step_dist, v_cmd)
+        if stall_s >= 2.0:
+            natural_dynamics_failure = True
+            if "sustained_immobilization" not in ep_natural_reasons:
+                ep_natural_reasons.append("sustained_immobilization")
         ep_return += step_dx - 2.0 * float(step_out["score_slip"]) - (15.0 if step_catastrophic else 0.0)
 
         # Step 5 (P0 #1): Online episodic writes strictly from observable proprioception
@@ -1721,7 +1724,7 @@ def _run_u_physreuse_episode(
                 ),
             )
 
-        if catastrophic or float(new_pos[0]) >= goal_x:
+        if catastrophic or stall_s >= 2.0 or float(new_pos[0]) >= goal_x:
             break
 
     arn.update(embodiment_id, ep_return)
@@ -1743,10 +1746,6 @@ def _run_u_physreuse_episode(
         causal_arm=causal_arm,
     )
     timed_out = (not success) and (not catastrophic) and (float(env.data.time) >= EPISODE_SIM_HORIZON_S - 1e-3)
-    if timed_out:
-        natural_dynamics_failure = True
-        if "timeout" not in ep_natural_reasons:
-            ep_natural_reasons.append("timeout")
     extra = {
         "median_policy_inference_hz": round(float(np.median(hz_samples)) if hz_samples else 0.0, 2),
         "closed_loop_command_hz": round(command_hz, 2),
@@ -1760,6 +1759,7 @@ def _run_u_physreuse_episode(
         "safety_constraint_violation": bool(safety_constraint_violation),
         "safety_violation_reasons": ep_safety_reasons,
         "timed_out": bool(timed_out),
+        "safety_rule_terminated": bool(catastrophic and safety_constraint_violation),
         "telemetry_peak_slip": round(float(telemetry_peak_slip), 4),
         "telemetry_peak_mz": round(float(telemetry_peak_mz), 4),
         "rule_penalized_peak_slip": round(float(peak_slip), 4),
@@ -1825,6 +1825,7 @@ def _run_baseline_mujoco_episode(
     catastrophic = False
     in_catastrophic_contact = False
     in_halt_intervention = False
+    stall_s = 0.0
     energy_mp = 0.0
     peak_slip = 0.0
     peak_mz = 0.0
@@ -1896,7 +1897,8 @@ def _run_baseline_mujoco_episode(
         peak_slip = max(peak_slip, float(step_out["score_slip"]))
         peak_mz = max(peak_mz, float(step_out["score_mz"]))
 
-        if catastrophic or float(new_pos[0]) >= goal_x:
+        stall_s = _update_stall_duration(stall_s, float(env.data.time) - sim_t, step_dist, v_cmd)
+        if catastrophic or stall_s >= 2.0 or float(new_pos[0]) >= goal_x:
             break
 
     final_x = float(env.data.xpos[env.base_body_id][0])

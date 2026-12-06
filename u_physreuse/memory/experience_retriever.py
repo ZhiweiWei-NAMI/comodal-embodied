@@ -470,11 +470,11 @@ class CrossEmbodimentExperienceStore:
         permute_outcomes_seed: Optional[int] = None,
         permute_morphology_seed: Optional[int] = None,
     ) -> "CrossEmbodimentExperienceStore":
-        """Build a clean ablation store: filter out target-robot self experience or permute (mu, a) <-> y links."""
+        """Build a clean ablation store: filter out target-robot self experience or permute morphology or outcomes."""
         n_lt = self.active_long_term_count
         recs = self.memory.long_term[:n_lt].copy()
         if exclude_mu is not None and len(recs) > 0:
-            ex_mu = np.asarray(exclude_mu, dtype=np.float32).reshape(16)
+            ex_mu = np.asarray(exclude_mu, dtype=recs["mu"].dtype).reshape(16).astype(np.float32)
             dists = np.linalg.norm(recs["mu"].astype(np.float32) - ex_mu[None, :], axis=-1)
             recs = recs[dists > float(mu_tol)]
         if permute_outcomes_seed is not None and len(recs) > 1:
@@ -485,9 +485,6 @@ class CrossEmbodimentExperienceStore:
             rng = np.random.default_rng(int(permute_morphology_seed))
             perm = rng.permutation(len(recs))
             recs["mu"] = recs["mu"][perm]
-            recs["phi_hat"] = recs["phi_hat"][perm]
-            if "action_summary" in (recs.dtype.names or ()):
-                recs["action_summary"] = recs["action_summary"][perm]
         out_store = CrossEmbodimentExperienceStore(
             long_term_capacity=max(1, len(self.memory.long_term)),
             episodic_capacity=max(1, len(self.memory.episodic)),

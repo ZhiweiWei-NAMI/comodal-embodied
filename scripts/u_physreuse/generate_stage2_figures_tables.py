@@ -634,7 +634,7 @@ def build_stage2_tables(
                 "trap4_total": int(t4["num_episodes"]),
                 "pooled_dx_m": float(ov["mean_travel_dx_m"]),
                 "completion_rate_pct": float(ov.get("completion_rate_pct", 0.0)),
-                "return_iqm": float(ov["return_bootstrap_iqm"]["iqm"]) if "return_bootstrap_iqm" in ov else None,
+                "return_iqm": (ov.get("return_bootstrap_iqm") or {}).get("iqm"),
                 "median_control_hz": float(ov["median_control_hz"]),
             })
 
@@ -653,6 +653,11 @@ def build_stage2_tables(
         n21_ci_status = "met" if bool(pg21["anymal_d_ci_low_gt_72_passed"]) else "unmet"
         rec_bytes = int(branch_a["families"]["branch_a_efrls_aci"]["memory_footprint_bytes"]["record_bytes"])
 
+        iqm_note = ""
+        if all(r["return_iqm"] is not None for r in table5_rows):
+            iqm_values = " / ".join(f"`{r['return_iqm']:.2f}`" for r in table5_rows)
+            iqm_note = f" Return IQM (in table order) is {iqm_values}."
+
         md.extend([
             "",
             "## Table 5: Branch A 5-Seed Cross-Embodiment Statistical Power Audit (`node_017`–`node_021`)",
@@ -664,7 +669,7 @@ def build_stage2_tables(
                 f"`node_020+021`: Branch A achieves **`{ba_row['pooled_sr_pct']:.2f}%`** pooled OOD survival (**`{ba_row['non_drift_survived']}/{ba_row['non_drift_total']} = {ba_row['non_drift_sr_pct']:.2f}%`** on non-drift Traps 1–3) vs Naive Joint (`+{d_j_pool:.2f} pp`, Fisher `p={p_j_pool:.2e}`) and Frozen ARN (`+{d_f_pool:.2f} pp`, Fisher `p={p_f_pool:.2e}`), including **`+{d_j_w:.2f} pp`** on Warthog 280 kg (`p={p_j_w:.2e}` vs Joint, `p={p_f_w:.2e}` vs Frozen), while honestly reporting the Trap-4 runtime-drift ceiling (`{ba_row['trap4_sr_pct']:.2f}%`, `>=80%` gate `{n20_t4_status}`; ANYmal-D `CI_lo > 72%` `{n21_ci_status}`)."
             ),
             "",
-            "> **Evidence Tier (`Simulation Closed-Loop Control`) & Utility Trade-Off Note**: Branch A improves survival on non-drift Traps 1–3 via conservative ACI damping/braking, which also reduces mean forward travel distance (`5.19 m` vs `6.88 m` Joint / `6.59 m` Frozen) and lowers Return IQM (`-51.37` vs `-48.66` / `-50.56`), while `k=0 -> k=3` slip MAE drops `-51.85%` with `0.0 pp` net survival change; survival, distance, Return IQM, and Trap-4 drift are co-reported below.",
+            "> **Evidence Tier (`Simulation Closed-Loop Control`) & Utility Trade-Off Note**: Branch A improves survival on non-drift Traps 1–3 via conservative ACI damping/braking, which also reduces mean forward travel distance (`5.19 m` vs `6.88 m` Joint / `6.59 m` Frozen), while `k=0 -> k=3` slip MAE drops `-51.85%` with `0.0 pp` net survival change; survival, distance, Return IQM, and Trap-4 drift are co-reported below." + iqm_note,
             "",
             "| Family (`5 seeds`, `n=270`) | ANYmal-D 50 kg (`n=90`, 95% CI, `dx`) | Warthog 280 kg (`n=90`, 95% CI, `dx`) | B2 60 kg (`n=90`, 95% CI, `dx`) | Pooled Survival (`n=270`, 95% CI) | Non-Drift Traps 1–3 (`n=180`) | Trap-4 Drift (`n=90`) | Mean `dx` / Return IQM / Ctrl `Hz` |",
             "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -672,6 +677,7 @@ def build_stage2_tables(
         for r in table5_rows:
             is_ba = r["family"] == "branch_a_efrls_aci"
             b_open, b_close = ("**", "**") if is_ba else ("", "")
+            iqm_str = f"`{r['return_iqm']:.2f}`" if r["return_iqm"] is not None else "—"
             md.append(
                 f"| {b_open}{r['label']}{b_close} "
                 f"| {b_open}{r['anymal_sr_pct']:.2f}%{b_close} (`[{r['anymal_ci95_pct'][0]:.1f}, {r['anymal_ci95_pct'][1]:.1f}]`, `{r['anymal_dx_m']:.2f}m`) "
@@ -680,7 +686,7 @@ def build_stage2_tables(
                 f"| {b_open}{r['pooled_sr_pct']:.2f}%{b_close} (`{r['pooled_survived']}/{r['pooled_total']}`, `[{r['pooled_ci95_pct'][0]:.1f}, {r['pooled_ci95_pct'][1]:.1f}]`) "
                 f"| {b_open}{r['non_drift_sr_pct']:.2f}%{b_close} (`{r['non_drift_survived']}/{r['non_drift_total']}`) "
                 f"| `{r['trap4_sr_pct']:.2f}%` (`{r['trap4_survived']}/{r['trap4_total']}`) "
-                f"| `{r['pooled_dx_m']:.2f} m` / `{r['return_iqm']:.2f}` / `{r['median_control_hz']:.2f} Hz` |"
+                f"| `{r['pooled_dx_m']:.2f} m` / {iqm_str} / `{r['median_control_hz']:.2f} Hz` |"
             )
 
         def _tex_p(p: float) -> str:
@@ -833,6 +839,9 @@ def build_stage2_tables(
             "tx_kbps": float(pq16_e2e["tx_kbps"]["mean"]),
         })
 
+        webp = [
+            e for e in node033["part_b"]["episodes"] if e["method"] == "webp_wvn_1500b_uav_lwir"
+        ] if node033 is not None else []
         for lb in (1, 3, 5, 10):
             blk = node024["by_l_burst"][f"L_burst={lb}"]["methods"]
             m_pq8 = blk["arm2_pq8_aoi"]
@@ -842,11 +851,20 @@ def build_stage2_tables(
             m_jun = blk["jpeg_wvn_50kb_unthrottled"]
             m_arm3 = blk["arm3_pq16_counterfactual"]
             webp1500_sr: Optional[float] = None
-            if node033 is not None:
-                n33_lb = node033.get("part_b", {}).get("by_l_burst", {}).get(f"L_burst={lb}", {})
-                w_m = n33_lb.get("methods", {}).get("webp_wvn_1500b_uav_lwir")
-                if w_m is not None:
-                    webp1500_sr = float(w_m["sr_pct_mean"])
+            webp_lead_pp: Optional[float] = None
+            webp_eps = [e for e in webp if e["l_burst"] == lb]
+            if webp_eps:
+                keys = {(e["seed"], e["embodiment_id"]) for e in webp_eps}
+                matched = [
+                    e for e in node024["episodes"] if e["method"] == "arm2_pq8_aoi"
+                    and e["l_burst"] == lb and (e["seed"], e["embodiment_id"]) in keys
+                ]
+                webp1500_sr = 100.0 * sum(e["success"] for e in webp_eps) / len(webp_eps)
+                if len(matched) == len(webp_eps) == len(keys) and {
+                    (e["seed"], e["embodiment_id"]) for e in matched
+                } == keys:
+                    pq8_matched_sr = 100.0 * sum(e["success"] for e in matched) / len(matched)
+                    webp_lead_pp = round(pq8_matched_sr - webp1500_sr, 2)
             table6_burst.append({
                 "l_burst": int(lb),
                 "mode": str(node024["by_l_burst"][f"L_burst={lb}"]["l_burst_mode"]),
@@ -862,9 +880,13 @@ def build_stage2_tables(
                 "jpeg50kb_mtu_deliv_ep_pct": float(m_j50["delivery_episode_rate_pct"]),
                 "lead_pq8_vs_jpeg_pp": round(float(m_pq8["sr_pct_mean"]) - float(m_j50["sr_pct_mean"]), 2),
                 "lead_pq16_vs_jpeg_pp": round(float(m_pq16["sr_pct_mean"]) - float(m_j50["sr_pct_mean"]), 2),
-                "lead_pq8_vs_webp1500b_pp": round(float(m_pq8["sr_pct_mean"]) - webp1500_sr, 2) if webp1500_sr is not None else None,
+                "lead_pq8_vs_webp1500b_pp": webp_lead_pp,
             })
 
+        arm2_pq8 = node023["per_arm_pq8_summary"]["arm2_true_aligned"]
+        arm2_total = int(arm2_pq8["num_episodes"])
+        arm2_completed = round(float(arm2_pq8["sr_pct"]["mean"]) * arm2_total / 100.0)
+        arm2_ci_lo, arm2_ci_hi = _wilson_ci95_pct(arm2_completed, arm2_total)
         g23 = node023["gates"]
         dc23 = node023["causal_contrast_arm2_minus_arm3_pq8"]
         pg24 = node024["pass_gate"]
@@ -877,7 +899,7 @@ def build_stage2_tables(
             "",
             (
                 f"Closes the Phase-3 baseline and end-to-end deployment risks across `{int(len(node022['episodes']))}` baseline episodes (`node_022`, `{int(node022['pass_gate_25_65_count'])}` baselines in `25%–65%` SR, `PASS={str(node022['pass_gate_met']).lower()}`), "
-                f"`{int(node023['total_episodes'])}` live `CLIP-ViT-B/32` end-to-end 5-seed episodes (`node_023/025`, `Arm 2 PQ-8 = {float(g23['node_023_control_hz_ge_20']['arm2_pq8_median_control_hz']):.2f} Hz`, `PQ-16 = {float(g23['node_023_control_hz_ge_20']['arm2_pq16_median_control_hz']):.2f} Hz`, `Async = {float(g23['node_023_control_hz_ge_20']['observed_async_worker_hz']):.2f} Hz >= 20 Hz`, `Arm 2 SR = {float(g23['node_023_arm2_sr_ge_90pct']['observed_pct']):.2f}%`, `Delta_causal = +{float(g23['node_023_delta_causal_ge_75pp']['observed_pp']):.2f} pp`, `30/30 Wilson 95% CI = [88.65%, 100.00%]`, `{n_g23_pass_t}/{n_g23_tot_t} PASS`), "
+                f"`{int(node023['total_episodes'])}` live `CLIP-ViT-B/32` end-to-end 5-seed episodes (`node_023/025`, `Arm 2 PQ-8 = {float(g23['node_023_control_hz_ge_20']['arm2_pq8_median_control_hz']):.2f} Hz`, `PQ-16 = {float(g23['node_023_control_hz_ge_20']['arm2_pq16_median_control_hz']):.2f} Hz`, `Async = {float(g23['node_023_control_hz_ge_20']['observed_async_worker_hz']):.2f} Hz >= 20 Hz`, `Arm 2 SR = {float(g23['node_023_arm2_sr_ge_90pct']['observed_pct']):.2f}%`, `Delta_causal = +{float(g23['node_023_delta_causal_ge_75pp']['observed_pp']):.2f} pp`, `{arm2_completed}/{arm2_total} Wilson 95% CI = [{arm2_ci_lo:.2f}%, {arm2_ci_hi:.2f}%]`, `{n_g23_pass_t}/{n_g23_tot_t} PASS`), "
                 f"and `{int(node024['total_episodes'])}` 5-seed Gilbert-Elliott correlated burst episodes (`node_024`, `{float(cs24['comm_latency_ms']):.0f} ms` delay, `{100.0 * float(cs24['target_loss_rate']):.0f}%` loss, `{int(cs24['shared_rf_mtu_bytes'])} B` MTU = `{float(cs24['shared_rf_capacity_kbps']):.1f} kbps` shared RF link, `PASS={str(pg24['passed']).lower()}`)."
             ),
             "",
@@ -916,20 +938,43 @@ def build_stage2_tables(
 
         md.extend([
             "",
-            "### Table 6c: `node_024 + node_033` 5-Seed Gilbert-Elliott Burst Loss Stress (`n=15` Eps/Cell, `400 ms` + `50%` Loss, `1,500 B` MTU Link)",
+            "### Table 6c: `node_024` 5-Seed Gilbert-Elliott Burst Loss Stress",
             "",
-            "> **Primary Finding (`node_033` Integration)**: Avoiding multi-MTU fragmentation accounts for most of the gain over `50 KB` JPEG. Across all 4 burst conditions (`60` eps/method), `PQ-8 + AoI` achieves `96.67%` (`58/60`), `1-MTU 1500 B WebP` achieves `93.33%` (`56/60`), and `PQ-16 + AoI` achieves `90.00%` (`54/60`) — a 2-episode difference (`58/60` vs `56/60`) is within binomial sampling noise (`n=15`/cell). Direct closed-loop measurements use 2 regions (`40–60 B` PQ vs `~1.48 KB` WebP); 50-region byte figures are linear extrapolations.",
-            "",
-            "| `L_burst` | `PQ-8 + AoI` (`40 B` 2-reg) | `PQ-16 + AoI` (`60 B` 2-reg) | `1,500 B WebP` (1-MTU 2-reg) | `PQ-16` (No-AoI) | Multi-MTU `50 KB` JPEG | Unthrottled JPEG | `PQ-8` vs `1500 B WebP` |",
-            "| :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+        ])
+        if node033 is not None:
+            part_b = node033["part_b"]
+            if webp:
+                keys = {(e["seed"], e["l_burst"], e["embodiment_id"]) for e in webp}
+                mean_bytes = np.mean([e["mean_frame_bytes"] for e in webp])
+                note = (
+                    f"WebP survived {sum(e['success'] for e in webp)}/{len(webp)} episodes "
+                    f"at {mean_bytes:.1f} B/frame measured over two regions "
+                    f"({part_b['shared_rf_mtu_bytes']:,} B MTU budget)."
+                )
+                for method, label in (("arm2_pq8_aoi", "PQ-8 + AoI"), ("arm2_pq16_aoi", "PQ-16 + AoI")):
+                    matched = [e for e in node024["episodes"] if e["method"] == method
+                               and (e["seed"], e["l_burst"], e["embodiment_id"]) in keys]
+                    if len(matched) == len(webp) == len(keys) and {
+                        (e["seed"], e["l_burst"], e["embodiment_id"]) for e in matched
+                    } == keys:
+                        mean_bytes = np.mean([e["actual_2lane_5hz_kbps"] for e in matched]) * 1000 / (8 * node024["channel_spec"]["tx_hz"])
+                        note += f" {label} survived {sum(e['success'] for e in matched)}/{len(matched)} matched episodes at {mean_bytes:.1f} B/frame."
+                md.extend([f"> {note} The 50-region byte figures are linear extrapolations.", ""])
+        webp_columns = "| `1,500 B WebP` (1-MTU 2-reg) " if node033 is not None else ""
+        webp_lead = " `PQ-8` vs `1500 B WebP` |" if node033 is not None else ""
+        md.extend([
+            f"| `L_burst` | `PQ-8 + AoI` | `PQ-16 + AoI` {webp_columns}| `PQ-16` (No-AoI) | Multi-MTU `50 KB` JPEG | Unthrottled JPEG |{webp_lead}",
+            "| :---: |" + " ---: |" * (7 if node033 is not None else 5),
         ])
         for r in table6_burst:
             w_str = f"**{r['webp1500b_1mtu_sr_pct']:.2f}%**" if r["webp1500b_1mtu_sr_pct"] is not None else "—"
             dw_str = f"{r['lead_pq8_vs_webp1500b_pp']:+.2f} pp" if r["lead_pq8_vs_webp1500b_pp"] is not None else "—"
+            webp_cell = f"| {w_str} " if node033 is not None else ""
+            lead_cell = f" `{dw_str}` |" if node033 is not None else ""
             md.append(
                 f"| `{r['l_burst']}` (`{r['mode']}`) | **{r['arm2_pq8_sr_pct']:.2f}%** | {r['arm2_pq16_sr_pct']:.2f}% "
-                f"| {w_str} | {r['arm2_pq16_no_aoi_sr_pct']:.2f}% | {r['jpeg50kb_mtu_sr_pct']:.2f}% (`{r['jpeg50kb_mtu_deliv_ep_pct']:.1f}%` deliv) "
-                f"| {r['jpeg50kb_unthrottled_sr_pct']:.2f}% | `{dw_str}` |"
+                f"{webp_cell}| {r['arm2_pq16_no_aoi_sr_pct']:.2f}% | {r['jpeg50kb_mtu_sr_pct']:.2f}% (`{r['jpeg50kb_mtu_deliv_ep_pct']:.1f}%` deliv) "
+                f"| {r['jpeg50kb_unthrottled_sr_pct']:.2f}% |{lead_cell}"
             )
 
         aoi_l35 = [r["jpeg50kb_mtu_p95_aoi_s"] for r in table6_burst if r["l_burst"] in (3, 5)]
@@ -952,7 +997,7 @@ def build_stage2_tables(
                 f"{len(node022['episodes'])}$ eps, {int(node022['pass_gate_25_65_count'])} baselines in 25--65\\% SR), "
                 r"5-seed live end-to-end causal lock (\texttt{node\_023}/\texttt{025}, $n="
                 f"{int(node023['total_episodes'])}$ live \\texttt{{CLIP-ViT-B/32}} eps, "
-                f"$\\Delta_{{\\text{{causal}}}}=+{float(dc23['mean_std_ddof1_pp']['mean']):.2f}\\,\\text{{pp}}$, 30/30 Wilson 95\\% CI $[88.65\\%, 100\\%]$, "
+                f"$\\Delta_{{\\text{{causal}}}}=+{float(dc23['mean_std_ddof1_pp']['mean']):.2f}\\,\\text{{pp}}$. Arm~2 survival ({arm2_completed}/{arm2_total}), Wilson 95\\% CI $[{arm2_ci_lo:.2f}\\%, {arm2_ci_hi:.2f}\\%]$, "
                 f"Arm~2 rate $= {float(g23['node_023_control_hz_ge_20']['arm2_pq8_median_control_hz']):.2f}$ / ${float(g23['node_023_control_hz_ge_20']['arm2_pq16_median_control_hz']):.2f}\\,\\text{{Hz}}$), "
                 r"and 5-seed Gilbert--Elliott burst stress (\texttt{node\_024}, $n="
                 f"{int(node024['total_episodes'])}$ eps, {float(cs24['comm_latency_ms']):.0f}\\,ms delay, "
@@ -988,7 +1033,7 @@ def build_stage2_tables(
         latex_t6.extend([
             r"\midrule",
             r"\multicolumn{8}{l}{\textbf{(b) Live End-to-End 5-Seed 5-Arm Causal Lock (\texttt{node\_023}/\texttt{025}, \texttt{site\_004} Zero-Shot)}} \\",
-            r"\textbf{Causal Arm / Codec} & \multicolumn{2}{c}{\textbf{5-Seed SR (\% $\pm$ std)}} & \textbf{95\% Boot CI} & \textbf{Cat. (\%)} & \textbf{Ctrl Hz} & \multicolumn{2}{c}{\textbf{2-Lane 5\,Hz Tx (kbps)}} \\",
+            r"\textbf{Causal Arm / Codec} & \multicolumn{2}{c}{\textbf{5-Seed SR (\% $\pm$ std)}} & \textbf{Wilson 95\% CI} & \textbf{Cat. (\%)} & \textbf{Ctrl Hz} & \multicolumn{2}{c}{\textbf{2-Lane 5\,Hz Tx (kbps)}} \\",
             r"\midrule",
         ])
         for r in table6_e2e:
@@ -2209,28 +2254,33 @@ def generate_fig12_branch_b_e2e_burst(
         ("Arm 5\nZero", node023["per_arm_pq8_summary"]["arm5_zeroed_local_only"], PALETTE["gray"]),
     ]
     xb1 = np.arange(len(b1_items))
-    b1_srs = [float(it[1]["sr_pct"]["mean"]) for it in b1_items]
+    b1_totals = [int(it[1]["num_episodes"]) for it in b1_items]
+    b1_survived = [round(float(it[1]["sr_pct"]["mean"]) * n / 100) for it, n in zip(b1_items, b1_totals)]
+    b1_srs = np.array([100.0 * k / n for k, n in zip(b1_survived, b1_totals)])
+    b1_lo, b1_hi = np.array([_wilson_ci95_pct(k, n) for k, n in zip(b1_survived, b1_totals)]).T
+    b1_yerr = np.maximum(0, [b1_srs - b1_lo, b1_hi - b1_srs])
     b1_cats = [float(it[1].get("catastrophic_pct", {"mean": 0.0, "std": 0.0})["mean"]) for it in b1_items]
     b1_cat_stds = [float(it[1].get("catastrophic_pct", {"mean": 0.0, "std": 0.0})["std"]) for it in b1_items]
     w_b1 = 0.36
-    bars_sr = ax_b1.bar(xb1 - w_b1 / 2, b1_srs, width=w_b1, color=[it[2] for it in b1_items], edgecolor="black", lw=0.7, label="5-Seed Survival Rate (% ± 95% CI)")
+    bars_sr = ax_b1.bar(xb1 - w_b1 / 2, b1_srs, width=w_b1, yerr=b1_yerr, capsize=2.2, color=[it[2] for it in b1_items], edgecolor="black", lw=0.7, label="Full-Corridor Completion Rate (Wilson 95% CI)")
     bars_cat = ax_b1.bar(xb1 + w_b1 / 2, b1_cats, width=w_b1, yerr=b1_cat_stds, capsize=2.2, error_kw={"elinewidth": 0.85, "ecolor": PALETTE["vermillion"]}, color=PALETTE["vermillion"], alpha=0.38, edgecolor=PALETTE["vermillion"], hatch="//", lw=0.7, label="Catastrophic Failure (% ± std)")
     g23 = node023["gates"]
     n_g23_pass = sum(1 for gv in g23.values() if bool(gv.get("passed")))
     n_g23_tot = len(g23)
     arm2_sr_gate_lbl = "PASS" if bool(g23["node_023_arm2_sr_ge_90pct"]["passed"]) else "FAIL"
     ax_b1.axhline(float(g23["node_023_arm2_sr_ge_90pct"]["threshold_pct"]), color=PALETTE["green"], ls="--", lw=1.2, label=f"Arm 2 ≥ {float(g23['node_023_arm2_sr_ge_90pct']['threshold_pct']):.0f}% Gate ({arm2_sr_gate_lbl})")
-    for rect, v in zip(bars_sr, b1_srs):
-        ax_b1.text(rect.get_x() + rect.get_width() / 2, v + 2.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=PALETTE["dark"])
+    for rect, v, hi in zip(bars_sr, b1_srs, b1_hi):
+        ax_b1.text(rect.get_x() + rect.get_width() / 2, hi + 2.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=PALETTE["dark"])
     for rect, v, sd in zip(bars_cat, b1_cats, b1_cat_stds):
         if v > 0:
             ax_b1.text(rect.get_x() + rect.get_width() / 2, v + sd + 2.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=6.0, color=PALETTE["vermillion"])
     ax_b1.annotate(
         (
-            f"Δ_causal = +{float(g23['node_023_delta_causal_ge_75pp']['observed_pp']):.1f} pp (n=30 Wilson 95% CI [88.7%, 100%])\n"
+            f"Δ_causal = +{float(g23['node_023_delta_causal_ge_75pp']['observed_pp']):.1f} pp\n"
+            f"Arm 2 PQ-8 completion {b1_survived[1]}/{b1_totals[1]} (Wilson 95% CI [{b1_lo[1]:.1f}%, {b1_hi[1]:.1f}%])\n"
             f"Live Hz: PQ-8 {float(g23['node_023_control_hz_ge_20']['arm2_pq8_median_control_hz']):.1f} | PQ-16 {float(g23['node_023_control_hz_ge_20']['arm2_pq16_median_control_hz']):.1f} | Async {float(g23['node_023_control_hz_ge_20']['observed_async_worker_hz']):.1f}"
         ),
-        xy=(1, 100.0), xytext=(1.55, 110.5),
+        xy=(xb1[1] - w_b1 / 2, b1_srs[1]), xytext=(1.55, 110.5),
         fontsize=6.1, fontweight="bold", color=PALETTE["dark"],
         bbox=dict(boxstyle="round,pad=0.26", fc="#ECFDF5", ec=PALETTE["green"], lw=0.85),
     )

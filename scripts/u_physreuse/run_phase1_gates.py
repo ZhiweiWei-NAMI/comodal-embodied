@@ -811,6 +811,14 @@ def _validate_loaded_bundle(
         else (resolved_domain == "real_world_sensor")
     )
 
+    if resolved_domain == "random_mock" or (isinstance(raw_synth, (bool, np.bool_)) and raw_synth):
+        if resolved_domain != "random_mock" or resolved_real_field:
+            raise ValueError("Mock bundles must use sensor_domain='random_mock' and is_real_world_field_data=False")
+        if isinstance(raw_indep, (bool, np.bool_)) and raw_indep:
+            raise ValueError("Mock bundles cannot claim independent sensor observations")
+    if resolved_real_field != (resolved_domain == "real_world_sensor"):
+        raise ValueError("is_real_world_field_data must agree with sensor_domain")
+
     return {
         **batches,
         "modality_dims": modality_dims,
@@ -850,6 +858,8 @@ def _is_go_eligible_bundle(bundle: Dict[str, Any], from_cache_path: bool) -> Tup
             "Built-in synthetic descriptor generator is restricted to SMOKE_ONLY; "
             "independent sensor observations cache required to issue Phase 1 GO.",
         )
+    if bundle["sensor_domain"] == "random_mock":
+        return False, "Mock bundles are restricted to SMOKE_ONLY."
     raw_synth = bundle.get("is_synthetic", True)
     if not (isinstance(raw_synth, (bool, np.bool_)) and bool(raw_synth) is False):
         return (
@@ -1010,13 +1020,13 @@ def run_phase1_diagnostics(
         "phase": "U-PhysReuse Phase 1 Go/No-Go Diagnostic Gates",
         "data_source": data_source,
         "data_provenance": bundle.get("data_provenance", ""),
-        "sensor_domain": bundle.get("sensor_domain", "random_mock"),
-        "is_real_world_field_data": bool(bundle.get("is_real_world_field_data", False)),
-        "evidence_tier": (
-            "real_world_offline_prediction"
-            if bool(bundle.get("is_real_world_field_data", False))
-            else ("sim_rendered_representation_comm" if from_cache else "random_mock_smoke")
-        ),
+        "sensor_domain": bundle["sensor_domain"],
+        "is_real_world_field_data": bundle["is_real_world_field_data"],
+        "evidence_tier": {
+            "real_world_sensor": "real_world_offline_prediction",
+            "sim_rendered_sensor": "sim_rendered_representation_comm",
+            "random_mock": "random_mock_smoke",
+        }[bundle["sensor_domain"]],
         "go_eligible": go_eligible,
         "go_decision_reason": go_reason,
         "device": str(device),

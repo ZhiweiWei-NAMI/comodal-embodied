@@ -1,6 +1,6 @@
 # Stage-2 Canonical 3-Column URH, Branch C & Branch A Tables (`node_031` Part 3 (Branch D `node_030` + Branch C Complete + Branch A Complete: `node_017`–`node_021`))
 
-- **Generated UTC**: `2026-12-04T15:14:04Z`
+- **Generated UTC**: `2026-12-05T22:48:21Z`
 - **Provenance (Astra-PASS `0 P0 / 0 P1` JSON inputs)**:
   - `branch_a_efrls_aci_5seed_report.json`: SHA-256 `aa46fe115d96e39878e59a33dc88c0168537a88640a5174457f0c7d58448eda5`
   - `branch_b_strong_baselines_report.json`: SHA-256 `a8b2bdb6316210770dbd98d0740c6b89e3de4384802e34353ae14657169382cf`
@@ -8,6 +8,7 @@
   - `node023_node025_e2e_5seed_report.json`: SHA-256 `549a8e9a0d3950fb52a3a127fd1da36700333a4d8c22cfca75564ee9b021f13e`
   - `node024_gilbert_elliott_burst_report.json`: SHA-256 `01f65ff84061bd27cc7f6754de0a43c785b707aa269547106d1e87696d179d35`
   - `node027_tartandrive2_goose_ex_a100.json`: SHA-256 `7dde37f9d942b0aa44d0fcb8edcccc052316af54d93098b23b8291909b062a75`
+  - `node033_webp_avif_baselines.json`: SHA-256 `246eb0e12eb62440e2abced0c9031de2f0ecef2951f872a0676d34f4fff5bf2c`
   - `phase1_real_a100_report.json`: SHA-256 `43a376a52674ea31b82e8bbcc698a08e229e2251a6eb5e1b4c6211eed1fa146f`
   - `real_lwir_m2p2_go_a100.json`: SHA-256 `bbffcaa25e7a903bee77a82ac85958d63a34b39daaee32abc4345ea652036def`
   - `three_domain_cka_shesha_audit.json`: SHA-256 `a72d8b7c6e95525f91b1d3d2d7861d26a600c66b1a915adb8e6afd29e0c9bbd2`
@@ -99,11 +100,13 @@ ConvNeXt-S & \textbf{0.9303} (0.8941) & -5.26 / +10.73 & \textbf{0.2827} $\to$ 0
 
 Evaluates 5 genuine seeds (`0..4`, `n=90` episodes/robot, `n=270` episodes/family, CRN-locked packet outages, AST zero-GT check `passed=true`). `node_017` Buckingham-Π + 28-D Helmert ILR cuts Warthog latent KL by `63.25%` (same-encoder `phi32`) / `91.87%` (`ILR-44 cond`) with zero ANYmal-D ID degradation (`passed=met`). `node_019` strict inter-pass (`write_pass < query_pass`, `k0_used_episodic_ticks=0`, `296 B/rec`, `0.8743 ms`) cuts `k=0 → k=3` `tick_peak_slip` MAE by **`-51.85%`** (`>=35%` gate `met`; triggered Warthog `k=3` SR `75.0% < 85%` fallback `unmet`). `node_020+021`: Branch A achieves **`69.26%`** pooled OOD survival (**`179/180 = 99.44%`** on non-drift Traps 1–3) vs Naive Joint (`+29.63 pp`, Fisher `p=6.09e-12`) and Frozen ARN (`+21.85 pp`, Fisher `p=3.68e-07`), including **`+50.00 pp`** on Warthog 280 kg (`p=1.13e-11` vs Joint, `p=2.86e-07` vs Frozen), while honestly reporting the Trap-4 runtime-drift ceiling (`8.89%`, `>=80%` gate `unmet`; ANYmal-D `CI_lo > 72%` `unmet`).
 
-| Family (`5 seeds`, `n=270`) | ANYmal-D 50 kg (`n=90`, 95% CI, `dx`) | Warthog 280 kg (`n=90`, 95% CI, `dx`) | B2 60 kg (`n=90`, 95% CI, `dx`) | Pooled All OOD (`n=270`, 95% CI) | Non-Drift Traps 1–3 (`n=180`) | Trap-4 Drift (`n=90`) | `dx` / Full-Loop `Hz` |
+> **Evidence Tier (`Simulation Closed-Loop Control`) & Utility Trade-Off Note**: Branch A improves survival on non-drift Traps 1–3 via conservative ACI damping/braking, which also reduces mean forward travel distance (`5.19 m` vs `6.88 m` Joint / `6.59 m` Frozen), while `k=0 -> k=3` slip MAE drops `-51.85%` with `0.0 pp` net survival change; survival, distance, Return IQM, and Trap-4 drift are co-reported below. Return IQM (in table order) is `-51.37` / `-50.56` / `-48.66`.
+
+| Family (`5 seeds`, `n=270`) | ANYmal-D 50 kg (`n=90`, 95% CI, `dx`) | Warthog 280 kg (`n=90`, 95% CI, `dx`) | B2 60 kg (`n=90`, 95% CI, `dx`) | Pooled Survival (`n=270`, 95% CI) | Non-Drift Traps 1–3 (`n=180`) | Trap-4 Drift (`n=90`) | Mean `dx` / Return IQM / Ctrl `Hz` |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Branch A (Buckingham-Pi + EFRLS + ACI)** | **66.67%** (`[56.4, 75.5]`, `5.26m`) | **67.78%** (`[57.6, 76.5]`, `5.87m`) | **73.33%** (`[63.4, 81.4]`, `4.43m`) | **69.26%** (`187/270`, `[63.5, 74.5]`) | **99.44%** (`179/180`) | `8.89%` (`8/90`) | `5.19 m` / `15.69 Hz` |
-| Frozen Reservoir ARN (Control) | 56.67% (`[46.4, 66.4]`, `6.38m`) | 28.89% (`[20.5, 39.0]`, `7.37m`) | 56.67% (`[46.4, 66.4]`, `6.01m`) | 47.41% (`128/270`, `[41.5, 53.4]`) | 66.11% (`119/180`) | `10.00%` (`9/90`) | `6.59 m` / `20.02 Hz` |
-| Naive Joint Proprio ARN (Baseline) | 50.00% (`[39.9, 60.1]`, `6.69m`) | 17.78% (`[11.2, 26.9]`, `7.23m`) | 51.11% (`[41.0, 61.2]`, `6.70m`) | 39.63% (`107/270`, `[34.0, 45.6]`) | 52.78% (`95/180`) | `13.33%` (`12/90`) | `6.88 m` / `20.61 Hz` |
+| **Branch A (Buckingham-Pi + EFRLS + ACI)** | **66.67%** (`[56.4, 75.5]`, `5.26m`) | **67.78%** (`[57.6, 76.5]`, `5.87m`) | **73.33%** (`[63.4, 81.4]`, `4.43m`) | **69.26%** (`187/270`, `[63.5, 74.5]`) | **99.44%** (`179/180`) | `8.89%` (`8/90`) | `5.19 m` / `-51.37` / `15.69 Hz` |
+| Frozen Reservoir ARN (Control) | 56.67% (`[46.4, 66.4]`, `6.38m`) | 28.89% (`[20.5, 39.0]`, `7.37m`) | 56.67% (`[46.4, 66.4]`, `6.01m`) | 47.41% (`128/270`, `[41.5, 53.4]`) | 66.11% (`119/180`) | `10.00%` (`9/90`) | `6.59 m` / `-50.56` / `20.02 Hz` |
+| Naive Joint Proprio ARN (Baseline) | 50.00% (`[39.9, 60.1]`, `6.69m`) | 17.78% (`[11.2, 26.9]`, `7.23m`) | 51.11% (`[41.0, 61.2]`, `6.70m`) | 39.63% (`107/270`, `[34.0, 45.6]`) | 52.78% (`95/180`) | `13.33%` (`12/90`) | `6.88 m` / `-48.66` / `20.61 Hz` |
 
 ### LaTeX (`booktabs`) — Table 5
 ```latex
@@ -127,7 +130,7 @@ Naive Joint Proprio ARN (Baseline) & 50.00\% [39.9, 60.1] & 17.78\% [11.2, 26.9]
 
 ## Table 6: Branch B Strong Anti-Strawman Baselines (`node_022`), 5-Seed Live End-to-End Causal Lock (`node_023/025`), & Gilbert-Elliott Burst Stress (`node_024`)
 
-Closes the Phase-3 baseline and end-to-end deployment risks across `144` baseline episodes (`node_022`, `3` baselines in `25%–65%` SR, `PASS=true`), `180` live `CLIP-ViT-B/32` end-to-end 5-seed episodes (`node_023/025`, `Arm 2 PQ-8 = 22.30 Hz`, `PQ-16 = 22.32 Hz`, `Async = 20.13 Hz >= 20 Hz`, `Arm 2 SR = 100.00%`, `Delta_causal = +100.00 pp`, `95% Boot CI width = 0.00 pp`, `4/4 PASS`), and `360` 5-seed Gilbert-Elliott correlated burst episodes (`node_024`, `400 ms` delay, `50%` loss, `1500 B` MTU = `60.0 kbps` shared RF link, `PASS=true`).
+Closes the Phase-3 baseline and end-to-end deployment risks across `144` baseline episodes (`node_022`, `3` baselines in `25%–65%` SR, `PASS=true`), `180` live `CLIP-ViT-B/32` end-to-end 5-seed episodes (`node_023/025`, `Arm 2 PQ-8 = 22.30 Hz`, `PQ-16 = 22.32 Hz`, `Async = 20.13 Hz >= 20 Hz`, `Arm 2 SR = 100.00%`, `Delta_causal = +100.00 pp`, `30/30 Wilson 95% CI = [88.65%, 100.00%]`, `4/4 PASS`), and `360` 5-seed Gilbert-Elliott correlated burst episodes (`node_024`, `400 ms` delay, `50%` loss, `1500 B` MTU = `60.0 kbps` shared RF link, `PASS=true`).
 
 ### Table 6a: `node_022` Strong Anti-Strawman Baselines vs Matched `Arm 2` (3 Seeds, `n=144` Baseline Eps)
 
@@ -145,29 +148,31 @@ Closes the Phase-3 baseline and end-to-end deployment risks across `144` baselin
 
 ### Table 6b: `node_023 + node_025` Live End-to-End 5-Seed 5-Arm Causal Lock (`n=180` Eps, `site_004` Zero-Shot)
 
-| Causal Arm / Codec | 5-Seed SR (% ± std) | 95% Boot CI (%) | Catastrophic (%) | Control Hz | 2-Lane 5 Hz Tx (kbps) |
+| Causal Arm / Codec | 5-Seed SR (% ± std) | Wilson 95% CI (`n=30`) | Rule+Dyn Cat (%) | UGV Control Sub-Loop Hz | 2-Lane 5 Hz Tx (kbps) |
 | :--- | ---: | :---: | ---: | ---: | ---: |
-| Arm 1: Oracle FP32 (394 B/reg) | 100.00 ± 0.00 | `[100.0, 100.0]` | 0.00 | 21.91 | 31.54 |
-| **Arm 2: Live PQ-8 (20 B/reg)** | **100.00 ± 0.00** | `[100.0, 100.0]` | 0.00 | 22.33 | 1.60 |
-| Arm 3: Counterfactual Mismatch | 0.00 ± 0.00 | `[0.0, 0.0]` | 66.67 | 101.51 | 1.62 |
-| Arm 4: Scene-Mean Control | 0.00 ± 0.00 | `[0.0, 0.0]` | 63.33 | 22.22 | 1.61 |
-| Arm 5: Zeroed (Local-Only) | 0.00 ± 0.00 | `[0.0, 0.0]` | 66.67 | 120.47 | 0.00 |
-| **Arm 2: Live PQ-16 (30 B/reg)** | **100.00 ± 0.00** | `[100.0, 100.0]` | 0.00 | 22.32 | 2.40 |
+| Arm 1: Oracle FP32 (394 B/reg) | 100.00 ± 0.00 | `[88.7, 100.0]` | 0.00 | 21.91 | 31.54 |
+| **Arm 2: Live PQ-8 (20 B/reg)** | **100.00 ± 0.00** | `[88.7, 100.0]` | 0.00 | 22.33 | 1.60 |
+| Arm 3: Counterfactual Mismatch | 0.00 ± 0.00 | `[0.0, 11.3]` | 66.67 | 101.51 | 1.62 |
+| Arm 4: Scene-Mean Control | 0.00 ± 0.00 | `[0.0, 11.3]` | 63.33 | 22.22 | 1.61 |
+| Arm 5: Zeroed (Local-Only) | 0.00 ± 0.00 | `[0.0, 11.3]` | 66.67 | 120.47 | 0.00 |
+| **Arm 2: Live PQ-16 (30 B/reg)** | **100.00 ± 0.00** | `[88.7, 100.0]` | 0.00 | 22.32 | 2.40 |
 
-### Table 6c: `node_024` 5-Seed Gilbert-Elliott Burst Loss + AoI Stress (`n=360` Eps, `400 ms` + `50%` Loss, `60 kbps` MTU Link)
+### Table 6c: `node_024` 5-Seed Gilbert-Elliott Burst Loss Stress
 
-| `L_burst` | `Arm 2 PQ-8 + AoI` SR | `Arm 2 PQ-16 + AoI` SR | `Arm 2 PQ-16` (No-AoI) | Equal-MTU `50 KB` JPEG SR | Unthrottled `282 kbps` JPEG SR | `Arm 2` vs `50 KB` JPEG `p95 AoI` (s) | Lead (`PQ-8` / `PQ-16`) |
-| :---: | ---: | ---: | ---: | ---: | ---: | :---: | ---: |
-| `1` (`iid_control`) | **100.00%** | **100.00%** | 100.00% | 0.00% (`46.7%` deliv) | 93.33% | `1.19 s` vs `57.63 s` | **+100.0 / +100.0 pp** |
-| `3` (`markov_burst`) | **100.00%** | **93.33%** | 100.00% | 6.67% (`53.3%` deliv) | 100.00% | `1.63 s` vs `26.04 s` | **+93.3 / +86.7 pp** |
-| `5` (`markov_burst`) | **100.00%** | **100.00%** | 100.00% | 13.33% (`66.7%` deliv) | 93.33% | `2.49 s` vs `11.28 s` | **+86.7 / +86.7 pp** |
-| `10` (`markov_burst`) | **86.67%** | **66.67%** | 93.33% | 26.67% (`80.0%` deliv) | 73.33% | `4.70 s` vs `9.47 s` | **+60.0 / +40.0 pp** |
+> WebP survived 56/60 episodes at 1039.4 B/frame measured over two regions (1,500 B MTU budget). PQ-8 + AoI survived 58/60 matched episodes at 40.0 B/frame. PQ-16 + AoI survived 54/60 matched episodes at 60.0 B/frame. The 50-region byte figures are linear extrapolations.
+
+| `L_burst` | `PQ-8 + AoI` | `PQ-16 + AoI` | `1,500 B WebP` (1-MTU 2-reg) | `PQ-16` (No-AoI) | Multi-MTU `50 KB` JPEG | Unthrottled JPEG | `PQ-8` vs `1500 B WebP` |
+| :---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `1` (`iid_control`) | **100.00%** | 100.00% | **100.00%** | 100.00% | 0.00% (`46.7%` deliv) | 93.33% | `+0.00 pp` |
+| `3` (`markov_burst`) | **100.00%** | 93.33% | **100.00%** | 100.00% | 6.67% (`53.3%` deliv) | 100.00% | `+0.00 pp` |
+| `5` (`markov_burst`) | **100.00%** | 100.00% | **93.33%** | 100.00% | 13.33% (`66.7%` deliv) | 93.33% | `+6.67 pp` |
+| `10` (`markov_burst`) | **86.67%** | 66.67% | **80.00%** | 93.33% | 26.67% (`80.0%` deliv) | 73.33% | `+6.67 pp` |
 
 ### LaTeX (`booktabs`) — Table 6 (Complete: 6a Baselines + 6b Live E2E + 6c Gilbert-Elliott Burst)
 ```latex
 \begin{table}[t]
 \centering
-\caption{Branch~B strong anti-strawman baselines (\texttt{node\_022}, $n=144$ eps, 3 baselines in 25--65\% SR), 5-seed live end-to-end causal lock (\texttt{node\_023}/\texttt{025}, $n=180$ live \texttt{CLIP-ViT-B/32} eps, $\Delta_{\text{causal}}=+100.00\,\text{pp}$, 95\% CI width $= 0.00\,\text{pp}$, Arm~2 rate $= 22.30$ / $22.32\,\text{Hz}$), and 5-seed Gilbert--Elliott burst stress (\texttt{node\_024}, $n=360$ eps, 400\,ms delay, 50\% loss, 1500\,B MTU / 60\,kbps RF link). Single-MTU \texttt{PQ-8}/\texttt{PQ-16} sustains 93.3--100.0\% SR at $L_{\text{burst}}\in\{3,5\}$ and beats equal-MTU 50\,KB JPEG by $+86.7$ to $+93.3\,\text{pp}$ (JPEG p95 AoI 11.3--26.0\,s at $L\in\{3,5\}$, 9.5--57.6\,s across all $L$).}
+\caption{Branch~B strong anti-strawman baselines (\texttt{node\_022}, $n=144$ eps, 3 baselines in 25--65\% SR), 5-seed live end-to-end causal lock (\texttt{node\_023}/\texttt{025}, $n=180$ live \texttt{CLIP-ViT-B/32} eps, $\Delta_{\text{causal}}=+100.00\,\text{pp}$. Arm~2 survival (30/30), Wilson 95\% CI $[88.65\%, 100.00\%]$, Arm~2 rate $= 22.30$ / $22.32\,\text{Hz}$), and 5-seed Gilbert--Elliott burst stress (\texttt{node\_024}, $n=360$ eps, 400\,ms delay, 50\% loss, 1500\,B MTU / 60\,kbps RF link). Single-MTU \texttt{PQ-8}/\texttt{PQ-16} sustains 93.3--100.0\% SR at $L_{\text{burst}}\in\{3,5\}$ and beats equal-MTU 50\,KB JPEG by $+86.7$ to $+93.3\,\text{pp}$ (JPEG p95 AoI 11.3--26.0\,s at $L\in\{3,5\}$, 9.5--57.6\,s across all $L$).}
 \label{tab:branch_b_e2e_burst}
 \resizebox{\linewidth}{!}{%
 \begin{tabular}{lccccccc}
@@ -186,14 +191,14 @@ Qwen3-VL-2B PIVOT (Dual LWIR+RGB) & 1111.9 & 97.1 & 0.4 & 0.00 $\pm$ 0.00 & 10.8
 Qwen3-VL-2B PIVOT (UGV-RGB) & 0.0 & 0.0 & 0.6 & 0.00 $\pm$ 0.00 & 10.8 & 0.0 & 66.7 \\
 \midrule
 \multicolumn{8}{l}{\textbf{(b) Live End-to-End 5-Seed 5-Arm Causal Lock (\texttt{node\_023}/\texttt{025}, \texttt{site\_004} Zero-Shot)}} \\
-\textbf{Causal Arm / Codec} & \multicolumn{2}{c}{\textbf{5-Seed SR (\% $\pm$ std)}} & \textbf{95\% Boot CI} & \textbf{Cat. (\%)} & \textbf{Ctrl Hz} & \multicolumn{2}{c}{\textbf{2-Lane 5\,Hz Tx (kbps)}} \\
+\textbf{Causal Arm / Codec} & \multicolumn{2}{c}{\textbf{5-Seed SR (\% $\pm$ std)}} & \textbf{Wilson 95\% CI} & \textbf{Cat. (\%)} & \textbf{Ctrl Hz} & \multicolumn{2}{c}{\textbf{2-Lane 5\,Hz Tx (kbps)}} \\
 \midrule
-Arm 1: Oracle FP32 (394 B/reg) & \multicolumn{2}{c}{100.00 $\pm$ 0.00} & [100.0, 100.0] & 0.00 & 21.91 & \multicolumn{2}{c}{31.54} \\
-\textbf{Arm 2: Live PQ-8 (20 B/reg)} & \multicolumn{2}{c}{\textbf{100.00 $\pm$ 0.00}} & [100.0, 100.0] & 0.00 & 22.33 & \multicolumn{2}{c}{1.60} \\
-Arm 3: Counterfactual Mismatch & \multicolumn{2}{c}{0.00 $\pm$ 0.00} & [0.0, 0.0] & 66.67 & 101.51 & \multicolumn{2}{c}{1.62} \\
-Arm 4: Scene-Mean Control & \multicolumn{2}{c}{0.00 $\pm$ 0.00} & [0.0, 0.0] & 63.33 & 22.22 & \multicolumn{2}{c}{1.61} \\
-Arm 5: Zeroed (Local-Only) & \multicolumn{2}{c}{0.00 $\pm$ 0.00} & [0.0, 0.0] & 66.67 & 120.47 & \multicolumn{2}{c}{0.00} \\
-\textbf{Arm 2: Live PQ-16 (30 B/reg)} & \multicolumn{2}{c}{\textbf{100.00 $\pm$ 0.00}} & [100.0, 100.0] & 0.00 & 22.32 & \multicolumn{2}{c}{2.40} \\
+Arm 1: Oracle FP32 (394 B/reg) & \multicolumn{2}{c}{100.00 $\pm$ 0.00} & [88.7, 100.0] & 0.00 & 21.91 & \multicolumn{2}{c}{31.54} \\
+\textbf{Arm 2: Live PQ-8 (20 B/reg)} & \multicolumn{2}{c}{\textbf{100.00 $\pm$ 0.00}} & [88.7, 100.0] & 0.00 & 22.33 & \multicolumn{2}{c}{1.60} \\
+Arm 3: Counterfactual Mismatch & \multicolumn{2}{c}{0.00 $\pm$ 0.00} & [0.0, 11.3] & 66.67 & 101.51 & \multicolumn{2}{c}{1.62} \\
+Arm 4: Scene-Mean Control & \multicolumn{2}{c}{0.00 $\pm$ 0.00} & [0.0, 11.3] & 63.33 & 22.22 & \multicolumn{2}{c}{1.61} \\
+Arm 5: Zeroed (Local-Only) & \multicolumn{2}{c}{0.00 $\pm$ 0.00} & [0.0, 11.3] & 66.67 & 120.47 & \multicolumn{2}{c}{0.00} \\
+\textbf{Arm 2: Live PQ-16 (30 B/reg)} & \multicolumn{2}{c}{\textbf{100.00 $\pm$ 0.00}} & [88.7, 100.0] & 0.00 & 22.32 & \multicolumn{2}{c}{2.40} \\
 \midrule
 \multicolumn{8}{l}{\textbf{(c) 5-Seed Gilbert--Elliott Burst Loss + AoI Stress (\texttt{node\_024}, 60\,kbps MTU RF Link)}} \\
 \textbf{$L_{\text{burst}}$} & \textbf{PQ-8 + AoI} & \textbf{PQ-16 + AoI} & \textbf{PQ-16 No-AoI} & \textbf{50\,KB JPEG (MTU)} & \textbf{282\,k JPEG} & \textbf{p95 AoI (PQ-16/JPEG)} & \textbf{Lead (PQ-8/16)} \\

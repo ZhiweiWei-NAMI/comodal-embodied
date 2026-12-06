@@ -2113,6 +2113,7 @@ def aggregate_node033_results(
             k_ref = (str(ep["method"]), int(ep["l_burst"]), int(ep["seed"]))
             ref_eps_by_m_lb_s.setdefault(k_ref, []).append(ep)
 
+    matched_reference_episodes: Dict[str, List[Dict[str, Any]]] = {}
     by_l_burst: Dict[str, Any] = {}
     for lb in burst_lengths:
         lb_key = f"L_burst={lb}"
@@ -2127,6 +2128,7 @@ def aggregate_node033_results(
             if any(len(eps) != len(emb_set) or {e["embodiment_id"] for e in eps} != emb_set for eps in ref_by_seed):
                 continue
             ref_eps = [e for eps in ref_by_seed for e in eps]
+            matched_reference_episodes.setdefault(ref_m, []).extend(ref_eps)
             ref_srs = [100.0 * float(np.mean([bool(e["success"]) for e in eps])) for eps in ref_by_seed]
             ref_seed_srs[ref_m] = ref_srs
             ref_deliv = [e for e in ref_eps if int(e["packets_delivered"]) > 0 and e["p50_aoi_s"] is not None]
@@ -2189,14 +2191,14 @@ def aggregate_node033_results(
                 "sr_wilson_ci95_pct": list(_wilson_ci95_pct(sum(1 for e in m_eps if e["success"]), len(m_eps))),
                 "catastrophic_pct_mean": round(float(np.mean(seed_cats)), 2),
                 "natural_dynamics_failure_pct": round(
-                    100.0 * sum(1 for e in m_eps if e.get("natural_dynamics_failure", False)) / max(1, len(m_eps)), 2
-                ),
+                    100.0 * sum(1 for e in m_eps if e["natural_dynamics_failure"]) / len(m_eps), 2
+                ) if all(e.get("natural_dynamics_failure") is not None for e in m_eps) else None,
                 "safety_constraint_violation_pct": round(
-                    100.0 * sum(1 for e in m_eps if e.get("safety_constraint_violation", False)) / max(1, len(m_eps)), 2
-                ),
+                    100.0 * sum(1 for e in m_eps if e["safety_constraint_violation"]) / len(m_eps), 2
+                ) if all(e.get("safety_constraint_violation") is not None for e in m_eps) else None,
                 "telemetry_peak_slip_mean": round(
-                    float(np.mean([e.get("telemetry_peak_slip", e["peak_slip"]) for e in m_eps])), 4
-                ),
+                    float(np.mean([e["telemetry_peak_slip"] for e in m_eps])), 4
+                ) if all(e.get("telemetry_peak_slip") is not None for e in m_eps) else None,
                 "catastrophic_pct_std": round(float(np.std(seed_cats, ddof=ddof)), 2),
                 "progress_pct_mean": round(float(np.mean(seed_progs)), 2),
                 "empirical_drop_rate_mean": round(float(np.mean([e["empirical_drop_rate"] for e in m_eps])), 4),
@@ -2246,6 +2248,35 @@ def aggregate_node033_results(
             "node024_reference": node024_reference,
         }
 
+    mtu_bytes = node024.TACTICAL_RF_MTU_BYTES
+    comparison_lines = [f"The RF MTU budget is {mtu_bytes:,} B."]
+    for method, label in (
+        ("jpeg_wvn_1500b_uav_lwir", "1-MTU JPEG"),
+        ("webp_wvn_1500b_uav_lwir", "1-MTU WebP"),
+        ("avif_wvn_1500b_uav_lwir", "1-MTU AVIF"),
+        ("arm2_pq8_aoi", "PQ-8+AoI"),
+        ("arm2_pq16_aoi", "PQ-16+AoI"),
+        ("jpeg_wvn_50kb_uav_lwir", "50 KB JPEG"),
+    ):
+        episodes = [e for e in all_eps if e["method"] == method]
+        if episodes:
+            frame_bytes = [e["mean_frame_bytes"] for e in episodes]
+        else:
+            episodes = matched_reference_episodes.get(method, [])
+            if len(episodes) != len(seeds) * len(embodiments) * len(burst_lengths):
+                continue
+            frame_bytes = [
+                e["tx_wire_bytes_total"] / e["packets_sent"] for e in episodes
+                if e.get("tx_wire_bytes_total") is not None and e.get("packets_sent", 0) > 0
+            ]
+        successes = sum(bool(e["success"]) for e in episodes)
+        line = f"{label} succeeded in {successes}/{len(episodes)} episodes"
+        if len(frame_bytes) == len(episodes):
+            line += f", with a measured mean of {np.mean(frame_bytes):.1f} B per 2-lane frame"
+        comparison_lines.append(line + ".")
+    comparison_lines.append("Episode counts describe the observed outcomes.")
+    comparison_lines.append("50-region byte and fragment estimates are linear extrapolations from 2-lane measurements.")
+
     report = {
         "node": "node_033_webp_avif_strong_codec_baselines",
         "benchmark": "Strong Modern Image Codec Baselines (JPEG, WebP, AVIF) + Decode-Then-CLIP-Mid",
@@ -2258,12 +2289,7 @@ def aggregate_node033_results(
         "evidence_tier": "sim_closed_loop_control",
         "sensor_domain": "sim_rendered_sensor",
         "is_real_world_field_data": False,
-        "scientific_interpretation_note": (
-            "Across the 4 burst conditions (n=60 episodes/method), 1-MTU WebP-1500B achieves 93.33% (56/60) vs "
-            "PQ-8+AoI 96.67% (58/60) and PQ-16+AoI 90.00% (54/60): avoiding multi-MTU fragmentation accounts for "
-            "most of the closed-loop gain over 50 KB JPEG, while a 2-episode difference at n=60 is within binomial "
-            "sampling noise; 50-region byte/fragment numbers are linear extrapolations from 2-lane measurements."
-        ),
+        "scientific_interpretation_note": " ".join(comparison_lines),
         "part_b": {
             "seeds": seeds,
             "num_seeds": len(seeds),
@@ -2318,6 +2344,8 @@ def aggregate_node033_results(
         "## Part B: Closed-Loop 200 Hz MuJoCo + Chrono SCM Gilbert-Elliott Burst Stress",
         "",
         f"- **Design**: `{len(seeds)}` seeds × `{len(burst_lengths)}` burst lengths `{burst_lengths}` × `{len(embodiments)}` embodiments × `{len(methods)}` methods = **`{len(all_eps)}` episodes** (`400.0 ms` RF delay matched to `node_024`, `50%` steady loss, `1,500 B` MTU = `60.0 kbps`).",
+        "",
+        report["scientific_interpretation_note"],
         "",
         "Measured 2-lane CPU codec roundtrip is reported separately. The RF model includes 0.0 ms of codec time.",
         "",

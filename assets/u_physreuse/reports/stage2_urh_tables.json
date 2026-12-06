@@ -1,6 +1,6 @@
 {
   "node_id": "node_031_stage2_urh_tables_complete",
-  "timestamp_utc": "2026-12-04T15:14:04Z",
+  "timestamp_utc": "2026-12-05T22:48:21Z",
   "input_provenance_sha256": {
     "urh_gate1_theorem_verification.json": "741b489678f62d4fa15417673c6a052ffed095c84030481b5214aeada7f849ad",
     "phase1_real_a100_report.json": "43a376a52674ea31b82e8bbcc698a08e229e2251a6eb5e1b4c6211eed1fa146f",
@@ -9,6 +9,7 @@
     "real_lwir_m2p2_go_a100.json": "bbffcaa25e7a903bee77a82ac85958d63a34b39daaee32abc4345ea652036def",
     "node017_buckingham_pi_kl_audit.json": "a445e83d552ebb564bddc0f31de331b3bf3f45e3515229012549f244e0f8d1a5",
     "branch_a_efrls_aci_5seed_report.json": "aa46fe115d96e39878e59a33dc88c0168537a88640a5174457f0c7d58448eda5",
+    "node033_webp_avif_baselines.json": "246eb0e12eb62440e2abced0c9031de2f0ecef2951f872a0676d34f4fff5bf2c",
     "branch_b_strong_baselines_report.json": "a8b2bdb6316210770dbd98d0740c6b89e3de4384802e34353ae14657169382cf",
     "node023_node025_e2e_5seed_report.json": "549a8e9a0d3950fb52a3a127fd1da36700333a4d8c22cfca75564ee9b021f13e",
     "node024_gilbert_elliott_burst_report.json": "01f65ff84061bd27cc7f6754de0a43c785b707aa269547106d1e87696d179d35"
@@ -448,6 +449,8 @@
       "trap4_survived": 8,
       "trap4_total": 90,
       "pooled_dx_m": 5.187,
+      "completion_rate_pct": 0.0,
+      "return_iqm": -51.3725,
       "median_control_hz": 15.69
     },
     {
@@ -486,6 +489,8 @@
       "trap4_survived": 9,
       "trap4_total": 90,
       "pooled_dx_m": 6.588,
+      "completion_rate_pct": 7.04,
+      "return_iqm": -50.5559,
       "median_control_hz": 20.02
     },
     {
@@ -524,6 +529,8 @@
       "trap4_survived": 12,
       "trap4_total": 90,
       "pooled_dx_m": 6.877,
+      "completion_rate_pct": 9.26,
+      "return_iqm": -48.6649,
       "median_control_hz": 20.61
     }
   ],
@@ -727,7 +734,7 @@
       "codec": "oracle_f32",
       "sr_mean_pct": 100.0,
       "sr_std_pct": 0.0,
-      "ci95_lo_pct": 100.0,
+      "ci95_lo_pct": 88.65,
       "ci95_hi_pct": 100.0,
       "catastrophic_pct": 0.0,
       "mdbi_m": 91.7161,
@@ -740,7 +747,7 @@
       "codec": "pq8",
       "sr_mean_pct": 100.0,
       "sr_std_pct": 0.0,
-      "ci95_lo_pct": 100.0,
+      "ci95_lo_pct": 88.65,
       "ci95_hi_pct": 100.0,
       "catastrophic_pct": 0.0,
       "mdbi_m": 92.4946,
@@ -754,7 +761,7 @@
       "sr_mean_pct": 0.0,
       "sr_std_pct": 0.0,
       "ci95_lo_pct": 0.0,
-      "ci95_hi_pct": 0.0,
+      "ci95_hi_pct": 11.35,
       "catastrophic_pct": 66.6667,
       "mdbi_m": 10.2962,
       "control_hz": 101.511,
@@ -767,7 +774,7 @@
       "sr_mean_pct": 0.0,
       "sr_std_pct": 0.0,
       "ci95_lo_pct": 0.0,
-      "ci95_hi_pct": 0.0,
+      "ci95_hi_pct": 11.35,
       "catastrophic_pct": 63.3333,
       "mdbi_m": 23.1006,
       "control_hz": 22.22,
@@ -780,7 +787,7 @@
       "sr_mean_pct": 0.0,
       "sr_std_pct": 0.0,
       "ci95_lo_pct": 0.0,
-      "ci95_hi_pct": 0.0,
+      "ci95_hi_pct": 11.35,
       "catastrophic_pct": 66.6667,
       "mdbi_m": 10.3053,
       "control_hz": 120.467,
@@ -792,7 +799,7 @@
       "codec": "pq16",
       "sr_mean_pct": 100.0,
       "sr_std_pct": 0.0,
-      "ci95_lo_pct": 100.0,
+      "ci95_lo_pct": 88.65,
       "ci95_hi_pct": 100.0,
       "catastrophic_pct": 0.0,
       "mdbi_m": null,
@@ -806,6 +813,7 @@
       "mode": "iid_control",
       "arm2_pq8_sr_pct": 100.0,
       "arm2_pq16_sr_pct": 100.0,
+      "webp1500b_1mtu_sr_pct": 100.0,
       "arm2_pq16_no_aoi_sr_pct": 100.0,
       "arm3_cf_sr_pct": 40.0,
       "jpeg50kb_mtu_sr_pct": 0.0,
@@ -814,13 +822,15 @@
       "jpeg50kb_mtu_p95_aoi_s": 57.6314,
       "jpeg50kb_mtu_deliv_ep_pct": 46.67,
       "lead_pq8_vs_jpeg_pp": 100.0,
-      "lead_pq16_vs_jpeg_pp": 100.0
+      "lead_pq16_vs_jpeg_pp": 100.0,
+      "lead_pq8_vs_webp1500b_pp": 0.0
     },
     {
       "l_burst": 3,
       "mode": "markov_burst",
       "arm2_pq8_sr_pct": 100.0,
       "arm2_pq16_sr_pct": 93.33,
+      "webp1500b_1mtu_sr_pct": 100.0,
       "arm2_pq16_no_aoi_sr_pct": 100.0,
       "arm3_cf_sr_pct": 40.0,
       "jpeg50kb_mtu_sr_pct": 6.67,
@@ -829,13 +839,15 @@
       "jpeg50kb_mtu_p95_aoi_s": 26.0438,
       "jpeg50kb_mtu_deliv_ep_pct": 53.33,
       "lead_pq8_vs_jpeg_pp": 93.33,
-      "lead_pq16_vs_jpeg_pp": 86.66
+      "lead_pq16_vs_jpeg_pp": 86.66,
+      "lead_pq8_vs_webp1500b_pp": 0.0
     },
     {
       "l_burst": 5,
       "mode": "markov_burst",
       "arm2_pq8_sr_pct": 100.0,
       "arm2_pq16_sr_pct": 100.0,
+      "webp1500b_1mtu_sr_pct": 93.33333333333333,
       "arm2_pq16_no_aoi_sr_pct": 100.0,
       "arm3_cf_sr_pct": 40.0,
       "jpeg50kb_mtu_sr_pct": 13.33,
@@ -844,13 +856,15 @@
       "jpeg50kb_mtu_p95_aoi_s": 11.279,
       "jpeg50kb_mtu_deliv_ep_pct": 66.67,
       "lead_pq8_vs_jpeg_pp": 86.67,
-      "lead_pq16_vs_jpeg_pp": 86.67
+      "lead_pq16_vs_jpeg_pp": 86.67,
+      "lead_pq8_vs_webp1500b_pp": 6.67
     },
     {
       "l_burst": 10,
       "mode": "markov_burst",
       "arm2_pq8_sr_pct": 86.67,
       "arm2_pq16_sr_pct": 66.67,
+      "webp1500b_1mtu_sr_pct": 80.0,
       "arm2_pq16_no_aoi_sr_pct": 93.33,
       "arm3_cf_sr_pct": 20.0,
       "jpeg50kb_mtu_sr_pct": 26.67,
@@ -859,10 +873,11 @@
       "jpeg50kb_mtu_p95_aoi_s": 9.4733,
       "jpeg50kb_mtu_deliv_ep_pct": 80.0,
       "lead_pq8_vs_jpeg_pp": 60.0,
-      "lead_pq16_vs_jpeg_pp": 40.0
+      "lead_pq16_vs_jpeg_pp": 40.0,
+      "lead_pq8_vs_webp1500b_pp": 6.67
     }
   ],
-  "table6_latex": "\\begin{table}[t]\n\\centering\n\\caption{Branch~B strong anti-strawman baselines (\\texttt{node\\_022}, $n=144$ eps, 3 baselines in 25--65\\% SR), 5-seed live end-to-end causal lock (\\texttt{node\\_023}/\\texttt{025}, $n=180$ live \\texttt{CLIP-ViT-B/32} eps, $\\Delta_{\\text{causal}}=+100.00\\,\\text{pp}$, 95\\% CI width $= 0.00\\,\\text{pp}$, Arm~2 rate $= 22.30$ / $22.32\\,\\text{Hz}$), and 5-seed Gilbert--Elliott burst stress (\\texttt{node\\_024}, $n=360$ eps, 400\\,ms delay, 50\\% loss, 1500\\,B MTU / 60\\,kbps RF link). Single-MTU \\texttt{PQ-8}/\\texttt{PQ-16} sustains 93.3--100.0\\% SR at $L_{\\text{burst}}\\in\\{3,5\\}$ and beats equal-MTU 50\\,KB JPEG by $+86.7$ to $+93.3\\,\\text{pp}$ (JPEG p95 AoI 11.3--26.0\\,s at $L\\in\\{3,5\\}$, 9.5--57.6\\,s across all $L$).}\n\\label{tab:branch_b_e2e_burst}\n\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{lccccccc}\n\\toprule\n\\multicolumn{8}{l}{\\textbf{(a) Strong Anti-Strawman Baselines vs Matched Arm~2 (\\texttt{node\\_022}, 3 Seeds)}} \\\\\n\\textbf{Method} & \\textbf{Nom. kbps} & \\textbf{Eff. Rx} & \\textbf{Inf Hz} & \\textbf{Full SR (\\%)} & \\textbf{Prog. (\\%)} & \\textbf{1st-Trap (\\%)} & \\textbf{Cat. (\\%)} \\\\\n\\midrule\n\\textbf{U-PhysReuse Arm 2 (20 B/reg PQ-8, Matched 2-Cond)} & \\textbf{40.0} & -- & \\textbf{175.6} & \\textbf{100.00 $\\pm$ 0.00} & \\textbf{100.0} & \\textbf{100.0} & \\textbf{0.0} \\\\\nJPEG+WVN (50 KB UAV-LWIR) & 325.6 & 224.2 & 17.7 & 50.00 $\\pm$ 16.67 & 77.6 & 100.0 & 50.0 \\\\\nWhere2comm (404 kbps) & 338.4 & 234.6 & 348.6 & 33.33 $\\pm$ 0.00 & 83.3 & 100.0 & 66.7 \\\\\nWhere2comm (60 kbps) & 59.6 & 41.3 & 512.1 & 33.33 $\\pm$ 0.00 & 83.3 & 100.0 & 66.7 \\\\\nPME-PPO + RMA (0 kbps local) & 0.0 & 0.0 & 2056.0 & 0.00 $\\pm$ 0.00 & 23.9 & 33.3 & 66.7 \\\\\nSTEP-CVaR + WayFAST (0 kbps) & 0.0 & 0.0 & 1725.5 & 0.00 $\\pm$ 0.00 & 23.8 & 33.3 & 66.7 \\\\\nJPEG+WVN (UGV-RGB) & 91.2 & 63.2 & 36.2 & 0.00 $\\pm$ 0.00 & 16.2 & 27.8 & 66.7 \\\\\nQwen3-VL-2B PIVOT (Dual LWIR+RGB) & 1111.9 & 97.1 & 0.4 & 0.00 $\\pm$ 0.00 & 10.8 & 0.0 & 66.7 \\\\\nQwen3-VL-2B PIVOT (UGV-RGB) & 0.0 & 0.0 & 0.6 & 0.00 $\\pm$ 0.00 & 10.8 & 0.0 & 66.7 \\\\\n\\midrule\n\\multicolumn{8}{l}{\\textbf{(b) Live End-to-End 5-Seed 5-Arm Causal Lock (\\texttt{node\\_023}/\\texttt{025}, \\texttt{site\\_004} Zero-Shot)}} \\\\\n\\textbf{Causal Arm / Codec} & \\multicolumn{2}{c}{\\textbf{5-Seed SR (\\% $\\pm$ std)}} & \\textbf{95\\% Boot CI} & \\textbf{Cat. (\\%)} & \\textbf{Ctrl Hz} & \\multicolumn{2}{c}{\\textbf{2-Lane 5\\,Hz Tx (kbps)}} \\\\\n\\midrule\nArm 1: Oracle FP32 (394 B/reg) & \\multicolumn{2}{c}{100.00 $\\pm$ 0.00} & [100.0, 100.0] & 0.00 & 21.91 & \\multicolumn{2}{c}{31.54} \\\\\n\\textbf{Arm 2: Live PQ-8 (20 B/reg)} & \\multicolumn{2}{c}{\\textbf{100.00 $\\pm$ 0.00}} & [100.0, 100.0] & 0.00 & 22.33 & \\multicolumn{2}{c}{1.60} \\\\\nArm 3: Counterfactual Mismatch & \\multicolumn{2}{c}{0.00 $\\pm$ 0.00} & [0.0, 0.0] & 66.67 & 101.51 & \\multicolumn{2}{c}{1.62} \\\\\nArm 4: Scene-Mean Control & \\multicolumn{2}{c}{0.00 $\\pm$ 0.00} & [0.0, 0.0] & 63.33 & 22.22 & \\multicolumn{2}{c}{1.61} \\\\\nArm 5: Zeroed (Local-Only) & \\multicolumn{2}{c}{0.00 $\\pm$ 0.00} & [0.0, 0.0] & 66.67 & 120.47 & \\multicolumn{2}{c}{0.00} \\\\\n\\textbf{Arm 2: Live PQ-16 (30 B/reg)} & \\multicolumn{2}{c}{\\textbf{100.00 $\\pm$ 0.00}} & [100.0, 100.0] & 0.00 & 22.32 & \\multicolumn{2}{c}{2.40} \\\\\n\\midrule\n\\multicolumn{8}{l}{\\textbf{(c) 5-Seed Gilbert--Elliott Burst Loss + AoI Stress (\\texttt{node\\_024}, 60\\,kbps MTU RF Link)}} \\\\\n\\textbf{$L_{\\text{burst}}$} & \\textbf{PQ-8 + AoI} & \\textbf{PQ-16 + AoI} & \\textbf{PQ-16 No-AoI} & \\textbf{50\\,KB JPEG (MTU)} & \\textbf{282\\,k JPEG} & \\textbf{p95 AoI (PQ-16/JPEG)} & \\textbf{Lead (PQ-8/16)} \\\\\n\\midrule\n1 & \\textbf{100.00\\%} & \\textbf{100.00\\%} & 100.00\\% & 0.00\\% & 93.33\\% & 1.19\\,s / 57.63\\,s & \\textbf{+100.0 / +100.0\\,pp} \\\\\n3 & \\textbf{100.00\\%} & \\textbf{93.33\\%} & 100.00\\% & 6.67\\% & 100.00\\% & 1.63\\,s / 26.04\\,s & \\textbf{+93.3 / +86.7\\,pp} \\\\\n5 & \\textbf{100.00\\%} & \\textbf{100.00\\%} & 100.00\\% & 13.33\\% & 93.33\\% & 2.49\\,s / 11.28\\,s & \\textbf{+86.7 / +86.7\\,pp} \\\\\n10 & \\textbf{86.67\\%} & \\textbf{66.67\\%} & 93.33\\% & 26.67\\% & 73.33\\% & 4.70\\,s / 9.47\\,s & \\textbf{+60.0 / +40.0\\,pp} \\\\\n\\bottomrule\n\\end{tabular}}\n\\end{table}",
+  "table6_latex": "\\begin{table}[t]\n\\centering\n\\caption{Branch~B strong anti-strawman baselines (\\texttt{node\\_022}, $n=144$ eps, 3 baselines in 25--65\\% SR), 5-seed live end-to-end causal lock (\\texttt{node\\_023}/\\texttt{025}, $n=180$ live \\texttt{CLIP-ViT-B/32} eps, $\\Delta_{\\text{causal}}=+100.00\\,\\text{pp}$. Arm~2 survival (30/30), Wilson 95\\% CI $[88.65\\%, 100.00\\%]$, Arm~2 rate $= 22.30$ / $22.32\\,\\text{Hz}$), and 5-seed Gilbert--Elliott burst stress (\\texttt{node\\_024}, $n=360$ eps, 400\\,ms delay, 50\\% loss, 1500\\,B MTU / 60\\,kbps RF link). Single-MTU \\texttt{PQ-8}/\\texttt{PQ-16} sustains 93.3--100.0\\% SR at $L_{\\text{burst}}\\in\\{3,5\\}$ and beats equal-MTU 50\\,KB JPEG by $+86.7$ to $+93.3\\,\\text{pp}$ (JPEG p95 AoI 11.3--26.0\\,s at $L\\in\\{3,5\\}$, 9.5--57.6\\,s across all $L$).}\n\\label{tab:branch_b_e2e_burst}\n\\resizebox{\\linewidth}{!}{%\n\\begin{tabular}{lccccccc}\n\\toprule\n\\multicolumn{8}{l}{\\textbf{(a) Strong Anti-Strawman Baselines vs Matched Arm~2 (\\texttt{node\\_022}, 3 Seeds)}} \\\\\n\\textbf{Method} & \\textbf{Nom. kbps} & \\textbf{Eff. Rx} & \\textbf{Inf Hz} & \\textbf{Full SR (\\%)} & \\textbf{Prog. (\\%)} & \\textbf{1st-Trap (\\%)} & \\textbf{Cat. (\\%)} \\\\\n\\midrule\n\\textbf{U-PhysReuse Arm 2 (20 B/reg PQ-8, Matched 2-Cond)} & \\textbf{40.0} & -- & \\textbf{175.6} & \\textbf{100.00 $\\pm$ 0.00} & \\textbf{100.0} & \\textbf{100.0} & \\textbf{0.0} \\\\\nJPEG+WVN (50 KB UAV-LWIR) & 325.6 & 224.2 & 17.7 & 50.00 $\\pm$ 16.67 & 77.6 & 100.0 & 50.0 \\\\\nWhere2comm (404 kbps) & 338.4 & 234.6 & 348.6 & 33.33 $\\pm$ 0.00 & 83.3 & 100.0 & 66.7 \\\\\nWhere2comm (60 kbps) & 59.6 & 41.3 & 512.1 & 33.33 $\\pm$ 0.00 & 83.3 & 100.0 & 66.7 \\\\\nPME-PPO + RMA (0 kbps local) & 0.0 & 0.0 & 2056.0 & 0.00 $\\pm$ 0.00 & 23.9 & 33.3 & 66.7 \\\\\nSTEP-CVaR + WayFAST (0 kbps) & 0.0 & 0.0 & 1725.5 & 0.00 $\\pm$ 0.00 & 23.8 & 33.3 & 66.7 \\\\\nJPEG+WVN (UGV-RGB) & 91.2 & 63.2 & 36.2 & 0.00 $\\pm$ 0.00 & 16.2 & 27.8 & 66.7 \\\\\nQwen3-VL-2B PIVOT (Dual LWIR+RGB) & 1111.9 & 97.1 & 0.4 & 0.00 $\\pm$ 0.00 & 10.8 & 0.0 & 66.7 \\\\\nQwen3-VL-2B PIVOT (UGV-RGB) & 0.0 & 0.0 & 0.6 & 0.00 $\\pm$ 0.00 & 10.8 & 0.0 & 66.7 \\\\\n\\midrule\n\\multicolumn{8}{l}{\\textbf{(b) Live End-to-End 5-Seed 5-Arm Causal Lock (\\texttt{node\\_023}/\\texttt{025}, \\texttt{site\\_004} Zero-Shot)}} \\\\\n\\textbf{Causal Arm / Codec} & \\multicolumn{2}{c}{\\textbf{5-Seed SR (\\% $\\pm$ std)}} & \\textbf{Wilson 95\\% CI} & \\textbf{Cat. (\\%)} & \\textbf{Ctrl Hz} & \\multicolumn{2}{c}{\\textbf{2-Lane 5\\,Hz Tx (kbps)}} \\\\\n\\midrule\nArm 1: Oracle FP32 (394 B/reg) & \\multicolumn{2}{c}{100.00 $\\pm$ 0.00} & [88.7, 100.0] & 0.00 & 21.91 & \\multicolumn{2}{c}{31.54} \\\\\n\\textbf{Arm 2: Live PQ-8 (20 B/reg)} & \\multicolumn{2}{c}{\\textbf{100.00 $\\pm$ 0.00}} & [88.7, 100.0] & 0.00 & 22.33 & \\multicolumn{2}{c}{1.60} \\\\\nArm 3: Counterfactual Mismatch & \\multicolumn{2}{c}{0.00 $\\pm$ 0.00} & [0.0, 11.3] & 66.67 & 101.51 & \\multicolumn{2}{c}{1.62} \\\\\nArm 4: Scene-Mean Control & \\multicolumn{2}{c}{0.00 $\\pm$ 0.00} & [0.0, 11.3] & 63.33 & 22.22 & \\multicolumn{2}{c}{1.61} \\\\\nArm 5: Zeroed (Local-Only) & \\multicolumn{2}{c}{0.00 $\\pm$ 0.00} & [0.0, 11.3] & 66.67 & 120.47 & \\multicolumn{2}{c}{0.00} \\\\\n\\textbf{Arm 2: Live PQ-16 (30 B/reg)} & \\multicolumn{2}{c}{\\textbf{100.00 $\\pm$ 0.00}} & [88.7, 100.0] & 0.00 & 22.32 & \\multicolumn{2}{c}{2.40} \\\\\n\\midrule\n\\multicolumn{8}{l}{\\textbf{(c) 5-Seed Gilbert--Elliott Burst Loss + AoI Stress (\\texttt{node\\_024}, 60\\,kbps MTU RF Link)}} \\\\\n\\textbf{$L_{\\text{burst}}$} & \\textbf{PQ-8 + AoI} & \\textbf{PQ-16 + AoI} & \\textbf{PQ-16 No-AoI} & \\textbf{50\\,KB JPEG (MTU)} & \\textbf{282\\,k JPEG} & \\textbf{p95 AoI (PQ-16/JPEG)} & \\textbf{Lead (PQ-8/16)} \\\\\n\\midrule\n1 & \\textbf{100.00\\%} & \\textbf{100.00\\%} & 100.00\\% & 0.00\\% & 93.33\\% & 1.19\\,s / 57.63\\,s & \\textbf{+100.0 / +100.0\\,pp} \\\\\n3 & \\textbf{100.00\\%} & \\textbf{93.33\\%} & 100.00\\% & 6.67\\% & 100.00\\% & 1.63\\,s / 26.04\\,s & \\textbf{+93.3 / +86.7\\,pp} \\\\\n5 & \\textbf{100.00\\%} & \\textbf{100.00\\%} & 100.00\\% & 13.33\\% & 93.33\\% & 2.49\\,s / 11.28\\,s & \\textbf{+86.7 / +86.7\\,pp} \\\\\n10 & \\textbf{86.67\\%} & \\textbf{66.67\\%} & 93.33\\% & 26.67\\% & 73.33\\% & 4.70\\,s / 9.47\\,s & \\textbf{+60.0 / +40.0\\,pp} \\\\\n\\bottomrule\n\\end{tabular}}\n\\end{table}",
   "branch_b_pass_gates": {
     "node_022_pass_gate_met": true,
     "node_022_pass_gate_25_65_count": 3,

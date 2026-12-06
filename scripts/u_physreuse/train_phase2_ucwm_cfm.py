@@ -1431,8 +1431,6 @@ def collect_mujoco_training_dataset(
                 contact_y = 0.5 * (pre_y + post_y)
                 obs_contact_8d = aerial_suite.observe_at_xy(contact_x, contact_y, altitude_m=35.0, rng=ep_rng)
                 z_contact = adapter.encode(obs_contact_8d, rng=ep_rng, comm_noise_std=0.02)
-                win_post = hist_buf.get_window().astype(np.float32)
-                _, phi_hat_post = conditioner.build_condition_vector(win_post)
 
                 ep_states.append(_read_state_12())
                 ep_xs.append(pre_x)
@@ -1473,8 +1471,8 @@ def collect_mujoco_training_dataset(
                     ],
                     dtype=np.float32,
                 )
-                ep_lt_phi.append(phi_hat_post)
-                ep_lt_proprio.append(win_post)
+                ep_lt_phi.append(phi_hat)
+                ep_lt_proprio.append(win_pre)
                 ep_lt_act.append(act_summary_4)
                 ep_lt_y.append(y_rec)
 

@@ -516,28 +516,42 @@ def _plot_panel_c(ax: Any, part_b: Dict[str, Any], n24: Dict[str, Any]) -> None:
             label=lbl,
         )
 
-    # Compute exact per-region bandwidth & 50-region scene scaling callout from measured Part B frames
-    lb3 = part_b["by_l_burst"]["L_burst=%d" % (3 if 3 in burst_lengths else burst_lengths[0])]["methods"]
-    s1500_vals = [
-        float(lb3[m]["mean_frame_bytes"])
-        for m in ("jpeg_wvn_1500b_uav_lwir", "webp_wvn_1500b_uav_lwir", "avif_wvn_1500b_uav_lwir")
-        if m in lb3
-    ]
-    if s1500_vals:
-        mean_2lane_b = float(np.mean(s1500_vals))
-        bpr_codec = mean_2lane_b / 2.0
-        ratio_pq8 = bpr_codec / 20.0
-        ratio_pq16 = bpr_codec / 30.0
-        scene50_kb = (25.0 * mean_2lane_b) / 1000.0
-        callout_txt = (
-            "Measured 2-reg: ~%.0f B (%.0f B/reg) vs 40/60 B PQ-8/16 (58/60 vs 56/60 WebP)\n"
-            "Linear 50-reg extrap.: %.1f KB vs 1.0-1.5 KB PQ (not 50-reg closed-loop)"
-            % (mean_2lane_b, bpr_codec, scene50_kb)
-        )
+    mtu_bytes = part_b.get("shared_rf_mtu_bytes")
+    callout_lines = [f"{mtu_bytes:,} B MTU budget" if mtu_bytes is not None else "RF MTU budget unavailable"]
+    webp_episodes = [e for e in part_b.get("episodes", []) if e["method"] == "webp_wvn_1500b_uav_lwir"]
+    cohort = {(e["l_burst"], e["seed"], e["embodiment_id"]) for e in webp_episodes}
+    for method, label in (
+        ("webp_wvn_1500b_uav_lwir", "1-MTU WebP"),
+        ("arm2_pq8_aoi", "PQ-8+AoI"),
+        ("arm2_pq16_aoi", "PQ-16+AoI"),
+    ):
+        if method == "webp_wvn_1500b_uav_lwir":
+            episodes = webp_episodes
+            frame_bytes = [e["mean_frame_bytes"] for e in episodes if e.get("mean_frame_bytes") is not None]
+        else:
+            episodes = [
+                e for e in n24.get("episodes", [])
+                if e["method"] == method and (e["l_burst"], e["seed"], e["embodiment_id"]) in cohort
+            ]
+            if len(episodes) != len(cohort) or {(e["l_burst"], e["seed"], e["embodiment_id"]) for e in episodes} != cohort:
+                continue
+            frame_bytes = [
+                e["tx_wire_bytes_total"] / e["packets_sent"] for e in episodes
+                if e.get("tx_wire_bytes_total") is not None and e.get("packets_sent", 0) > 0
+            ]
+        if not episodes:
+            continue
+        successes = sum(bool(e["success"]) for e in episodes)
+        line = f"{label}  {successes}/{len(episodes)} successes"
+        if len(frame_bytes) == len(episodes):
+            line += f", {np.mean(frame_bytes):.1f} measured B/frame (2 lanes)"
+        callout_lines.append(line)
+
+    if len(callout_lines) > 1:
         ax.text(
             0.50,
             0.975,
-            callout_txt,
+            "\n".join(callout_lines),
             transform=ax.transAxes,
             fontsize=6.9,
             ha="center",
@@ -552,7 +566,7 @@ def _plot_panel_c(ax: Any, part_b: Dict[str, Any], n24: Dict[str, Any]) -> None:
     ax.set_yticks([0, 20, 40, 60, 80, 100])
     ax.set_xlabel("Mean Burst Outage Length $L_{\\mathrm{burst}}$ (400 ms, 50% loss)", fontsize=9.5, fontweight="bold")
     ax.set_ylabel("Closed-Loop Success Rate (%)", fontsize=9.5, fontweight="bold")
-    ax.set_title("(c) Closed-Loop Burst Stress (1,500 B MTU)", fontsize=10.5, fontweight="bold", pad=8)
+    ax.set_title("(c) Closed-Loop Burst Stress", fontsize=10.5, fontweight="bold", pad=8)
     ax.grid(True, linestyle="-", linewidth=0.45, alpha=0.35)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
